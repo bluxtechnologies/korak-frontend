@@ -239,15 +239,23 @@ export const showToast = {
   dismiss: (id?: string | number) => sonnerToast.dismiss(id),
 };
 
+type SonnerMessage = Parameters<typeof sonnerToast>[0];
+
 const smartToast = Object.assign(
-  (message: any, options?: any) => sonnerToast(message, options),
+  (message: SonnerMessage, options?: ShowToastOptions) =>
+    sonnerToast(message, options),
   sonnerToast,
   {
-    success: (titleOrMsg: any, options?: any) => showToast.success(titleOrMsg, options),
-    error: (titleOrMsg: any, options?: any) => showToast.error(titleOrMsg, options),
-    warning: (titleOrMsg: any, options?: any) => showToast.warning(titleOrMsg, options),
-    info: (titleOrMsg: any, options?: any) => showToast.info(titleOrMsg, options),
-    loading: (titleOrMsg: any, options?: any) => showToast.loading(titleOrMsg, options),
+    success: (titleOrMsg: ToastInput, options?: string | ShowToastOptions) =>
+      showToast.success(titleOrMsg, options),
+    error: (titleOrMsg: ToastInput, options?: string | ShowToastOptions) =>
+      showToast.error(titleOrMsg, options),
+    warning: (titleOrMsg: ToastInput, options?: string | ShowToastOptions) =>
+      showToast.warning(titleOrMsg, options),
+    info: (titleOrMsg: ToastInput, options?: string | ShowToastOptions) =>
+      showToast.info(titleOrMsg, options),
+    loading: (titleOrMsg: ToastInput, options?: string | ShowToastOptions) =>
+      showToast.loading(titleOrMsg, options),
   }
 );
 

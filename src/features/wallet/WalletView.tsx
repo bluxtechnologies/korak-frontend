@@ -35,20 +35,34 @@ export interface WalletViewProps {
 }
 
 export function WalletView({ initialData, className }: WalletViewProps) {
-  const [data, setData] = React.useState<WalletPageData>(initialData);
+  const [clientData, setClientData] = React.useState<{
+    base: WalletPageData;
+    value: WalletPageData;
+  } | null>(null);
+  const data =
+    clientData && clientData.base === initialData
+      ? clientData.value
+      : initialData;
+  const setData = React.useCallback(
+    (updater: React.SetStateAction<WalletPageData>) => {
+      setClientData((prev) => {
+        const current =
+          prev && prev.base === initialData ? prev.value : initialData;
+        const next =
+          typeof updater === "function"
+            ? (updater as (p: WalletPageData) => WalletPageData)(current)
+            : updater;
+        return { base: initialData, value: next };
+      });
+    },
+    [initialData]
+  );
   const [isMasked, setIsMasked] = React.useState(false);
   const [activeFilter, setActiveFilter] = React.useState<"all" | "in" | "out">("all");
   const [searchQuery, setSearchQuery] = React.useState("");
   const [selectedTx, setSelectedTx] = React.useState<TransactionRecord | null>(null);
   const [isFundModalOpen, setIsFundModalOpen] = React.useState(false);
   const walletContext = useOptionalWallet();
-
-  // Sync state if initialData prop updates from server revalidation
-  React.useEffect(() => {
-    if (initialData) {
-      setData(initialData);
-    }
-  }, [initialData]);
 
   const refreshWalletData = React.useCallback(async () => {
     try {
@@ -115,12 +129,20 @@ export function WalletView({ initialData, className }: WalletViewProps) {
     } catch {
       // keep existing data gracefully
     }
-  }, [walletContext]);
+  }, [setData, walletContext]);
 
   // Client-side hydration: refresh wallet, dedicated account, and recent transactions
   // where browser session cookies (korak_session, XSRF-TOKEN) are guaranteed
   React.useEffect(() => {
-    refreshWalletData();
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        return refreshWalletData();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [refreshWalletData]);
 
   const toggleMask = () => setIsMasked((prev) => !prev);

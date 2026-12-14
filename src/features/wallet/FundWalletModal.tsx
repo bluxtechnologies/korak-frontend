@@ -86,26 +86,28 @@ export function FundWalletModal({
   const [copiedAccount, setCopiedAccount] = React.useState(false);
   const [copiedAmount, setCopiedAmount] = React.useState(false);
 
-  // Sync if prop accountDetails arrives or updates
-  React.useEffect(() => {
-    if (accountDetails?.account_number?.trim()) {
-      setGeneratedAccount(null);
-    }
-  }, [accountDetails]);
-
-  // Determine active dedicated virtual account
-  const activeAccount =
-    generatedAccount ||
-    (accountDetails?.account_number && accountDetails.account_number.trim() !== ""
+  // Determine active dedicated virtual account (prop with valid number wins over local generation)
+  const validPropAccount =
+    accountDetails?.account_number && accountDetails.account_number.trim() !== ""
       ? accountDetails
-      : null);
+      : null;
+  const activeAccount = validPropAccount || generatedAccount;
+
+  const handleDialogOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (!nextOpen) {
+        setStep(1);
+        setCopiedAccount(false);
+        setCopiedAmount(false);
+      }
+      onOpenChange(nextOpen);
+    },
+    [onOpenChange]
+  );
 
   // Fetch active fee tiers and account context when modal opens
   React.useEffect(() => {
     if (!open) {
-      setStep(1);
-      setCopiedAccount(false);
-      setCopiedAmount(false);
       return;
     }
 
@@ -161,8 +163,8 @@ export function FundWalletModal({
       return;
     }
 
-    setIsCalculating(true);
     const timer = setTimeout(() => {
+      setIsCalculating(true);
       customerApi
         .calculateDepositFee({ amount_ngn: numericVal })
         .then((res) => {
@@ -313,7 +315,7 @@ export function FundWalletModal({
 
   // Complete transfer button in Step 2
   const handleTransferComplete = () => {
-    onOpenChange(false);
+    handleDialogOpenChange(false);
     onTransferCompleted?.();
     showToast.success(
       "Deposit Recorded",
@@ -325,7 +327,7 @@ export function FundWalletModal({
   const isValidAmount = !isNaN(parsedAmount) && parsedAmount > 0;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogContent className="max-w-lg rounded-[10px] p-6 shadow-none border border-border sm:max-w-lg max-h-[90vh] overflow-y-auto">
         {/* UNASSIGNED ACCOUNT STATE: Prompt generation */}
         {!activeAccount ? (

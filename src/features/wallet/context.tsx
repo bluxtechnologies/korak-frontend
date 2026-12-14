@@ -49,17 +49,31 @@ export function WalletProvider({
   children,
   initialWallet = null,
 }: WalletProviderProps) {
-  const [wallet, setWallet] = React.useState<Wallet | null>(initialWallet);
+  const [clientWallet, setClientWallet] = React.useState<{
+    base: Wallet | null;
+    value: Wallet | null;
+  } | null>(null);
+  const wallet =
+    clientWallet && clientWallet.base === initialWallet
+      ? clientWallet.value
+      : initialWallet;
+  const setWallet = React.useCallback(
+    (updater: React.SetStateAction<Wallet | null>) => {
+      setClientWallet((prev) => {
+        const current =
+          prev && prev.base === initialWallet ? prev.value : initialWallet;
+        const next =
+          typeof updater === "function"
+            ? (updater as (p: Wallet | null) => Wallet | null)(current)
+            : updater;
+        return { base: initialWallet, value: next };
+      });
+    },
+    [initialWallet]
+  );
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const pathname = usePathname();
   const prevPathnameRef = React.useRef<string | null>(null);
-
-  // If initialWallet updates from SSR / parent props, sync state
-  React.useEffect(() => {
-    if (initialWallet) {
-      setWallet(initialWallet);
-    }
-  }, [initialWallet]);
 
   const refreshWallet = React.useCallback(async () => {
     try {
@@ -73,21 +87,37 @@ export function WalletProvider({
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [setWallet]);
 
   // Fetch on mount if no initial wallet
   React.useEffect(() => {
-    if (!initialWallet) {
-      refreshWallet();
-    }
+    if (initialWallet) return;
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        return refreshWallet();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [initialWallet, refreshWallet]);
 
   // Re-fetch only when pathname actually changes (subsequent navigations)
   React.useEffect(() => {
-    if (prevPathnameRef.current !== null && prevPathnameRef.current !== pathname) {
-      refreshWallet();
-    }
+    const shouldRefresh =
+      prevPathnameRef.current !== null && prevPathnameRef.current !== pathname;
     prevPathnameRef.current = pathname;
+    if (!shouldRefresh) return;
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        return refreshWallet();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [pathname, refreshWallet]);
 
   // Listen to custom updates and window focus
@@ -122,7 +152,7 @@ export function WalletProvider({
       refreshWallet,
       setWallet,
     }),
-    [wallet, balance, balanceFormatted, currency, isLoading, refreshWallet]
+    [wallet, balance, balanceFormatted, currency, isLoading, refreshWallet, setWallet]
   );
 
   return (

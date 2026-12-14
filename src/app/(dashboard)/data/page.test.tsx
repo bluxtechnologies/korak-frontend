@@ -3,16 +3,17 @@ import { describe, expect, it } from "vitest";
 import DataPage from "./page";
 
 describe("DataPage (F16.2)", () => {
-  it("renders page header, breadcrumbs, actions, and data view", () => {
+  it("renders page header, navigation actions, and data view", () => {
     render(<DataPage />);
 
     expect(
-      screen.getByRole("heading", { name: "Data Bundles" })
+      screen.getByRole("heading", { name: "Mobile Data" })
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Instant SME, Corporate Gifting, and Direct Data packages across all Nigerian networks/i)
+      screen.getByText(/Choose a data bundle for your recipient/i)
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Buy Airtime/i })).toBeInTheDocument();
+    const backLink = screen.getByRole("link", { name: /Back to Services/i });
+    expect(backLink).toHaveAttribute("href", "/services");
     expect(screen.getByTestId("data-view")).toBeInTheDocument();
   });
 });

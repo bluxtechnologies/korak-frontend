@@ -45,14 +45,10 @@ export type VerifyDeviceFormData = z.infer<typeof verifyDeviceSchema>;
 export function VerifyDeviceForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialToken =
+  const paramToken =
     searchParams?.get("challenge") || searchParams?.get("token") || "";
-  const [currentToken, setCurrentToken] = React.useState<string>(initialToken);
-
-  React.useEffect(() => {
-    const t = searchParams?.get("challenge") || searchParams?.get("token") || "";
-    if (t) setCurrentToken(t);
-  }, [searchParams]);
+  const [overrideToken, setOverrideToken] = React.useState<string>("");
+  const currentToken = overrideToken || paramToken;
 
   const [rootError, setRootError] = React.useState<string | undefined>();
   const [resendCooldown, setResendCooldown] = React.useState(0);
@@ -123,7 +119,7 @@ export function VerifyDeviceForm() {
       });
 
       if (res?.challenge_token) {
-        setCurrentToken(res.challenge_token);
+        setOverrideToken(res.challenge_token);
       }
       toast.success(res.message || "Verification code resent successfully.");
       setResendCooldown(60);

@@ -33,13 +33,20 @@ export function DeviceVerificationCard({
   onStatusChanged,
   className,
 }: DeviceVerificationCardProps) {
-  const [enabled, setEnabled] = React.useState<boolean>(initialEnabled);
+  const [overrideState, setOverrideState] = React.useState<{
+    base: boolean;
+    value: boolean;
+  } | null>(null);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
 
-  // Sync state if initialEnabled prop changes
-  React.useEffect(() => {
-    setEnabled(initialEnabled);
-  }, [initialEnabled]);
+  const enabled =
+    overrideState && overrideState.base === initialEnabled
+      ? overrideState.value
+      : initialEnabled;
+
+  const setEnabled = (value: boolean) => {
+    setOverrideState({ base: initialEnabled, value });
+  };
 
   const handleToggle = async (checked: boolean) => {
     setIsLoading(true);

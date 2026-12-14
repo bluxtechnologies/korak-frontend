@@ -32,38 +32,21 @@ export function EmailVerificationBanner({
 }: EmailVerificationBannerProps) {
   const contextUser = useOptionalAuthUser();
   const effectiveUser = propUser !== undefined ? propUser : contextUser;
+  const identityKey = effectiveUser?.id ?? propEmail ?? "__current__";
 
-  const [isVerified, setIsVerified] = React.useState<boolean>(() => {
-    if (effectiveUser) {
-      return Boolean(effectiveUser.email_verified_at);
-    }
-    // If explicit email is passed but no user, treat as unverified
-    if (propEmail) {
-      return false;
-    }
-    return true;
-  });
+  const [verifiedForKey, setVerifiedForKey] = React.useState<string | null>(null);
 
-  const [userEmail, setUserEmail] = React.useState<string>(() => {
-    return propEmail || effectiveUser?.email || "";
-  });
+  const baseIsVerified = effectiveUser
+    ? Boolean(effectiveUser.email_verified_at)
+    : propEmail
+      ? false
+      : true;
+  const isVerified = baseIsVerified || verifiedForKey === identityKey;
+  const userEmail = propEmail || effectiveUser?.email || "";
 
   const [isSending, setIsSending] = React.useState(false);
   const [isChecking, setIsChecking] = React.useState(false);
   const [cooldown, setCooldown] = React.useState(0);
-
-  // Sync state if user prop or context updates
-  React.useEffect(() => {
-    if (effectiveUser) {
-      setIsVerified(Boolean(effectiveUser.email_verified_at));
-      if (effectiveUser.email) {
-        setUserEmail(effectiveUser.email);
-      }
-    } else if (propEmail) {
-      setIsVerified(false);
-      setUserEmail(propEmail);
-    }
-  }, [effectiveUser, propEmail]);
 
   // Countdown timer for resend button cooldown
   React.useEffect(() => {
@@ -102,7 +85,7 @@ export function EmailVerificationBanner({
     try {
       const profile = await customerApi.getProfile();
       if (profile && profile.email_verified_at) {
-        setIsVerified(true);
+        setVerifiedForKey(identityKey);
         showToast.success(
           "Email Verified",
           "Your email address has been verified successfully. Thank you!"

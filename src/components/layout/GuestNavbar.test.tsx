@@ -20,15 +20,16 @@ describe("GuestNavbar", () => {
 
   it("renders navigation jump links to sections", () => {
     renderWithTheme(<GuestNavbar />);
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Services" })).toHaveAttribute("href", "#services");
-    expect(screen.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "#how-it-works");
-    expect(screen.getByRole("link", { name: "Security & Trust" })).toHaveAttribute("href", "#security");
+    expect(screen.getByRole("link", { name: "How It Works" })).toHaveAttribute("href", "#how-it-works");
+    expect(screen.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "#pricing");
   });
 
-  it("renders auth action links for Log in and Create account", () => {
+  it("renders auth action links for Log In and Get Started", () => {
     renderWithTheme(<GuestNavbar />);
-    const loginLinks = screen.getAllByRole("link", { name: "Log in" });
-    const registerLinks = screen.getAllByRole("link", { name: "Create account" });
+    const loginLinks = screen.getAllByRole("link", { name: "Log In" });
+    const registerLinks = screen.getAllByRole("link", { name: "Get Started" });
 
     expect(loginLinks[0]).toHaveAttribute("href", "/login");
     expect(registerLinks[0]).toHaveAttribute("href", "/register");

@@ -43,19 +43,16 @@ export function WalletAccountDetailsCard({
   const [explicitHasAccount, setExplicitHasAccount] =
     React.useState<boolean | null>(null);
 
-  // Sync state if initialAccountDetails prop updates or arrives
-  React.useEffect(() => {
-    if (initialAccountDetails && initialAccountDetails.account_number?.trim()) {
-      setGeneratedAccount(initialAccountDetails);
-      setExplicitHasAccount(true);
-    }
-  }, [initialAccountDetails]);
+  const validInitialAccount =
+    initialAccountDetails && initialAccountDetails.account_number?.trim()
+      ? initialAccountDetails
+      : null;
 
   // Client-side self-healing check if no account details provided yet
   React.useEffect(() => {
     let ignore = false;
     if (
-      !initialAccountDetails &&
+      !validInitialAccount &&
       !generatedAccount &&
       typeof customerApi?.getDedicatedAccount === "function"
     ) {
@@ -73,12 +70,13 @@ export function WalletAccountDetailsCard({
     return () => {
       ignore = true;
     };
-  }, [initialAccountDetails, generatedAccount, onGenerateSuccess]);
+  }, [validInitialAccount, generatedAccount, onGenerateSuccess]);
 
-  const account = generatedAccount ?? initialAccountDetails ?? null;
+  const account = generatedAccount ?? validInitialAccount;
   const hasAccount =
-    explicitHasAccount ??
-    (initialHasAccount ?? Boolean(account?.account_number?.trim()));
+    Boolean(validInitialAccount) ||
+    (explicitHasAccount ??
+      (initialHasAccount ?? Boolean(account?.account_number?.trim())));
 
   const [hasCopied, setHasCopied] = React.useState(false);
   const [phone, setPhone] = React.useState("");

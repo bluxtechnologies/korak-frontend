@@ -176,10 +176,6 @@ export async function fetchCsrfCookie(): Promise<void> {
       if (networkError instanceof ApiClientError) {
         throw networkError;
       }
-      const message =
-        networkError instanceof Error
-          ? networkError.message
-          : "Failed to connect to authentication server";
 
       throw new ApiClientError(
         "Unable to reach the server to initialize security cookie. Please check your internet connection and try again.",
@@ -325,10 +321,6 @@ async function baseApiClient<T>(
     if (networkError instanceof ApiClientError) {
       throw networkError;
     }
-    const message =
-      networkError instanceof Error
-        ? networkError.message
-        : "Failed to connect to server";
 
     throw new ApiClientError(
       "Unable to connect to the server. Please check your internet connection and try again.",

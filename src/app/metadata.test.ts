@@ -34,11 +34,14 @@ describe("Next.js Metadata API (F7A.4)", () => {
   describe("Per-page Metadata (Guest Pages)", () => {
     it("configures unique title, description, canonical URL, and OG for Homepage (/)", () => {
       expect(homeMetadata.title).toBe("Digital Services & Marketplace");
-      expect(homeMetadata.description).toBe(GUEST_CONTENT.hero.support);
+      expect(homeMetadata.description).toBe(
+        "Access digital services, manage your wallet and complete everyday transactions seamlessly with KORAK."
+      );
       expect(homeMetadata.alternates?.canonical).toBe("/");
 
       const og = homeMetadata.openGraph as Record<string, unknown>;
-      expect(og?.title).toContain("Korak Digitals");
+      expect(og?.title).toContain("KORAK");
+      expect(og?.siteName).toBe("Korak Digitals");
       expect(og?.type).toBe("website");
 
       const tw = homeMetadata.twitter as Record<string, unknown>;
