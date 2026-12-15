@@ -4,7 +4,7 @@ import { ROUTES } from "@/config/navigation";
 
 /**
  * Session cookie names commonly set by Laravel Sanctum SPA.
- * Per Doc 04 §6: "Middleware may only check that a session cookie exists,
+ * Per Doc 04 §6: "Middleware/Proxy may only check that a session cookie exists,
  * to avoid flashing protected pages. It is a convenience, never a security control."
  */
 const SESSION_COOKIE_INDICATORS = [
@@ -40,7 +40,7 @@ export function isSafeRedirectPath(path: string | null): boolean {
 }
 
 /**
- * Public guest routes accessible to all visitors (landing & legal pages).
+ * Public guest routes accessible to all visitors (landing, legal & system status pages).
  * Per Doc 09 §14, guest pages are public and indexable.
  */
 export const PUBLIC_GUEST_ROUTES = [
@@ -62,7 +62,7 @@ export const PUBLIC_AUTH_ROUTES = [
   ROUTES.SESSION_EXPIRED,
 ] as const;
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   // 1. Check if the current route is a public guest / system status route
@@ -105,7 +105,7 @@ export function middleware(request: NextRequest) {
 
 /**
  * Matcher configuration. Excludes Next.js internals, API routes, static assets,
- * and favicon from middleware execution.
+ * service worker, web manifest, and favicon from proxy execution.
  */
 export const config = {
   matcher: [
@@ -115,7 +115,8 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
-     * - static files (*.svg, *.png, *.jpg, etc.)
+     * - sw.js & manifest files
+     * - static image files (*.svg, *.png, *.jpg, etc.)
      */
     "/((?!api|_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|manifest\\.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],

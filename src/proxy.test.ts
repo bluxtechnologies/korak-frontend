@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { NextRequest } from "next/server";
 import {
-  middleware,
+  proxy,
   hasSessionCookie,
   isSafeRedirectPath,
-} from "./middleware";
+} from "./proxy";
 import { ROUTES } from "@/config/navigation";
 
 function createMockRequest(url: string, cookies: Record<string, string> = {}) {
@@ -15,7 +15,7 @@ function createMockRequest(url: string, cookies: Record<string, string> = {}) {
   return req;
 }
 
-describe("Middleware & Session Checking (F11.1)", () => {
+describe("Next.js 16 Proxy & Session Checking (F11.1 / P3.5)", () => {
   describe("hasSessionCookie", () => {
     it("returns true when laravel_session is present", () => {
       const req = createMockRequest("/overview", { laravel_session: "sess_123" });
@@ -60,45 +60,39 @@ describe("Middleware & Session Checking (F11.1)", () => {
     });
   });
 
-  describe("middleware routing", () => {
+  describe("proxy routing", () => {
     it("allows public guest landing page '/' without redirecting to login", () => {
       const req = createMockRequest("/");
-      const res = middleware(req);
+      const res = proxy(req);
 
       expect(res.status).toBe(200);
     });
 
-    it("allows public guest legal routes '/privacy' and '/terms' without session cookie", () => {
+    it("allows public guest legal and connection-lost routes without session cookie", () => {
       const privacyReq = createMockRequest(ROUTES.PRIVACY);
-      const privacyRes = middleware(privacyReq);
-      expect(privacyRes.status).toBe(200);
+      expect(proxy(privacyReq).status).toBe(200);
 
       const termsReq = createMockRequest(ROUTES.TERMS);
-      const termsRes = middleware(termsReq);
-      expect(termsRes.status).toBe(200);
+      expect(proxy(termsReq).status).toBe(200);
 
       const connReq = createMockRequest(ROUTES.CONNECTION_LOST);
-      const connRes = middleware(connReq);
-      expect(connRes.status).toBe(200);
+      expect(proxy(connReq).status).toBe(200);
     });
 
-    it("allows public auth routes to pass through without session cookie", () => {
-      const loginReq = createMockRequest(ROUTES.LOGIN);
-      const loginRes = middleware(loginReq);
-      expect(loginRes.status).toBe(200);
-
-      const regReq = createMockRequest(ROUTES.REGISTER);
-      const regRes = middleware(regReq);
-      expect(regRes.status).toBe(200);
-
-      const forgotReq = createMockRequest(ROUTES.FORGOT_PASSWORD);
-      const forgotRes = middleware(forgotReq);
-      expect(forgotRes.status).toBe(200);
+    it("allows public auth routes including /auth/reset-password without session cookie", () => {
+      expect(proxy(createMockRequest(ROUTES.LOGIN)).status).toBe(200);
+      expect(proxy(createMockRequest(ROUTES.REGISTER)).status).toBe(200);
+      expect(proxy(createMockRequest(ROUTES.FORGOT_PASSWORD)).status).toBe(200);
+      expect(
+        proxy(
+          createMockRequest("/auth/reset-password?token=tok_1&email=user%40example.com")
+        ).status
+      ).toBe(200);
     });
 
     it("redirects protected route to '/login?intended=...' when no session cookie exists", () => {
       const req = createMockRequest("/orders?page=2");
-      const res = middleware(req);
+      const res = proxy(req);
 
       expect(res.status).toBe(307);
       const location = res.headers.get("location");
@@ -109,7 +103,7 @@ describe("Middleware & Session Checking (F11.1)", () => {
 
     it("allows protected route to pass through when session cookie exists", () => {
       const req = createMockRequest("/orders", { laravel_session: "valid_session" });
-      const res = middleware(req);
+      const res = proxy(req);
 
       expect(res.status).toBe(200);
     });
