@@ -47,6 +47,7 @@ export const PUBLIC_GUEST_ROUTES = [
   ROUTES.HOME,
   ROUTES.PRIVACY,
   ROUTES.TERMS,
+  ROUTES.CONNECTION_LOST,
 ] as const;
 
 /**
@@ -64,13 +65,15 @@ export const PUBLIC_AUTH_ROUTES = [
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  // 1. Check if the current route is a public guest route
+  // 1. Check if the current route is a public guest / system status route
   const isGuestRoute =
     pathname === ROUTES.HOME ||
     pathname === ROUTES.PRIVACY ||
     pathname.startsWith(`${ROUTES.PRIVACY}/`) ||
     pathname === ROUTES.TERMS ||
-    pathname.startsWith(`${ROUTES.TERMS}/`);
+    pathname.startsWith(`${ROUTES.TERMS}/`) ||
+    pathname === ROUTES.CONNECTION_LOST ||
+    pathname.startsWith(`${ROUTES.CONNECTION_LOST}/`);
 
   if (isGuestRoute) {
     return NextResponse.next();
@@ -114,6 +117,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * - static files (*.svg, *.png, *.jpg, etc.)
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|manifest\\.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

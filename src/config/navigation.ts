@@ -37,10 +37,11 @@ export interface NavItem {
  * Route segments use kebab-case per docs/09-frontend-standards.md §11.
  */
 export const ROUTES = {
-  // Public guest routes (landing & legal)
+  // Public guest routes (landing, legal & system status)
   HOME: "/",
   PRIVACY: "/privacy",
   TERMS: "/terms",
+  CONNECTION_LOST: "/connection-lost",
 
   // Customer dashboard routes (F5.1 order)
   DASHBOARD: "/overview",

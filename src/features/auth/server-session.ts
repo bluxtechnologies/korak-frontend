@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 import { serverApi } from "@/lib/api/server";
 import { unwrapApiResponse } from "@/lib/api/errors";
@@ -32,12 +32,12 @@ export function isNextRedirectError(error: unknown): boolean {
 }
 
 /**
- * Verifies the customer session on the server via GET /api/v1/auth/me per Doc 04 Â§6.
+ * Verifies the customer session on the server via GET /api/v1/auth/me per Doc 04 §6.
  * Called in Server Components (e.g. (dashboard)/layout.tsx) before rendering protected pages.
  *
- * Handling per Doc 04 Â§4:
+ * Handling per Doc 04 §4:
  * - 401: Session missing or expired -> redirects to Session Expired page preserving intended path
- * - 423: Account locked -> redirects to login with locked notice
+ * - 423: Account locked -> redirects to plain login (no lockout hint, D-017)
  * - Valid: Returns verified AuthUser
  */
 export async function requireAuthUser(intendedPath?: string): Promise<AuthUser> {
@@ -113,14 +113,14 @@ export async function requireAuthUser(intendedPath?: string): Promise<AuthUser> 
       }
 
       if (status === 401) {
-        // Session missing or expired (Doc 04 Â§4)
+        // Session missing or expired (Doc 04 §4)
         const intendedParam = encodeURIComponent(resolvedIntended);
         redirect(`${ROUTES.SESSION_EXPIRED}?intended=${intendedParam}`);
       }
 
       if (status === 423) {
-        // Account locked (Doc 04 Â§4)
-        redirect(`${ROUTES.LOGIN}?locked=true`);
+        // Account locked (Doc 04 §4): no lockout detail in the URL (D-017)
+        redirect(ROUTES.LOGIN);
       }
     }
 
@@ -133,3 +133,54 @@ export async function requireAuthUser(intendedPath?: string): Promise<AuthUser> 
   }
 }
 
+const AUTH_SESSION_COOKIE_NAMES = [
+  "korak-api-session",
+  "korak_session",
+  "laravel_session",
+];
+
+/**
+ * Non-throwing server session check for public guest and auth routes.
+ * Checks incoming cookies first so unauthenticated visitors with no session cookie
+ * trigger zero backend API requests (preserving rate limits).
+ * Returns verified AuthUser if the session is active, or null otherwise.
+ */
+export async function getOptionalServerAuthUser(): Promise<AuthUser | null> {
+  try {
+    await connection();
+  } catch {
+    // Ignore outside request context (e.g. unit tests)
+  }
+
+  try {
+    const cookieStore = await cookies();
+    const allCookies = cookieStore.getAll();
+    const hasSession = allCookies.some((c) => {
+      const lower = c.name.toLowerCase();
+      return (
+        AUTH_SESSION_COOKIE_NAMES.some((name) => lower.includes(name)) ||
+        lower.endsWith("_session") ||
+        lower === "session"
+      );
+    });
+
+    if (!hasSession) {
+      return null;
+    }
+
+    const raw = await serverApi.get<ApiResponse<AuthUser>>("/api/v1/auth/me");
+    const user = unwrapApiResponse(raw);
+    if (!user || !user.id) {
+      return null;
+    }
+
+    const resolved = resolveRealName(user);
+    if (resolved) {
+      user.name = resolved;
+    }
+
+    return user;
+  } catch {
+    return null;
+  }
+}

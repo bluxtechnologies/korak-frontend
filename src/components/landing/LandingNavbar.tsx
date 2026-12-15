@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavLinkItem {
@@ -25,6 +26,9 @@ export interface LandingNavbarProps {
   navLinks?: NavLinkItem[];
   loginHref?: string;
   registerHref?: string;
+  /** When true, swaps Log In / Get Started CTAs for a Go to Dashboard CTA */
+  isAuthenticated?: boolean;
+  dashboardHref?: string;
 }
 
 /**
@@ -42,6 +46,8 @@ export function LandingNavbar({
   navLinks = LANDING_NAV_LINKS,
   loginHref = "/login",
   registerHref = "/register",
+  isAuthenticated = false,
+  dashboardHref = ROUTES.OVERVIEW,
 }: LandingNavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [activeSection, setActiveSection] = React.useState<string>("/");
@@ -116,19 +122,34 @@ export function LandingNavbar({
         {/* Right: Account actions & Theme Toggle */}
         <div className="hidden md:flex items-center gap-3">
           <ThemeToggle />
-          <Link
-            href={loginHref}
-            className="px-3.5 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-lg"
-          >
-            Log In
-          </Link>
-          <Button
-            asChild
-            size="sm"
-            className="h-10 px-5 text-sm font-semibold rounded-[10px] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all shadow-xs"
-          >
-            <Link href={registerHref}>Get Started</Link>
-          </Button>
+          {isAuthenticated ? (
+            <Button
+              asChild
+              size="sm"
+              className="h-10 px-5 text-sm font-semibold rounded-[10px] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all shadow-xs"
+            >
+              <Link href={dashboardHref}>
+                <span>Go to Dashboard</span>
+                <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : (
+            <>
+              <Link
+                href={loginHref}
+                className="px-3.5 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-lg"
+              >
+                Log In
+              </Link>
+              <Button
+                asChild
+                size="sm"
+                className="h-10 px-5 text-sm font-semibold rounded-[10px] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all shadow-xs"
+              >
+                <Link href={registerHref}>Get Started</Link>
+              </Button>
+            </>
+          )}
         </div>
 
         {/* Mobile menu trigger */}
@@ -176,25 +197,40 @@ export function LandingNavbar({
 
             {/* Mobile Account actions */}
             <div className="flex flex-col gap-3 pt-1">
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="w-full justify-center h-11 text-sm font-semibold rounded-[10px] border-border"
-              >
-                <Link href={loginHref} onClick={() => setMobileMenuOpen(false)}>
-                  Log In
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                className="w-full justify-center h-11 text-sm font-semibold rounded-[10px] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all shadow-xs"
-              >
-                <Link href={registerHref} onClick={() => setMobileMenuOpen(false)}>
-                  Get Started
-                </Link>
-              </Button>
+              {isAuthenticated ? (
+                <Button
+                  asChild
+                  size="lg"
+                  className="w-full justify-center h-11 text-sm font-semibold rounded-[10px] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all shadow-xs"
+                >
+                  <Link href={dashboardHref} onClick={() => setMobileMenuOpen(false)}>
+                    <span>Go to Dashboard</span>
+                    <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="lg"
+                    className="w-full justify-center h-11 text-sm font-semibold rounded-[10px] border-border"
+                  >
+                    <Link href={loginHref} onClick={() => setMobileMenuOpen(false)}>
+                      Log In
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="w-full justify-center h-11 text-sm font-semibold rounded-[10px] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all shadow-xs"
+                  >
+                    <Link href={registerHref} onClick={() => setMobileMenuOpen(false)}>
+                      Get Started
+                    </Link>
+                  </Button>
+                </>
+              )}
             </div>
           </nav>
         </div>

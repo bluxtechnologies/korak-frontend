@@ -7,6 +7,7 @@ import { showToast } from "@/components/ui/sonner";
 import {
   Bell,
   ChevronRight,
+  Download,
   HelpCircle,
   LayoutDashboard,
   Loader2,
@@ -26,6 +27,8 @@ import { Button } from "@/components/ui/button";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { useAuthUser } from "@/components/layout/DashboardShell";
+import { ThemeModeSwitcher } from "@/components/shared/ThemeModeSwitcher";
+import { useOptionalPwaInstall } from "@/components/shared/pwa";
 import { logout } from "@/features/auth/api";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +63,7 @@ export function MenuView({
 }: MenuViewProps) {
   const user = useAuthUser();
   const router = useRouter();
+  const pwa = useOptionalPwaInstall();
   const [isLoggingOut, setIsLoggingOut] = React.useState(false);
 
   const initials = getUserInitials(user?.name || user?.username);
@@ -301,6 +305,49 @@ export function MenuView({
               </Link>
             );
           })}
+
+          {/* Add to Home Screen persistent action (hidden once installed) */}
+          {pwa?.canOfferInstall && !pwa.isInstalled && (
+            <button
+              type="button"
+              onClick={() => void pwa.promptInstall()}
+              className="hover:bg-muted/50 focus-visible:ring-ring flex w-full items-center justify-between gap-3 p-3.5 text-left transition-colors focus-visible:ring-1 focus-visible:outline-none cursor-pointer"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="border-border bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-md border">
+                  <Download
+                    className="size-4.5 shrink-0"
+                    strokeWidth={NAV_ICON_STROKE_WIDTH}
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-foreground truncate text-sm font-medium">
+                    Add to Home Screen
+                  </p>
+                  <p className="text-muted-foreground truncate text-xs">
+                    Install Korak Digitals for quick app-like access
+                  </p>
+                </div>
+              </div>
+              <ChevronRight
+                className="text-muted-foreground size-4 shrink-0"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
+            </button>
+          )}
+
+          {/* Appearance Selector (Light / Dark / System) */}
+          <div className="space-y-2.5 p-3.5">
+            <div>
+              <p className="text-foreground text-sm font-medium">Appearance</p>
+              <p className="text-muted-foreground text-xs">
+                Choose light, dark, or match your device setting
+              </p>
+            </div>
+            <ThemeModeSwitcher />
+          </div>
         </div>
       </div>
 

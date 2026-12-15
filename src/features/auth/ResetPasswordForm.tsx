@@ -25,7 +25,7 @@ import { AlertCircle } from "lucide-react";
 import { resetPassword } from "@/features/auth/api";
 
 // ---------------------------------------------------------------------------
-// Schema — Doc 08 §2: minimum 8 characters, password confirmation matching
+// Schema — D-009: minimum 12 characters, password confirmation matching
 // ---------------------------------------------------------------------------
 export const resetPasswordSchema = z
   .object({
@@ -37,7 +37,7 @@ export const resetPasswordSchema = z
       .max(254, "Email address is too long."),
     password: z
       .string()
-      .min(8, "Password must be at least 8 characters.")
+      .min(12, "Password must be at least 12 characters.")
       .max(128, "Password is too long."),
     password_confirmation: z
       .string()
@@ -201,7 +201,7 @@ export function ResetPasswordForm({
                 <PasswordInput
                   {...field}
                   autoComplete="new-password"
-                  placeholder="At least 8 characters"
+                  placeholder="At least 12 characters"
                 />
               </FormControl>
               <FormMessage />

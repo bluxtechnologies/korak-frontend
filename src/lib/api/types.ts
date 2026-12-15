@@ -32,6 +32,10 @@ export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   headers?: HeadersInit;
   skipCsrf?: boolean;
   skipSessionEvent?: boolean;
+  /** Skip emitting slow-network / connection-lost monitor events (e.g. health probes) */
+  skipNetworkMonitor?: boolean;
+  /** Optional request timeout in milliseconds (defaults to 20000ms in browser) */
+  timeoutMs?: number;
   _isRetry?: boolean;
 }
 

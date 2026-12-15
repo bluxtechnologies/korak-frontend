@@ -76,6 +76,10 @@ describe("Middleware & Session Checking (F11.1)", () => {
       const termsReq = createMockRequest(ROUTES.TERMS);
       const termsRes = middleware(termsReq);
       expect(termsRes.status).toBe(200);
+
+      const connReq = createMockRequest(ROUTES.CONNECTION_LOST);
+      const connRes = middleware(connReq);
+      expect(connRes.status).toBe(200);
     });
 
     it("allows public auth routes to pass through without session cookie", () => {

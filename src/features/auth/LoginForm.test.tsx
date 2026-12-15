@@ -266,7 +266,8 @@ describe("LoginForm (F8.2)", () => {
     await waitFor(() => {
       const alert = screen.getByRole("alert");
       expect(alert).toBeInTheDocument();
-      expect(alert.textContent).toMatch(/locked|contact support/i);
+      expect(alert.textContent).toMatch(/username\/email or password/i);
+      expect(alert.textContent).not.toMatch(/locked|contact support/i);
     });
   });
 

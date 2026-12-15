@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ROUTES } from "@/config/navigation";
 import { RegisterForm } from "@/features/auth/RegisterForm";
+import { AuthGuestGuard } from "@/features/auth/AuthGuestGuard";
 
 export const metadata: Metadata = {
   title: "Create account",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <>
+    <AuthGuestGuard>
       {/* Page heading */}
       <div className="mb-6 space-y-1.5 text-center">
         <h1 className="text-foreground text-3xl font-extrabold tracking-tight sm:text-4xl text-balance">
@@ -34,6 +35,6 @@ export default function RegisterPage() {
           Sign in
         </Link>
       </p>
-    </>
+    </AuthGuestGuard>
   );
 }

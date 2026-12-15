@@ -39,7 +39,7 @@ function renderRegisterForm() {
     // Both password fields share the same placeholder — select by label
     passwordInput: () =>
       screen.getByRole("textbox", { hidden: true, name: /^password$/i }) ||
-      screen.getAllByPlaceholderText("Min. 8 characters")[0],
+      screen.getAllByPlaceholderText("Min. 12 characters")[0],
     confirmInput: () => screen.getAllByPlaceholderText("Re-enter password")[0],
     termsCheckbox: () => screen.getByRole("checkbox"),
     submitBtn: () => screen.getByRole("button", { name: /create account/i }),
@@ -51,10 +51,10 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/full name/i), "Collins Okeke");
   await user.type(screen.getByLabelText(/email address/i), "collins@example.com");
   await user.type(screen.getByLabelText(/phone number/i), "+2348012345678");
-  // Min-8-characters password field
+  // Min-12-characters password field
   const [pwField, confirmField] = screen.getAllByPlaceholderText(/characters|password/i);
-  await user.type(pwField, "Secret123!");
-  await user.type(confirmField, "Secret123!");
+  await user.type(pwField, "SecretPass123!");
+  await user.type(confirmField, "SecretPass123!");
   await user.click(screen.getByRole("checkbox"));
 }
 
@@ -70,7 +70,7 @@ describe("RegisterForm (F8.3)", () => {
     expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/phone number/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Min. 8 characters")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Min. 12 characters")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Re-enter password")).toBeInTheDocument();
     expect(screen.getByRole("checkbox")).toBeInTheDocument();
     expect(
@@ -95,7 +95,7 @@ describe("RegisterForm (F8.3)", () => {
       screen.getByText(/phone number must be at least 7 digits/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/password must be at least 8 characters/i)
+      screen.getByText(/password must be at least 12 characters/i)
     ).toBeInTheDocument();
   });
 
@@ -110,8 +110,8 @@ describe("RegisterForm (F8.3)", () => {
     );
     await user.type(screen.getByLabelText(/phone number/i), "+2348012345678");
     await user.type(
-      screen.getByPlaceholderText("Min. 8 characters"),
-      "Secret123!"
+      screen.getByPlaceholderText("Min. 12 characters"),
+      "SecretPass123!"
     );
     await user.type(
       screen.getByPlaceholderText("Re-enter password"),
@@ -135,12 +135,12 @@ describe("RegisterForm (F8.3)", () => {
     );
     await user.type(screen.getByLabelText(/phone number/i), "+2348012345678");
     await user.type(
-      screen.getByPlaceholderText("Min. 8 characters"),
-      "Secret123!"
+      screen.getByPlaceholderText("Min. 12 characters"),
+      "SecretPass123!"
     );
     await user.type(
       screen.getByPlaceholderText("Re-enter password"),
-      "Secret123!"
+      "SecretPass123!"
     );
     // Do NOT tick checkbox
     await user.click(screen.getByRole("button", { name: /create account/i }));
@@ -162,12 +162,12 @@ describe("RegisterForm (F8.3)", () => {
     );
     await user.type(screen.getByLabelText(/phone number/i), "not-a-phone!!");
     await user.type(
-      screen.getByPlaceholderText("Min. 8 characters"),
-      "Secret123!"
+      screen.getByPlaceholderText("Min. 12 characters"),
+      "SecretPass123!"
     );
     await user.type(
       screen.getByPlaceholderText("Re-enter password"),
-      "Secret123!"
+      "SecretPass123!"
     );
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: /create account/i }));
@@ -199,8 +199,8 @@ describe("RegisterForm (F8.3)", () => {
         name: "Collins Okeke",
         email: "collins@example.com",
         phone_number: "+2348012345678",
-        password: "Secret123!",
-        password_confirmation: "Secret123!",
+        password: "SecretPass123!",
+        password_confirmation: "SecretPass123!",
         terms: true,
       });
       expect(mockPush).toHaveBeenCalledWith("/overview");

@@ -23,7 +23,7 @@ describe("API Error Mapping & Envelope Parsing (lib/api/errors)", () => {
     it("maps known error codes to friendly messages", () => {
       const err = new ApiClientError("Raw message", 401, "invalid_credentials");
       expect(getSafeErrorMessage(err)).toBe(
-        "The email or password you entered is incorrect."
+        "The username/email or password you entered is incorrect."
       );
 
       const errExpired = new ApiClientError(
@@ -46,8 +46,24 @@ describe("API Error Mapping & Envelope Parsing (lib/api/errors)", () => {
 
       const errLocked = new ApiClientError("Locked out", 423, "account_locked");
       expect(getSafeErrorMessage(errLocked)).toBe(
-        "Your account is temporarily locked. Please contact support."
+        "The username/email or password you entered is incorrect."
       );
+
+      const errLockedRetry = new ApiClientError(
+        "Account locked",
+        423,
+        "account_locked",
+        undefined,
+        undefined,
+        undefined,
+        60
+      );
+      expect(getSafeErrorMessage(errLockedRetry)).toBe(
+        "The username/email or password you entered is incorrect. Please wait 60 seconds before trying again."
+      );
+
+      const errRaw423 = new ApiClientError("Account locked", 423, "http_423");
+      expect(getSafeErrorMessage(errRaw423)).not.toMatch(/lock/i);
 
       const errCsrf = new ApiClientError("CSRF error", 500, "csrf_handshake_failed");
       expect(getSafeErrorMessage(errCsrf)).toBe(

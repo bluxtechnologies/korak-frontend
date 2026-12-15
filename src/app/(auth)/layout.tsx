@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BrandLogoIcon } from "@/components/shared/BrandLogo";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { AuthHeroShowcase } from "@/components/layout/AuthHeroShowcase";
 import Link from "next/link";
 
@@ -32,7 +33,12 @@ export default function AuthLayout({
         </section>
 
         {/* Right column: Form container */}
-        <main className="flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-16">
+        <main className="relative flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-16">
+          {/* Top-right compact theme toggle */}
+          <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+            <ThemeToggle className="border-border/70 bg-background/80 hover:bg-muted/70 size-9 rounded-[10px] border" />
+          </div>
+
           {/* Centered card container (420px) */}
           <div className="mx-auto my-auto w-full max-w-[420px] space-y-6">
             {/* Brand Logo Header (centered above the form) */}

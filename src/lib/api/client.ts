@@ -1,4 +1,10 @@
-import { emitPermissionDenied, emitSessionExpired } from "./events";
+import {
+  emitConnectionLost,
+  emitNetworkRecovered,
+  emitNetworkSlow,
+  emitPermissionDenied,
+  emitSessionExpired,
+} from "./events";
 import { generateIdempotencyKey } from "./idempotency";
 import { ApiErrorResponse, ApiRequestOptions } from "./types";
 
@@ -203,10 +209,16 @@ export async function initCsrf(): Promise<void> {
 /**
  * Checks backend health per Frontend Integration Guide (GET /api/v1/health).
  */
-export async function checkBackendHealth(): Promise<{ status: string; [key: string]: unknown }> {
+export async function checkBackendHealth(options?: {
+  timeoutMs?: number;
+  skipNetworkMonitor?: boolean;
+}): Promise<{ status: string; [key: string]: unknown }> {
   return baseApiClient<{ status: string; [key: string]: unknown }>("/api/v1/health", {
     method: "GET",
     skipCsrf: true,
+    skipSessionEvent: true,
+    skipNetworkMonitor: options?.skipNetworkMonitor ?? true,
+    timeoutMs: options?.timeoutMs ?? 8000,
   });
 }
 
@@ -254,6 +266,8 @@ async function baseApiClient<T>(
     headers: customHeaders,
     skipCsrf = false,
     skipSessionEvent = false,
+    skipNetworkMonitor = false,
+    timeoutMs,
     _isRetry = false,
     ...customOptions
   } = options;
@@ -312,17 +326,91 @@ async function baseApiClient<T>(
     }
   }
 
+  const isBrowser = typeof window !== "undefined";
+  const shouldMonitorNetwork = isBrowser && !skipNetworkMonitor;
+  const effectiveTimeoutMs = timeoutMs ?? (shouldMonitorNetwork ? 20000 : undefined);
+  const startedAt = Date.now();
+
+  let slowTimer: ReturnType<typeof setTimeout> | undefined;
+  let timeoutTimer: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
+  let internalController: AbortController | undefined;
+
+  if (shouldMonitorNetwork) {
+    slowTimer = setTimeout(() => {
+      emitNetworkSlow({
+        endpoint,
+        durationMs: Date.now() - startedAt,
+        source: "api",
+      });
+    }, 5000);
+  }
+
+  let fetchSignal = customOptions.signal;
+  if (
+    effectiveTimeoutMs &&
+    effectiveTimeoutMs > 0 &&
+    !customOptions.signal &&
+    typeof AbortController !== "undefined"
+  ) {
+    internalController = new AbortController();
+    fetchSignal = internalController.signal;
+    timeoutTimer = setTimeout(() => {
+      timedOut = true;
+      internalController?.abort();
+    }, effectiveTimeoutMs);
+  }
+
   let response: Response;
   try {
     response = await fetch(url, {
       ...customOptions,
+      signal: fetchSignal,
       headers,
       credentials: customOptions.credentials || "include",
       body: processedBody,
     });
   } catch (networkError: unknown) {
+    if (slowTimer) clearTimeout(slowTimer);
+    if (timeoutTimer) clearTimeout(timeoutTimer);
+
     if (networkError instanceof ApiClientError) {
       throw networkError;
+    }
+
+    if (timedOut) {
+      if (shouldMonitorNetwork) {
+        emitConnectionLost({
+          reason: "slow",
+          endpoint,
+        });
+      }
+
+      throw new ApiClientError(
+        "The request timed out due to a slow internet connection. Please try again.",
+        0,
+        "network_timeout",
+        undefined,
+        requestId
+      );
+    }
+
+    // If caller explicitly aborted the request, rethrow without triggering connection-lost
+    if (
+      networkError instanceof Error &&
+      networkError.name === "AbortError" &&
+      customOptions.signal?.aborted
+    ) {
+      throw networkError;
+    }
+
+    if (shouldMonitorNetwork) {
+      const isOnline =
+        typeof navigator === "undefined" ? true : navigator.onLine !== false;
+      emitConnectionLost({
+        reason: isOnline ? "slow" : "offline",
+        endpoint,
+      });
     }
 
     throw new ApiClientError(
@@ -332,6 +420,18 @@ async function baseApiClient<T>(
       undefined,
       requestId
     );
+  } finally {
+    if (slowTimer) clearTimeout(slowTimer);
+    if (timeoutTimer) clearTimeout(timeoutTimer);
+  }
+
+  if (shouldMonitorNetwork) {
+    const elapsed = Date.now() - startedAt;
+    if (elapsed >= 5000) {
+      emitNetworkSlow({ endpoint, durationMs: elapsed, source: "api" });
+    } else if (elapsed < 2500) {
+      emitNetworkRecovered();
+    }
   }
 
   const responseRequestId =

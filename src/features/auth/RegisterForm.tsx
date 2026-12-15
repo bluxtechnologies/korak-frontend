@@ -50,7 +50,7 @@ const registerSchema = z
       ),
     password: z
       .string()
-      .min(8, "Password must be at least 8 characters.")
+      .min(12, "Password must be at least 12 characters.")
       .max(128, "Password is too long."),
     password_confirmation: z.string().min(1, "Please confirm your password."),
     terms: z
@@ -202,7 +202,7 @@ export function RegisterForm() {
                 <PasswordInput
                   {...field}
                   autoComplete="new-password"
-                  placeholder="Min. 8 characters"
+                  placeholder="Min. 12 characters"
                 />
               </FormControl>
               <FormMessage />

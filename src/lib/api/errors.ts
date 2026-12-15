@@ -29,17 +29,24 @@ function containsInternalLeak(message: string): boolean {
 }
 
 /**
+ * Single generic message for wrong password, unknown user and locked account
+ * (Doc 04 §4, Doc 08 §2, D-017). Never reveals which rule fired.
+ */
+const GENERIC_CREDENTIALS_MESSAGE =
+  "The username/email or password you entered is incorrect.";
+
+/**
  * Standard user-facing messages for known error codes / status codes.
  */
 const CODE_MESSAGE_MAP: Record<string, string> = {
   unauthenticated: "Your session has expired. Please sign in again.",
   session_expired: "Your session has expired. Please sign in again.",
-  invalid_credentials: "The email or password you entered is incorrect.",
+  invalid_credentials: GENERIC_CREDENTIALS_MESSAGE,
   forbidden: "You do not have permission to perform this action.",
   not_found: "The requested item could not be found.",
   rate_limited: "Too many requests. Please wait a moment and try again.",
   throttled: "Too many requests. Please wait a moment and try again.",
-  account_locked: "Your account is temporarily locked. Please contact support.",
+  account_locked: GENERIC_CREDENTIALS_MESSAGE,
   conflict:
     "The resource has been updated elsewhere. Please refresh and try again.",
   validation_failed: "Please check the information you entered and try again.",
@@ -60,7 +67,7 @@ const STATUS_MESSAGE_MAP: Record<number, string> = {
   409: "A conflict occurred. Please refresh and try again.",
   419: "Your session has expired. Please sign in again.",
   422: "Please check the information you entered and try again.",
-  423: "Your account is temporarily locked. Please contact support.",
+  423: GENERIC_CREDENTIALS_MESSAGE,
   429: "Too many requests. Please wait a moment and try again.",
   500: "An unexpected error occurred on our servers. Please try again later.",
   502: "The server is temporarily unavailable. Please try again in a few moments.",
@@ -97,6 +104,15 @@ export function getSafeErrorMessage(
         return `Too many requests. Please wait ${error.retryAfter} seconds.`;
       }
       return CODE_MESSAGE_MAP.rate_limited || STATUS_MESSAGE_MAP[429];
+    }
+
+    // Locked accounts are indistinguishable from bad credentials (D-017).
+    // Must run before raw message pass-through.
+    if (error.status === 423 || error.code === "account_locked") {
+      if (typeof error.retryAfter === "number" && error.retryAfter > 0) {
+        return `${GENERIC_CREDENTIALS_MESSAGE} Please wait ${error.retryAfter} seconds before trying again.`;
+      }
+      return GENERIC_CREDENTIALS_MESSAGE;
     }
 
     // 5xx errors should never expose raw messages to the user per docs/06-api-standards.md §5

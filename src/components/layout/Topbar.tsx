@@ -6,6 +6,7 @@ import {
   Bell,
   ChevronDown,
   ChevronRight,
+  Download,
   Headphones,
   Loader2,
   LogOut,
@@ -20,6 +21,8 @@ import {
   USER_MENU_ITEMS,
 } from "@/config/navigation";
 import { Button } from "@/components/ui/button";
+import { ThemeModeSwitcher } from "@/components/shared/ThemeModeSwitcher";
+import { useOptionalPwaInstall } from "@/components/shared/pwa";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -92,6 +95,7 @@ export function Topbar({
   isLoggingOut = false,
   className,
 }: TopbarProps) {
+  const pwa = useOptionalPwaInstall();
   const initials = getUserInitials(user?.name || user?.username);
   const displayName = user?.name || user?.username || "Account";
   const displaySecondary =
@@ -331,6 +335,42 @@ export function Topbar({
                   />
                 </Link>
               </DropdownMenuItem>
+
+              {/* Add to Home Screen / Install App (hidden once installed) */}
+              {pwa?.canOfferInstall && !pwa.isInstalled && (
+                <DropdownMenuItem
+                  onSelect={() => {
+                    void pwa.promptInstall();
+                  }}
+                  className="focus:bg-muted/80 focus:text-foreground cursor-pointer rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium transition-all group flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex size-7 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground group-hover:bg-[#7A1F3D]/10 group-hover:text-[#7A1F3D] dark:group-hover:text-[#E892A8] transition-colors shrink-0">
+                      <Download
+                        className="size-4"
+                        strokeWidth={NAV_ICON_STROKE_WIDTH}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <span className="truncate">Add to Home Screen</span>
+                  </div>
+                  <ChevronRight
+                    className="size-3.5 text-muted-foreground/40 group-hover:text-foreground group-hover:translate-x-0.5 transition-all"
+                    strokeWidth={NAV_ICON_STROKE_WIDTH}
+                    aria-hidden="true"
+                  />
+                </DropdownMenuItem>
+              )}
+            </div>
+
+            <DropdownMenuSeparator className="my-1.5 bg-border/60" />
+
+            {/* Appearance Theme Mode Switcher (Light / Dark / System) */}
+            <div className="px-1.5 py-1.5 space-y-1.5">
+              <p className="text-muted-foreground px-1 text-[11px] font-medium">
+                Appearance
+              </p>
+              <ThemeModeSwitcher size="compact" />
             </div>
 
             <DropdownMenuSeparator className="my-1.5 bg-border/60" />

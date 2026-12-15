@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ForgotPasswordForm } from "@/features/auth/ForgotPasswordForm";
+import { AuthGuestGuard } from "@/features/auth/AuthGuestGuard";
 
 export const metadata: Metadata = {
   title: "Forgot password",
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function ForgotPasswordPage() {
   return (
-    <>
+    <AuthGuestGuard>
       <div className="mb-6 space-y-1 text-center">
         <h1 className="text-foreground text-xl font-semibold tracking-tight">
           Forgot password
@@ -19,6 +20,6 @@ export default function ForgotPasswordPage() {
       </div>
 
       <ForgotPasswordForm />
-    </>
+    </AuthGuestGuard>
   );
 }

@@ -83,7 +83,7 @@ describe("ResetPasswordForm (F9.2)", () => {
 
     expect(mockResetPassword).not.toHaveBeenCalled();
     expect(
-      screen.getByText(/password must be at least 8 characters/i)
+      screen.getByText(/password must be at least 12 characters/i)
     ).toBeInTheDocument();
   });
 

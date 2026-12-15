@@ -34,4 +34,11 @@ describe("GuestNavbar", () => {
     expect(loginLinks[0]).toHaveAttribute("href", "/login");
     expect(registerLinks[0]).toHaveAttribute("href", "/register");
   });
+
+  it("renders Go to Dashboard CTA when user is authenticated", () => {
+    renderWithTheme(<GuestNavbar isAuthenticated />);
+    const dashboardLink = screen.getByRole("link", { name: /go to dashboard/i });
+    expect(dashboardLink).toHaveAttribute("href", "/overview");
+    expect(screen.queryByRole("link", { name: "Log In" })).not.toBeInTheDocument();
+  });
 });

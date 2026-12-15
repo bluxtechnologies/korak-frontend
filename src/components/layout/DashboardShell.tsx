@@ -9,6 +9,7 @@ import type { AuthUser } from "@/features/auth/api";
 import { logout } from "@/features/auth/api";
 import { NotificationBellDropdown } from "@/features/notifications";
 import { WalletProvider, useWallet } from "@/features/wallet/context";
+import { PwaInstallBanner } from "@/components/shared/pwa";
 import type { Wallet } from "@/lib/api/types";
 
 export { useWallet } from "@/features/wallet/context";
@@ -112,6 +113,9 @@ function DashboardShellInner({
       notificationsSlot={props.notificationsSlot ?? <NotificationBellDropdown />}
       {...props}
     >
+      <div className="mx-auto w-full max-w-7xl px-4 pt-3 empty:hidden sm:px-6">
+        <PwaInstallBanner />
+      </div>
       {children}
     </AppShell>
   );

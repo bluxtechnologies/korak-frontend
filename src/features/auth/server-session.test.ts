@@ -83,14 +83,14 @@ describe("requireAuthUser (F11.2)", () => {
     );
   });
 
-  it("redirects to /login?locked=true on 423 account locked response", async () => {
+  it("redirects to plain /login (no lockout hint) on 423 account locked response", async () => {
     mockServerGet.mockRejectedValueOnce(
       new ApiClientError("Account locked.", 423, "account_locked")
     );
 
     await expect(requireAuthUser()).rejects.toThrow("NEXT_REDIRECT");
 
-    expect(mockRedirect).toHaveBeenCalledWith("/login?locked=true");
+    expect(mockRedirect).toHaveBeenCalledWith("/login");
   });
 
   it("rethrows unexpected server errors (500) for error boundary to handle", async () => {

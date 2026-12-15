@@ -4,6 +4,8 @@ import { ThemeProvider } from "@/components/shared/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SessionEventListener } from "@/features/auth/SessionEventListener";
 import { AppPageLoader } from "@/components/shared/AppPageLoader";
+import { PwaInstallProvider } from "@/components/shared/pwa";
+import { NetworkStatusMonitor } from "@/components/shared/network";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -34,7 +36,12 @@ export const metadata: Metadata = {
       },
     ],
     shortcut: "/logos/favicon-primary.png",
-    apple: "/logos/favicon-primary.png",
+    apple: "/icons/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Korak Digitals",
   },
 };
 
@@ -66,10 +73,13 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AppPageLoader />
-          <SessionEventListener />
-          {children}
-          <Toaster />
+          <PwaInstallProvider>
+            <AppPageLoader />
+            <SessionEventListener />
+            <NetworkStatusMonitor />
+            {children}
+            <Toaster />
+          </PwaInstallProvider>
         </ThemeProvider>
       </body>
     </html>
