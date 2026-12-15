@@ -270,7 +270,7 @@ export function WalletView({ initialData, className }: WalletViewProps) {
         <div className="contents lg:block lg:space-y-6 lg:col-span-7 xl:col-span-8">
           {/* Main Wallet Balance Card (Burgundy) */}
           <div
-            className="order-1 w-full lg:order-none relative overflow-hidden rounded-[10px] bg-[#7A1F3D] dark:bg-[#5C142B] p-6 text-white shadow-none sm:p-7 transition-colors"
+            className="order-1 w-full lg:order-none relative overflow-hidden rounded-[10px] bg-primary p-6 text-primary-foreground shadow-none sm:p-7 transition-colors"
             data-testid="wallet-main-balance-card"
           >
             {/* Top Row: Available Balance + Eye Toggle + Top Right Wallet Icon */}
@@ -336,7 +336,7 @@ export function WalletView({ initialData, className }: WalletViewProps) {
                   type="button"
                   size="sm"
                   onClick={() => setIsFundModalOpen(true)}
-                  className="rounded-[8px] bg-white text-[#7A1F3D] hover:bg-white/90 px-4 text-xs font-bold shadow-none transition-colors"
+                  className="rounded-[8px] bg-white text-primary hover:bg-white/90 px-4 text-xs font-bold shadow-none transition-colors"
                 >
                   + Add Money
                 </Button>
@@ -355,7 +355,7 @@ export function WalletView({ initialData, className }: WalletViewProps) {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors",
                 activeFilter === "all"
-                  ? "bg-[#7A1F3D] text-white dark:bg-[#7A1F3D]"
+                  ? "bg-primary text-primary-foreground"
                   : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
@@ -379,7 +379,7 @@ export function WalletView({ initialData, className }: WalletViewProps) {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors",
                 activeFilter === "in"
-                  ? "bg-[#7A1F3D] text-white dark:bg-[#7A1F3D]"
+                  ? "bg-primary text-primary-foreground"
                   : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
@@ -403,7 +403,7 @@ export function WalletView({ initialData, className }: WalletViewProps) {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors",
                 activeFilter === "out"
-                  ? "bg-[#7A1F3D] text-white dark:bg-[#7A1F3D]"
+                  ? "bg-primary text-primary-foreground"
                   : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
@@ -585,7 +585,7 @@ export function WalletView({ initialData, className }: WalletViewProps) {
                 <button
                   type="button"
                   onClick={() => setIsFundModalOpen(true)}
-                  className="w-full flex items-center justify-between rounded-[8px] bg-[#7A1F3D] hover:bg-[#681933] text-white font-bold h-11 px-4 shadow-none transition-colors"
+                  className="w-full flex items-center justify-between rounded-[8px] bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-11 px-4 shadow-none transition-colors"
                 >
                   <div className="flex items-center gap-2.5">
                     <WalletIcon className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} />

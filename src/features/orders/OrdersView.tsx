@@ -223,7 +223,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
           <Button
             asChild
             size="sm"
-            className="h-9 gap-1.5 rounded-xl bg-[#7A1F3D] text-white text-xs font-bold shadow-xs hover:bg-[#681a34]"
+            className="h-9 gap-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:bg-primary/90"
           >
             <Link href={ROUTES.SERVICES}>
               <Plus className="size-3.5" />
@@ -323,7 +323,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
           className={cn(
             "rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
             activeTab === "all"
-              ? "bg-[#7A1F3D] text-white shadow-xs"
+              ? "bg-primary text-primary-foreground shadow-xs"
               : "bg-surface text-muted-foreground hover:bg-muted border border-border/70"
           )}
         >
@@ -340,7 +340,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
           className={cn(
             "rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
             activeTab === "completed"
-              ? "bg-[#7A1F3D] text-white shadow-xs"
+              ? "bg-primary text-primary-foreground shadow-xs"
               : "bg-surface text-muted-foreground hover:bg-muted border border-border/70"
           )}
         >
@@ -357,7 +357,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
           className={cn(
             "rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
             activeTab === "processing"
-              ? "bg-[#7A1F3D] text-white shadow-xs"
+              ? "bg-primary text-primary-foreground shadow-xs"
               : "bg-surface text-muted-foreground hover:bg-muted border border-border/70"
           )}
         >
@@ -374,7 +374,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
           className={cn(
             "rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
             activeTab === "failed"
-              ? "bg-[#7A1F3D] text-white shadow-xs"
+              ? "bg-primary text-primary-foreground shadow-xs"
               : "bg-surface text-muted-foreground hover:bg-muted border border-border/70"
           )}
         >
@@ -391,7 +391,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
           className={cn(
             "rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
             activeTab === "cancelled"
-              ? "bg-[#7A1F3D] text-white shadow-xs"
+              ? "bg-primary text-primary-foreground shadow-xs"
               : "bg-surface text-muted-foreground hover:bg-muted border border-border/70"
           )}
         >
@@ -499,7 +499,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
               <Button
                 asChild
                 size="sm"
-                className="h-9 rounded-xl bg-[#7A1F3D] px-4 text-xs font-bold text-white hover:bg-[#681a34]"
+                className="h-9 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground hover:bg-primary/90"
               >
                 <Link href={ROUTES.SERVICES}>Explore Services</Link>
               </Button>
@@ -546,7 +546,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
                     {/* Order Reference */}
                     <td className="py-3.5 pl-4 pr-3 font-mono">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-[#7A1F3D] dark:text-rose-400">
+                        <span className="font-semibold text-primary-text">
                           {order.reference}
                         </span>
                         <button
@@ -567,7 +567,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
                     {/* Service */}
                     <td className="px-3 py-3.5">
                       <div className="flex items-center gap-2">
-                        <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#7A1F3D]/10 text-[#7A1F3D] dark:bg-[#7A1F3D]/20">
+                        <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-text dark:bg-primary/20">
                           {getServiceCategoryIcon(order.category, "size-3.5")}
                         </div>
                         <span className="font-medium text-foreground line-clamp-1 max-w-[200px]">
@@ -643,7 +643,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#7A1F3D]/10 text-[#7A1F3D]">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-text">
                       {getServiceCategoryIcon(order.category, "size-4")}
                     </div>
                     <div>

@@ -14,12 +14,12 @@ export default function RegisterPage() {
   return (
     <AuthGuestGuard>
       {/* Page heading */}
-      <div className="mb-6 space-y-1.5 text-center">
-        <h1 className="text-foreground text-3xl font-extrabold tracking-tight sm:text-4xl text-balance">
+      <div className="mb-6 space-y-1.5 text-left">
+        <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl text-balance">
           Create account
         </h1>
         <p className="text-muted-foreground text-sm text-pretty">
-          Join Korak Digitals and get instant access to airtime, data, VPN, and social media services — all in one place.
+          Join Korak Digitals and get instant access to airtime, data, VPN, and digital services.
         </p>
       </div>
 
@@ -30,7 +30,7 @@ export default function RegisterPage() {
         Already have an account?{" "}
         <Link
           href={ROUTES.LOGIN}
-          className="text-primary hover:text-primary/80 focus-visible:ring-ring rounded-sm font-medium underline-offset-4 transition-colors hover:underline focus-visible:ring-1 focus-visible:outline-none"
+          className="text-primary-text hover:opacity-80 focus-visible:ring-ring rounded-sm font-semibold underline-offset-4 transition-colors hover:underline focus-visible:ring-1 focus-visible:outline-none"
         >
           Sign in
         </Link>

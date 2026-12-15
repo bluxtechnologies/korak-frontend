@@ -592,7 +592,7 @@ export function AirtimePurchaseForm({
                       className={cn(
                         "h-12 rounded-[10px] border text-xs sm:text-sm font-bold transition-all focus:outline-none",
                         isSelected
-                          ? "border-primary bg-primary/[0.05] text-primary dark:text-[#E892A8]"
+                          ? "border-primary bg-primary/[0.06] text-primary-text"
                           : "border-border bg-card text-foreground hover:bg-muted/40 hover:border-border/80"
                       )}
                       aria-pressed={isSelected}

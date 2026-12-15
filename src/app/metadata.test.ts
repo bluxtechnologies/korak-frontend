@@ -25,8 +25,8 @@ describe("Next.js Metadata API (F7A.4)", () => {
         color: string;
       }>;
       expect(themeColor).toEqual([
-        { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-        { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+        { media: "(prefers-color-scheme: light)", color: "#f4f6fa" },
+        { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
       ]);
     });
   });

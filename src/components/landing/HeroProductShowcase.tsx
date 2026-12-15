@@ -41,7 +41,7 @@ export function HeroProductShowcase({ className }: HeroProductShowcaseProps) {
       {/* A. Soft Abstract Geometric Background Shape (Formcarry-inspired background stage) */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-2 -top-6 -bottom-6 sm:inset-x-6 sm:-top-10 sm:-bottom-10 lg:inset-x-10 lg:-top-12 lg:-bottom-12 -z-10 rounded-[32px] sm:rounded-[44px] lg:rounded-[56px] border border-[#7A1F3D]/10 bg-gradient-to-b from-[#7A1F3D]/[0.03] via-[#FAF9F8] to-[#7A1F3D]/[0.06] dark:from-[#7A1F3D]/[0.08] dark:via-[#111113] dark:to-[#7A1F3D]/[0.12] shadow-sm transform-gpu"
+        className="absolute inset-x-2 -top-6 -bottom-6 sm:inset-x-6 sm:-top-10 sm:-bottom-10 lg:inset-x-10 lg:-top-12 lg:-bottom-12 -z-10 rounded-[32px] sm:rounded-[44px] lg:rounded-[56px] border border-primary/15 bg-gradient-to-b from-primary/[0.04] via-background to-primary/[0.07] dark:from-primary/[0.08] dark:via-card dark:to-primary/[0.12] shadow-sm transform-gpu"
       />
 
       {/* Floating Transaction Notification Badge (Formcarry-inspired accent) */}
@@ -102,7 +102,7 @@ export function HeroProductShowcase({ className }: HeroProductShowcaseProps) {
           </div>
 
           {/* 1. Wallet Balance Card (KORAK Burgundy Brand Identity) */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#7A1F3D] via-[#6e1935] to-[#551025] p-5 sm:p-6 text-white shadow-md">
+          <div className="relative overflow-hidden rounded-2xl bg-primary p-5 sm:p-6 text-primary-foreground shadow-md">
             {/* Subtle decorative brand watermark */}
             <div
               aria-hidden="true"
@@ -135,7 +135,7 @@ export function HeroProductShowcase({ className }: HeroProductShowcaseProps) {
             <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-bold text-[#7A1F3D] shadow-sm hover:bg-white/95 transition-all active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-bold text-primary shadow-sm hover:bg-white/95 transition-all active:scale-[0.98]"
               >
                 <Plus className="size-3.5 stroke-[2.5]" />
                 <span>Add Money</span>

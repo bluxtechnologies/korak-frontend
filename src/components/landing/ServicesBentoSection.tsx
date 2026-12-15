@@ -150,7 +150,7 @@ export function ServicesBentoSection({
       id="services"
       aria-labelledby="services-section-heading"
       className={cn(
-        "relative overflow-hidden bg-[#FAF9F8] dark:bg-[#09090b] py-20 sm:py-28 lg:py-32 transition-colors border-t border-border scroll-mt-20",
+        "relative overflow-hidden bg-background py-20 sm:py-28 lg:py-32 transition-colors border-t border-border scroll-mt-20",
         className
       )}
     >
@@ -177,7 +177,7 @@ export function ServicesBentoSection({
         </svg>
 
         {/* Ambient top radial burgundy wash */}
-        <div className="absolute left-1/2 top-0 -translate-x-1/2 h-[400px] w-[800px] rounded-full bg-gradient-to-b from-[#7A1F3D]/[0.08] to-transparent blur-3xl" />
+        <div className="absolute left-1/2 top-0 -translate-x-1/2 h-[400px] w-[800px] rounded-full bg-gradient-to-b from-primary/[0.08] to-transparent blur-3xl" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -223,7 +223,7 @@ export function ServicesBentoSection({
                   {isActive && (
                     <motion.div
                       layoutId="activeCategoryPill"
-                      className="absolute inset-0 rounded-full bg-[#7A1F3D]"
+                      className="absolute inset-0 rounded-full bg-primary"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
                     />
                   )}
@@ -242,10 +242,10 @@ export function ServicesBentoSection({
               LEFT: Deep Obsidian-Burgundy Hero Card (Spans 5 cols on lg)
               ----------------------------------------------------------------------- */}
           <div className="lg:col-span-5 flex">
-            <div className="group relative flex flex-col justify-between rounded-[16px] bg-gradient-to-br from-[#1E0713] via-[#2A091A] to-[#14030B] p-7 sm:p-9 text-white border border-[#7A1F3D]/35 shadow-[0_20px_50px_rgba(26,5,15,0.25)] w-full overflow-hidden transition-all duration-300 hover:border-[#7A1F3D]/60 hover:shadow-[0_24px_60px_rgba(122,31,61,0.2)]">
+            <div className="group relative flex flex-col justify-between rounded-[16px] bg-primary p-7 sm:p-9 text-primary-foreground border border-primary/40 shadow-[0_20px_50px_rgba(200,16,46,0.18)] w-full overflow-hidden transition-all duration-300 hover:border-primary/70 hover:shadow-[0_24px_60px_rgba(200,16,46,0.25)]">
               {/* Soft interior ambient radial glow */}
-              <div className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-gradient-to-br from-[#7A1F3D]/45 via-[#A32A52]/20 to-transparent blur-3xl" />
-              <div className="pointer-events-none absolute -left-16 -bottom-16 size-60 rounded-full bg-[#7A1F3D]/25 blur-2xl" />
+              <div className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-white/15 blur-3xl" />
+              <div className="pointer-events-none absolute -left-16 -bottom-16 size-60 rounded-full bg-black/15 blur-2xl" />
 
               {/* Top Details */}
               <div className="relative z-10 space-y-4">
@@ -339,7 +339,7 @@ export function ServicesBentoSection({
                 {/* Featured CTA Button */}
                 <Link
                   href="/register"
-                  className="group/cta inline-flex w-full items-center justify-center gap-2 rounded-[12px] bg-white px-6 py-3.5 text-sm font-bold text-[#7A1F3D] shadow-md transition-all duration-200 hover:bg-neutral-100 hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] select-none"
+                  className="group/cta inline-flex w-full items-center justify-center gap-2 rounded-[12px] bg-white px-6 py-3.5 text-sm font-bold text-primary shadow-md transition-all duration-200 hover:bg-neutral-100 hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] select-none"
                 >
                   <span>Explore Services</span>
                   <ArrowRight

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 /**
  * Common Floating Card Wrapper
  * Strictly adheres to KORAK Design System (Doc 05):
- * - Burgundy (#7A1F3D) primary accents
+ * - Crimson primary accents
  * - 10-12px rounded corners (rounded-xl)
  * - Clean neutral card surface with subtle border
  * - No loud neon colors or oversized badges

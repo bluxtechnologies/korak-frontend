@@ -66,7 +66,7 @@ export function TransactionReceiptModal({
         <DialogHeader className="border-b border-border/70 pb-4 text-center sm:text-left">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-[#7A1F3D]/10 text-[#7A1F3D] dark:bg-[#7A1F3D]/20">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary-text dark:bg-primary/20">
                 <FileText className="size-4.5" />
               </div>
               <div>
@@ -197,7 +197,7 @@ export function TransactionReceiptModal({
           <Button
             type="button"
             onClick={() => window.print()}
-            className="rounded-xl bg-[#7A1F3D] px-4 text-xs font-bold text-white hover:bg-[#681a34] h-9 gap-1.5"
+            className="rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground hover:bg-primary/90 h-9 gap-1.5"
           >
             <Printer className="size-3.5" />
             <span>Print Receipt</span>

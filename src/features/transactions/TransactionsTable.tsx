@@ -259,7 +259,7 @@ export function TransactionsTable({
             Reset filters
           </Button>
         ) : (
-          <Button asChild size="sm" className="bg-[#7A1F3D] text-white hover:bg-[#681a34] rounded-xl text-xs font-semibold">
+          <Button asChild size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl text-xs font-semibold">
             <Link href="/wallet">Fund Wallet</Link>
           </Button>
         )

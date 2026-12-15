@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default function ForgotPasswordPage() {
   return (
     <AuthGuestGuard>
-      <div className="mb-6 space-y-1 text-center">
-        <h1 className="text-foreground text-xl font-semibold tracking-tight">
+      <div className="mb-6 space-y-1.5 text-left">
+        <h1 className="text-foreground text-2xl font-bold tracking-tight">
           Forgot password
         </h1>
         <p className="text-muted-foreground text-sm">

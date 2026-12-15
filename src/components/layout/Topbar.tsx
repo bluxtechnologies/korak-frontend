@@ -106,7 +106,7 @@ export function Topbar({
   return (
     <header
       className={cn(
-        "border-border bg-background text-foreground sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b px-4 sm:px-6",
+        "border-border bg-card text-foreground sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b px-4 sm:px-6",
         className
       )}
     >
@@ -194,7 +194,7 @@ export function Topbar({
             >
               <span
                 aria-hidden="true"
-                className="bg-gradient-to-br from-[#7A1F3D] to-[#5C142B] text-white flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold shadow-xs ring-1 ring-black/10"
+                className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold shadow-xs ring-1 ring-black/10"
               >
                 {initials || (
                   <UserRound
@@ -222,11 +222,11 @@ export function Topbar({
           >
             {/* 1. Rich User Identity Header Card */}
             <DropdownMenuLabel className="p-0 font-normal mb-2">
-              <div className="bg-gradient-to-br from-[#7A1F3D]/8 to-[#7A1F3D]/3 rounded-xl p-3 border border-[#7A1F3D]/15 space-y-2.5">
+              <div className="bg-primary/5 rounded-xl p-3 border border-primary/15 space-y-2.5">
                 <div className="flex items-center gap-3">
                   <div
                     aria-hidden="true"
-                    className="bg-gradient-to-br from-[#7A1F3D] to-[#5C142B] text-white flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold shadow-sm ring-1 ring-black/10"
+                    className="bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold shadow-sm ring-1 ring-black/10"
                   >
                     {initials || (
                       <UserRound
@@ -254,7 +254,7 @@ export function Topbar({
                 </div>
 
                 {/* Quick Live Wallet Balance Glance */}
-                <div className="flex items-center justify-between pt-2 border-t border-[#7A1F3D]/15 text-xs">
+                <div className="flex items-center justify-between pt-2 border-t border-primary/15 text-xs">
                   <span className="text-muted-foreground text-[11px] font-medium flex items-center gap-1.5">
                     <Wallet
                       className="size-3.5 text-muted-foreground"
@@ -289,7 +289,7 @@ export function Topbar({
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         {Icon && (
-                          <div className="flex size-7 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground group-hover:bg-[#7A1F3D]/10 group-hover:text-[#7A1F3D] dark:group-hover:text-[#E892A8] transition-colors shrink-0">
+                          <div className="flex size-7 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary-text transition-colors shrink-0">
                             <Icon
                               className="size-4"
                               strokeWidth={NAV_ICON_STROKE_WIDTH}
@@ -319,7 +319,7 @@ export function Topbar({
                   className="flex items-center justify-between w-full"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="flex size-7 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground group-hover:bg-[#7A1F3D]/10 group-hover:text-[#7A1F3D] dark:group-hover:text-[#E892A8] transition-colors shrink-0">
+                    <div className="flex size-7 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary-text transition-colors shrink-0">
                       <Headphones
                         className="size-4"
                         strokeWidth={NAV_ICON_STROKE_WIDTH}
@@ -345,7 +345,7 @@ export function Topbar({
                   className="focus:bg-muted/80 focus:text-foreground cursor-pointer rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium transition-all group flex items-center justify-between"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="flex size-7 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground group-hover:bg-[#7A1F3D]/10 group-hover:text-[#7A1F3D] dark:group-hover:text-[#E892A8] transition-colors shrink-0">
+                    <div className="flex size-7 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary-text transition-colors shrink-0">
                       <Download
                         className="size-4"
                         strokeWidth={NAV_ICON_STROKE_WIDTH}

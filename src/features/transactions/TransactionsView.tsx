@@ -253,7 +253,7 @@ export function TransactionsView({
             <Button
               asChild
               size="sm"
-              className="h-9 gap-1.5 rounded-xl bg-[#7A1F3D] text-white text-xs font-bold shadow-xs hover:bg-[#681a34]"
+              className="h-9 gap-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:bg-primary/90"
             >
               <Link href={ROUTES.WALLET}>
                 <Plus className="size-3.5" />
@@ -308,7 +308,7 @@ export function TransactionsView({
             <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               Total Transactions
             </span>
-            <div className="flex size-7 items-center justify-center rounded-lg bg-[#7A1F3D]/10 text-[#7A1F3D] dark:bg-[#7A1F3D]/20">
+            <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary-text dark:bg-primary/20">
               <History className="size-3.5" />
             </div>
           </div>
@@ -335,7 +335,7 @@ export function TransactionsView({
           className={cn(
             "rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
             !filterValues.direction
-              ? "bg-[#7A1F3D] text-white shadow-xs"
+              ? "bg-primary text-primary-foreground shadow-xs"
               : "bg-surface text-muted-foreground hover:bg-muted border border-border/70"
           )}
         >
@@ -349,7 +349,7 @@ export function TransactionsView({
           className={cn(
             "rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
             filterValues.direction === "credit"
-              ? "bg-[#7A1F3D] text-white shadow-xs"
+              ? "bg-primary text-primary-foreground shadow-xs"
               : "bg-surface text-muted-foreground hover:bg-muted border border-border/70"
           )}
         >
@@ -363,7 +363,7 @@ export function TransactionsView({
           className={cn(
             "rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
             filterValues.direction === "debit"
-              ? "bg-[#7A1F3D] text-white shadow-xs"
+              ? "bg-primary text-primary-foreground shadow-xs"
               : "bg-surface text-muted-foreground hover:bg-muted border border-border/70"
           )}
         >

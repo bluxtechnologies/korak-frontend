@@ -6,33 +6,35 @@
   --font-sans:
     "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --background: #ffffff;
-  --foreground: #09090b;
+  --background: #f4f6fa;
+  --foreground: #0f172a;
 
-  --surface: #fafafa;
+  --surface: #ffffff;
   --card: #ffffff;
-  --card-foreground: #09090b;
+  --card-foreground: #0f172a;
 
   --popover: #ffffff;
-  --popover-foreground: #09090b;
+  --popover-foreground: #0f172a;
 
-  --primary: #7a1f3d;
+  /* Bright WCAG AA accessible crimson (5.86:1 with white, 5.4:1 on #f4f6fa) */
+  --primary: #c8102e;
   --primary-foreground: #ffffff;
+  --primary-text: #c8102e;
 
-  --secondary: #f4f4f5;
-  --secondary-foreground: #09090b;
+  --secondary: #e8edf5;
+  --secondary-foreground: #0f172a;
 
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
+  --muted: #e8edf5;
+  --muted-foreground: #526075;
 
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #7a1f3d;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #c8102e;
 
   /* Global Radius — 10px */
   --radius: 10px;
 
-  /* Status Colors — clearly distinct from brand burgundy (#7A1F3D) */
+  /* Status Colors — clearly distinct from brand crimson (#C8102E) */
   --info: #2563eb;
   --info-foreground: #ffffff;
   --info-surface: #eff6ff;
@@ -53,8 +55,8 @@
   --destructive-surface: #fef2f2;
   --destructive-border: #fecaca;
 
-  /* Sidebar Tokens (mapped to semantic tokens for F5.2) */
-  --sidebar: var(--background);
+  /* Sidebar Tokens (crisp white chrome floating over #f4f6fa canvas) */
+  --sidebar: #ffffff;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -65,33 +67,34 @@
 
   /* Subtle shadow for floating layers only (dropdowns, modals, popovers) */
   --shadow-floating:
-    0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+    0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #f4f4f5;
+  --background: #0b1120;
+  --foreground: #f1f5f9;
 
-  --surface: #111113;
-  --card: #111113;
-  --card-foreground: #f4f4f5;
+  --surface: #111827;
+  --card: #111827;
+  --card-foreground: #f1f5f9;
 
-  --popover: #111113;
-  --popover-foreground: #f4f4f5;
+  --popover: #111827;
+  --popover-foreground: #f1f5f9;
 
-  /* Calibrated lighter burgundy for AA contrast against dark background */
-  --primary: #b83a62;
+  /* Bright WCAG AA crimson for dark mode CTAs (4.7:1 with white) + AAA rose-crimson for text/links (7.5:1 on #0b1120) */
+  --primary: #e11d48;
   --primary-foreground: #ffffff;
+  --primary-text: #fb7185;
 
-  --secondary: #18181b;
-  --secondary-foreground: #f4f4f5;
+  --secondary: #1e293b;
+  --secondary-foreground: #f1f5f9;
 
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
 
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #b83a62;
+  --border: #1e293b;
+  --input: #334155;
+  --ring: #e11d48;
 
   /* Status Colors in Dark Mode */
   --info: #3b82f6;
@@ -105,7 +108,7 @@
   --success-border: #166534;
 
   --warning: #f59e0b;
-  --warning-foreground: #09090b;
+  --warning-foreground: #0b1120;
   --warning-surface: #451a03;
   --warning-border: #78350f;
 
@@ -114,8 +117,8 @@
   --destructive-surface: #450a0a;
   --destructive-border: #991b1b;
 
-  /* Sidebar Tokens in Dark Mode (neutral dark surface) */
-  --sidebar: var(--surface);
+  /* Sidebar Tokens in Dark Mode (deep navy surface) */
+  --sidebar: #0f172a;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -125,7 +128,7 @@
   --sidebar-ring: var(--ring);
 
   --shadow-floating:
-    0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.4);
+    0 1px 3px 0 rgba(0, 0, 0, 0.45), 0 1px 2px -1px rgba(0, 0, 0, 0.4);
 }
 
 @theme inline {
@@ -138,6 +141,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -265,39 +269,29 @@ body {
 /* 4 Variant Progress Indicators */
 /* 1. Success: subtle green */
 [data-sonner-toast][data-type="success"]::after {
-  background-color: #16a34a;
+  background-color: var(--success);
 }
 
-/* 2. Error: KORAK burgundy / red */
+/* 2. Error: destructive red */
 [data-sonner-toast][data-type="error"]::after {
-  background-color: #7a1f3d;
-}
-:is(.dark) [data-sonner-toast][data-type="error"]::after {
-  background-color: #e892a8;
+  background-color: var(--destructive);
 }
 
 /* 3. Warning: amber */
 [data-sonner-toast][data-type="warning"]::after {
-  background-color: #d97706;
+  background-color: var(--warning);
 }
 
-/* 4. Information / Default: KORAK burgundy */
+/* 4. Information / Default: KORAK crimson */
 [data-sonner-toast][data-type="info"]::after,
 [data-sonner-toast][data-type="default"]::after {
-  background-color: #7a1f3d;
-}
-:is(.dark) [data-sonner-toast][data-type="info"]::after,
-:is(.dark) [data-sonner-toast][data-type="default"]::after {
-  background-color: #e892a8;
+  background-color: var(--primary);
 }
 
 /* Loading: gentle shimmer */
 [data-sonner-toast][data-type="loading"]::after {
-  background-color: #7a1f3d;
+  background-color: var(--primary);
   animation: korak-toast-loading 1.5s ease-in-out infinite;
-}
-:is(.dark) [data-sonner-toast][data-type="loading"]::after {
-  background-color: #e892a8;
 }
 
 /* Close button positioning and styling: Top-Right pinned */

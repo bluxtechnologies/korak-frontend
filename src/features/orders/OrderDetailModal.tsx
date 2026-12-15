@@ -161,7 +161,7 @@ export function OrderDetailModal({
         <DialogHeader className="border-b border-border/70 pb-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-[#7A1F3D]/10 text-[#7A1F3D] dark:bg-[#7A1F3D]/20">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary-text dark:bg-primary/20">
                 {getServiceCategoryIcon(order.category, "size-5")}
               </div>
               <div>
@@ -259,7 +259,7 @@ export function OrderDetailModal({
             </div>
             <div className="border-t border-border/60 pt-2 flex items-center justify-between text-sm font-bold">
               <span className="text-foreground">Total Paid</span>
-              <span className="text-[#7A1F3D] dark:text-rose-400">
+              <span className="text-primary-text">
                 {formatCurrency(totalKobo, order.currency)}
               </span>
             </div>
@@ -296,12 +296,12 @@ export function OrderDetailModal({
             )}
 
             {order.credentials?.code && (
-              <div className="rounded-lg border border-primary/20 bg-[#7A1F3D]/5 p-3 flex items-center justify-between">
+              <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 flex items-center justify-between">
                 <div>
                   <div className="text-[11px] text-muted-foreground font-medium">
                     Verification SMS Code
                   </div>
-                  <div className="font-mono text-base font-bold tracking-wider text-[#7A1F3D] dark:text-rose-400">
+                  <div className="font-mono text-base font-bold tracking-wider text-primary-text">
                     {order.credentials.code}
                   </div>
                 </div>
@@ -382,7 +382,7 @@ export function OrderDetailModal({
               type="button"
               size="sm"
               onClick={() => onOpenChange(false)}
-              className="h-9 rounded-xl bg-[#7A1F3D] px-4 text-xs font-semibold text-white hover:bg-[#681a34]"
+              className="h-9 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
             >
               Close
             </Button>

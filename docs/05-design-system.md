@@ -13,18 +13,20 @@ Plus Jakarta Sans (`next/font/google`), a single family. Weights limited to 400,
 ### Radius — Locked: 10px
 One global value (`--radius: 10px`) for buttons, cards, inputs, tables, alerts, dropdowns, badges, modals. No second radius without a documented reason. No pill shapes.
 
-### Color — burgundy theme — Locked
-| Token | Light value | Use |
-|-------|-------------|-----|
-| `primary` | `#7A1F3D` | Active nav, primary buttons, key actions, charts, status highlights |
-| `primary-foreground` | white | Text on primary |
-| `background` | white | App background |
-| `surface` | near-white neutral | Cards, panels |
-| `border` | light neutral gray | All section definition |
-| `muted-foreground` | mid gray | Secondary text |
-| `foreground` | near-black neutral | Body text |
+### Color — bright accessible crimson & cool slate — Locked
+| Token | Light value | Dark value | Use |
+|-------|-------------|------------|-----|
+| `primary` | `#C8102E` | `#E11D48` | Active nav, primary buttons, key actions, brand panels, wallet card |
+| `primary-text` | `#C8102E` | `#FB7185` | High-contrast brand links & active accents (WCAG AA+) |
+| `primary-foreground` | `#FFFFFF` | `#FFFFFF` | Text on primary |
+| `background` | `#F4F6FA` | `#0B1120` | Cool blue-grey / deep navy-slate app canvas |
+| `surface` / `card` | `#FFFFFF` | `#111827` | Crisp cards, inputs, panels, Topbar |
+| `sidebar` | `#FFFFFF` | `#0F172A` | Crisp floating sidebar chrome |
+| `border` | `#E2E8F0` | `#1E293B` | All section definition |
+| `muted-foreground` | `#526075` | `#94A3B8` | Accessible secondary slate text |
+| `foreground` | `#0F172A` | `#F1F5F9` | Deep navy / crisp cool white body text |
 
-Status colors are separate from the brand and must stay clearly distinguishable from burgundy:
+Status colors are separate from the brand and must stay clearly distinguishable from crimson:
 | Level | Hue |
 |-------|-----|
 | Info | blue |

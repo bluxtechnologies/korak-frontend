@@ -397,7 +397,7 @@ function SidebarInner({
             <div className="flex min-w-0 items-center gap-3">
               <div
                 aria-label="User avatar"
-                className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#7A1F3D] to-[#5C142B] text-white text-xs font-bold shadow-xs ring-1 ring-black/10 select-none"
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold shadow-xs ring-1 ring-black/10 select-none"
               >
                 {initials}
               </div>
@@ -467,7 +467,7 @@ function SidebarInner({
                 <button
                   type="button"
                   aria-label={`User menu for ${user?.name ?? "Account"}`}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#7A1F3D] to-[#5C142B] text-white text-xs font-bold shadow-xs ring-1 ring-black/10 outline-none transition-all hover:opacity-90 hover:ring-2 hover:ring-[#7A1F3D]/40 focus-visible:ring-2 focus-visible:ring-sidebar-ring select-none"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold shadow-xs ring-1 ring-black/10 outline-none transition-all hover:opacity-90 hover:ring-2 hover:ring-primary/40 focus-visible:ring-2 focus-visible:ring-sidebar-ring select-none"
                 >
                   {initials}
                 </button>

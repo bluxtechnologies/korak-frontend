@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { BrandLogoIcon } from "@/components/shared/BrandLogo";
+import Link from "next/link";
+import { BrandLogoImage } from "@/components/shared/BrandLogo";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { AuthHeroShowcase } from "@/components/layout/AuthHeroShowcase";
-import Link from "next/link";
+import { ROUTES } from "@/config/navigation";
 
 export const metadata: Metadata = {
   title: {
@@ -22,48 +23,70 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-background min-h-screen">
+    <div className="bg-background text-foreground min-h-screen">
       <div className="grid min-h-screen lg:grid-cols-2">
-        {/* Left column: Brand Hero Showcase (Desktop only) */}
-        <section
-          aria-label="Platform overview"
-          className="bg-muted/40 border-border/80 relative hidden flex-col justify-between border-r p-10 lg:flex xl:p-14"
-        >
-          <AuthHeroShowcase />
-        </section>
-
-        {/* Right column: Form container */}
+        {/* Left column: Clean form container on cool blue-grey / deep navy canvas */}
         <main className="relative flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-16">
           {/* Top-right compact theme toggle */}
           <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
-            <ThemeToggle className="border-border/70 bg-background/80 hover:bg-muted/70 size-9 rounded-[10px] border" />
+            <ThemeToggle className="border-border bg-card hover:bg-muted/80 size-9 rounded-[10px] border" />
           </div>
 
-          {/* Centered card container (420px) */}
-          <div className="mx-auto my-auto w-full max-w-[420px] space-y-6">
-            {/* Brand Logo Header (centered above the form) */}
-            <div className="text-center">
+          {/* Centered form column (400px, left-aligned content matching reference) */}
+          <div className="mx-auto my-auto w-full max-w-[400px] space-y-7 pt-8 lg:pt-0">
+            <div>
               <Link
-                href="/"
-                className="focus-visible:ring-ring inline-block rounded-md focus-visible:ring-1 focus-visible:outline-none"
+                href={ROUTES.HOME}
+                className="focus-visible:ring-ring inline-flex items-center rounded-md focus-visible:ring-2 focus-visible:outline-none"
                 aria-label="Korak Digitals home"
               >
-                <div className="flex flex-col items-center gap-2">
-                  <BrandLogoIcon className="size-11" />
-                  <span className="sr-only">Korak Digitals</span>
-                </div>
+                <BrandLogoImage className="h-7 w-auto" priority alt="Korak Digitals" />
+                <span className="sr-only">Korak Digitals</span>
               </Link>
             </div>
 
-            {/* Form Content */}
             <div>{children}</div>
           </div>
 
-          {/* Footer note */}
-          <p className="text-muted-foreground mt-8 text-center text-xs">
-            &copy; 2026 Korak Digitals. All rights reserved.
-          </p>
+          {/* Minimal legal & copyright footer */}
+          <footer className="text-muted-foreground mt-8 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs">
+            <Link
+              href={ROUTES.PRIVACY}
+              className="hover:text-foreground transition-colors"
+            >
+              Privacy Policy
+            </Link>
+            <span aria-hidden="true">&middot;</span>
+            <Link
+              href={ROUTES.TERMS}
+              className="hover:text-foreground transition-colors"
+            >
+              Terms
+            </Link>
+            <span aria-hidden="true">&middot;</span>
+            <span>&copy; 2026 Korak Digitals</span>
+          </footer>
         </main>
+
+        {/* Right column: Full-bleed solid crimson Brand Panel (Desktop only) */}
+        <section
+          aria-label="Platform overview"
+          className="bg-primary text-primary-foreground relative hidden flex-col justify-between overflow-hidden p-12 lg:flex xl:p-16"
+        >
+          {/* Subtle atmospheric circular highlights matching reference depth */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-white/10 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 -left-24 size-96 rounded-full bg-black/15 blur-3xl"
+          />
+
+          <div className="relative z-10 flex h-full flex-col justify-between">
+            <AuthHeroShowcase />
+          </div>
+        </section>
       </div>
     </div>
   );

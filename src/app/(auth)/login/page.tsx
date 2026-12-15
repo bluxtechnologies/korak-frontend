@@ -15,9 +15,9 @@ export default function LoginPage() {
   return (
     <AuthGuestGuard>
       {/* Page heading */}
-      <div className="mb-6 space-y-1.5 text-center">
-        <h1 className="text-foreground text-3xl font-extrabold tracking-tight sm:text-4xl text-balance">
-          Welcome Back!
+      <div className="mb-6 space-y-1.5 text-left">
+        <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl text-balance">
+          Welcome back
         </h1>
         <p className="text-muted-foreground text-sm text-pretty">
           Sign in to manage your digital services, wallet balance, and active orders.
@@ -33,7 +33,7 @@ export default function LoginPage() {
         Don&apos;t have an account?{" "}
         <Link
           href={ROUTES.REGISTER}
-          className="text-primary hover:text-primary/80 focus-visible:ring-ring rounded-sm font-semibold underline-offset-4 transition-colors hover:underline focus-visible:ring-1 focus-visible:outline-none"
+          className="text-primary-text hover:opacity-80 focus-visible:ring-ring rounded-sm font-semibold underline-offset-4 transition-colors hover:underline focus-visible:ring-1 focus-visible:outline-none"
         >
           Sign Up
         </Link>
