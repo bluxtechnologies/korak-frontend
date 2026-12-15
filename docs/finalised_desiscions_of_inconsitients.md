@@ -96,6 +96,18 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 
 ---
 
+## D-016 — Password-reset link `/auth/reset-password` compatibility with `/reset-password`
+
+- **Date:** 2026-12-14
+- **Decided by:** Collins (confirmed in `/grill-me` review)
+- **Conflict:** Backend password-reset email builds `${FRONTEND_URL}/auth/reset-password?token=...&email=...`, whereas the canonical frontend App Router page is `/reset-password` (`ROUTES.RESET_PASSWORD`).
+- **Decision:** Keep `/reset-password` as the canonical frontend route, maintain and test the Next.js rewrite `/auth/reset-password` → `/reset-password` (which preserves `?token=...&email=...` query parameters and passes unauthenticated route checks), and disallow `/auth/` in `robots.ts` alongside `/reset-password`. Update `korak-api` reset notification URL to `/reset-password` when backend packages execute.
+- **Affected docs:** 04 §3, 08 §1, 23 F9.2.
+- **Affected code:** `next.config.mjs`, `src/app/robots.ts`, `src/next-config.test.ts`, `src/app/robots.test.ts`; backend reset notification (pending in `korak-api`).
+- **Status:** Implemented (frontend)
+
+---
+
 ## Backlog of candidate entries (not yet decided)
 
 | ID | Topic | Needs from Collins |
@@ -109,7 +121,6 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 | D-013 | Deferred services (VPN, social) built and shown on landing page (Doc 01) | Keep or hide |
 | D-014 | Blade admin + public Blade routes inside `korak-api` vs Docs 02 §3, 03, 06 (API-only; admin under `/api/v1/admin`) | Keep Blade admin (record) or move to API + separate admin app |
 | D-015 | `app/Helpers/settinghelper.php` autoload vs Doc 03/10 (no Helper classes) | Replace with a `Setting` service or accept |
-| D-016 | Password-reset email link `/auth/reset-password` vs frontend route `/reset-password` | Verify and fix |
 | D-018 | Production API host `backend.korakdigital.com` vs Doc 04/17 `api.<domain>` (and README OPEN #22 domain) | Confirm domains; record as decided |
 | D-019 | FinityPay chosen and live, but OPEN items 9–11 still open in README | Mark 9 decided; keep refunds/limits OPEN or decide |
 | D-020 | Doc 25 `/wallet/fund` + `checkout_url` flow vs live dedicated-account + `/wallet/deposit/*` flow | Is `/wallet/fund` retired? |

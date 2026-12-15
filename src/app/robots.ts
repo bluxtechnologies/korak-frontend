@@ -10,6 +10,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: ["/", "/privacy", "/terms"],
       disallow: [
         "/api/",
+        "/auth/",
         "/overview",
         "/profile",
         "/settings",

@@ -13,6 +13,7 @@ describe("robots.ts (F7A.4)", () => {
 
     const disallowed = Array.isArray(rules?.disallow) ? rules.disallow : [rules?.disallow];
     expect(disallowed).toContain("/api/");
+    expect(disallowed).toContain("/auth/");
     expect(disallowed).toContain("/overview");
     expect(disallowed).toContain("/login");
     expect(disallowed).toContain("/register");
