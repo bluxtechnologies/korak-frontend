@@ -201,4 +201,52 @@ describe("AirtimePurchaseForm (F16.1 & F16.4 & Integration Guide)", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it("reuses the same idempotency_key when retrying after a transient failure and rotates it when amount changes", async () => {
+    const user = userEvent.setup();
+
+    vi.mocked(airtimeApi.purchaseAirtime)
+      .mockRejectedValueOnce(new Error("Network timeout"))
+      .mockRejectedValueOnce(new Error("Network timeout"))
+      .mockResolvedValueOnce({
+        order_id: "ord_retry_ok",
+        reference: "BIL-RETRY-001",
+        network: "mtn",
+        phone: "08031234567",
+        amount: 1000,
+        discount: 0,
+        final_amount: 1000,
+        status: "completed",
+        message: "Airtime credited.",
+        created_at: new Date().toISOString(),
+      });
+
+    render(<AirtimePurchaseForm walletBalance={500000} />);
+
+    const phoneInput = screen.getByPlaceholderText("08012345678");
+    await user.type(phoneInput, "08031234567");
+
+    // Attempt 1 (₦500)
+    await user.click(screen.getByRole("button", { name: /Continue to Review/i }));
+    await user.click(screen.getByRole("button", { name: /Pay ₦500/i }));
+    await waitFor(() => expect(airtimeApi.purchaseAirtime).toHaveBeenCalledTimes(1));
+    const firstKey = vi.mocked(airtimeApi.purchaseAirtime).mock.calls[0][0].idempotency_key;
+    expect(firstKey).toEqual(expect.stringMatching(/\S+/));
+
+    // Attempt 2 — exact same payload retry reuses firstKey
+    await user.click(screen.getByRole("button", { name: /Continue to Review/i }));
+    await user.click(screen.getByRole("button", { name: /Pay ₦500/i }));
+    await waitFor(() => expect(airtimeApi.purchaseAirtime).toHaveBeenCalledTimes(2));
+    const secondKey = vi.mocked(airtimeApi.purchaseAirtime).mock.calls[1][0].idempotency_key;
+    expect(secondKey).toBe(firstKey);
+
+    // Attempt 3 — change amount to ₦1,000 rotates idempotency_key
+    await user.click(screen.getByRole("button", { name: "₦1,000" }));
+    await user.click(screen.getByRole("button", { name: /Continue to Review/i }));
+    await user.click(screen.getByRole("button", { name: /Pay ₦1,000/i }));
+    await waitFor(() => expect(airtimeApi.purchaseAirtime).toHaveBeenCalledTimes(3));
+    const thirdKey = vi.mocked(airtimeApi.purchaseAirtime).mock.calls[2][0].idempotency_key;
+    expect(thirdKey).toEqual(expect.stringMatching(/\S+/));
+    expect(thirdKey).not.toBe(firstKey);
+  });
 });

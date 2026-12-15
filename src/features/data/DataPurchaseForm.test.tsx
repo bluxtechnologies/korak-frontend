@@ -233,4 +233,41 @@ describe("DataPurchaseForm (F16.2 & F16.4)", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it("reuses a stable idempotency_key across transient retries of the same plan and phone", async () => {
+    const user = userEvent.setup();
+
+    vi.mocked(dataApi.purchaseData)
+      .mockRejectedValueOnce(new Error("Temporary network error"))
+      .mockResolvedValueOnce({
+        order_id: "ord_dat_retry",
+        reference: "DAT-RETRY-77",
+        network: "mtn",
+        plan_name: "MTN SME 1.0GB",
+        size: "1.0 GB",
+        phone: "08031234567",
+        amount: 320,
+        status: "completed",
+        message: "Credited.",
+        created_at: new Date().toISOString(),
+      });
+
+    render(<DataPurchaseForm walletBalance={500000} />);
+
+    const phoneInput = screen.getByPlaceholderText("08031234567");
+    await user.type(phoneInput, "08031234567");
+
+    await user.click(screen.getByRole("button", { name: /Review Order/i }));
+    await user.click(screen.getByRole("button", { name: /Pay ₦320/i }));
+    await waitFor(() => expect(dataApi.purchaseData).toHaveBeenCalledTimes(1));
+    const firstKey = vi.mocked(dataApi.purchaseData).mock.calls[0][0].idempotency_key;
+    expect(firstKey).toEqual(expect.stringMatching(/\S+/));
+
+    // Retry same bundle + phone after transient error
+    await user.click(screen.getByRole("button", { name: /Review Order/i }));
+    await user.click(screen.getByRole("button", { name: /Pay ₦320/i }));
+    await waitFor(() => expect(dataApi.purchaseData).toHaveBeenCalledTimes(2));
+    const secondKey = vi.mocked(dataApi.purchaseData).mock.calls[1][0].idempotency_key;
+    expect(secondKey).toBe(firstKey);
+  });
 });

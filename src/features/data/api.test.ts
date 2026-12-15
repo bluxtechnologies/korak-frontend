@@ -188,6 +188,37 @@ describe("Data API & Plans (F16.2 & F16.4)", () => {
       expect(result.auto_refunded).toBe(false);
     });
 
+    it("never fabricates a ₦320 fallback amount when package code is unknown and amount is omitted", async () => {
+      const mockOrder: DataOrder = {
+        id: "01JC8SERVERPRICE",
+        reference: "BIL-DATASRV01",
+        provider_reference: "TELCO-SRV",
+        category: "data",
+        service_code: "MTN_DATA",
+        service_name: "MTN Data",
+        package_code: "LIVE_PKG_999",
+        customer_identifier: "08031234567",
+        amount: 150000, // server resolved ₦1,500.00
+        amount_formatted: "1500.00",
+        status: "completed",
+        created_at: "2026-11-18T14:00:00Z",
+      };
+
+      vi.mocked(dataApi.purchaseData).mockResolvedValueOnce(mockOrder);
+
+      const result = await purchaseData({
+        network: "mtn",
+        plan_id: "LIVE_PKG_999",
+        phone: "08031234567",
+        idempotency_key: "idem_no_price_key",
+      });
+
+      const calledPayload = vi.mocked(dataApi.purchaseData).mock.calls[0][0];
+      expect(calledPayload.amount).toBeUndefined();
+      expect(calledPayload.face_amount).toBeUndefined();
+      expect(result.amount).toBe(1500);
+    });
+
     it("handles processing status gracefully", async () => {
       const mockOrder: DataOrder = {
         id: "01JC8XYZ_PROC",

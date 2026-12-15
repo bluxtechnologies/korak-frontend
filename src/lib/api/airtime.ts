@@ -1,4 +1,5 @@
 import { apiClient } from "./client";
+import { generateIdempotencyKey } from "./idempotency";
 import type { ApiResponse, ApiPaginatedResponse } from "./types";
 
 export interface AirtimeService {
@@ -53,12 +54,7 @@ export const airtimeApi = {
     payload: PurchaseAirtimePayload,
     idempotencyKey?: string
   ): Promise<AirtimeOrder> => {
-    // Generate UUIDv4 to protect against rapid double-clicks
-    const key =
-      idempotencyKey ||
-      (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : `idem_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`);
+    const key = idempotencyKey?.trim() || generateIdempotencyKey("idem_airtime");
 
     const res = await apiClient.post<ApiResponse<AirtimeOrder>>(
       "/api/v1/bills/pay",

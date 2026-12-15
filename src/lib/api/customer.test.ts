@@ -136,6 +136,55 @@ describe("customerApi (Doc 25 Customer Endpoints Client)", () => {
       expect(result).toEqual(mockOrder);
     });
 
+    it("payBill auto-generates a non-empty Idempotency-Key header when none is passed", async () => {
+      const mockOrder = {
+        id: "01JCEXAMPLEBILLORDERULID02",
+        reference: "BIL-AUTOKEY01",
+        provider_reference: "X8BSN2",
+        category: "airtime",
+        service_code: "MTN_AIRTIME",
+        service_name: "MTN Airtime",
+        package_code: null,
+        customer_identifier: "08060671945",
+        customer_name: null,
+        amount: 50000,
+        amount_formatted: "500.00",
+        face_amount: 50000,
+        face_amount_formatted: "500.00",
+        discount_amount: 0,
+        currency: "NGN" as const,
+        status: "completed" as const,
+        token: null,
+        metadata: {},
+        processed_at: "2026-11-16T18:30:00Z",
+        created_at: "2026-11-16T18:29:58Z",
+      };
+      vi.mocked(apiClient.post).mockResolvedValueOnce({
+        data: { data: mockOrder, meta: {} },
+        status: 201,
+        headers: new Headers(),
+      });
+
+      const payload = {
+        service_code: "MTN_AIRTIME",
+        service_name: "MTN Airtime",
+        category: "airtime",
+        customer_identifier: "08060671945",
+        amount: 50000,
+      };
+
+      await customerApi.payBill(payload);
+      expect(apiClient.post).toHaveBeenCalledWith(
+        "/api/v1/bills/pay",
+        payload,
+        {
+          headers: {
+            "Idempotency-Key": expect.stringMatching(/\S+/),
+          },
+        }
+      );
+    });
+
     it("getBillHistory fetches paginated bill purchase transactions", async () => {
       const mockPaginated = {
         data: [

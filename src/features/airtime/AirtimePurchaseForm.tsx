@@ -37,6 +37,7 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import { generateIdempotencyKey } from "@/lib/api/client";
 import { notifyWalletUpdated } from "@/features/wallet";
 import {
   TELECOM_NETWORKS,
@@ -89,6 +90,22 @@ export function AirtimePurchaseForm({
   const [customAmountInput, setCustomAmountInput] = React.useState<string>("500");
   const [completedOrder, setCompletedOrder] =
     React.useState<AirtimeOrderResult | null>(null);
+  const attemptKeyRef = React.useRef<string | null>(null);
+  const attemptFingerprintRef = React.useRef<string | null>(null);
+
+  const ensureAttemptIdempotencyKey = (values: AirtimeFormData): string => {
+    const fingerprint = `${values.network}:${values.phone.trim()}:${values.amount}`;
+    if (!attemptKeyRef.current || attemptFingerprintRef.current !== fingerprint) {
+      attemptKeyRef.current = generateIdempotencyKey("idem_airtime");
+      attemptFingerprintRef.current = fingerprint;
+    }
+    return attemptKeyRef.current;
+  };
+
+  const clearAttemptIdempotencyKey = () => {
+    attemptKeyRef.current = null;
+    attemptFingerprintRef.current = null;
+  };
 
   React.useEffect(() => {
     let ignore = false;
@@ -156,8 +173,9 @@ export function AirtimePurchaseForm({
     });
   };
 
-  // Step 1: Open Confirmation Dialog
-  const handleValidateForConfirm = form.handleSubmit(() => {
+  // Step 1: Open Confirmation Dialog (mint or reuse stable Idempotency-Key for this purchase intent)
+  const handleValidateForConfirm = form.handleSubmit((values) => {
+    ensureAttemptIdempotencyKey(values);
     setRootError(null);
     setIsConfirmOpen(true);
   });
@@ -165,6 +183,7 @@ export function AirtimePurchaseForm({
   // Step 2: Idempotent Execution on Confirmation
   const handleConfirmPurchase = async () => {
     const values = form.getValues();
+    const idempotencyKey = ensureAttemptIdempotencyKey(values);
     setIsSubmitting(true);
     setRootError(null);
 
@@ -173,10 +192,12 @@ export function AirtimePurchaseForm({
         network: values.network,
         phone: values.phone,
         amount: values.amount,
+        idempotency_key: idempotencyKey,
         service_code: activeNetworkInfo.service_code,
         service_name: activeNetworkInfo.fullName,
       });
 
+      clearAttemptIdempotencyKey();
       setCompletedOrder(order);
       setIsConfirmOpen(false);
 
@@ -198,11 +219,16 @@ export function AirtimePurchaseForm({
     } catch (err: unknown) {
       setIsConfirmOpen(false);
       const errObj = err as {
+        status?: number;
         code?: string;
         message?: string;
-        response?: { data?: { code?: string; message?: string } };
+        response?: { status?: number; data?: { code?: string; message?: string } };
       };
       const code = errObj?.code || errObj?.response?.data?.code;
+      const status = errObj?.status || errObj?.response?.status;
+      if (status === 422 || status === 409 || code === "insufficient_balance") {
+        clearAttemptIdempotencyKey();
+      }
       if (code === "insufficient_balance") {
         const msg =
           "Insufficient wallet balance for this purchase. Please deposit funds into your wallet.";
@@ -222,6 +248,7 @@ export function AirtimePurchaseForm({
   };
 
   const handleResetForNewOrder = () => {
+    clearAttemptIdempotencyKey();
     setCompletedOrder(null);
     setCustomAmountInput("500");
     form.reset({

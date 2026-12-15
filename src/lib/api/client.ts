@@ -1,5 +1,8 @@
 import { emitPermissionDenied, emitSessionExpired } from "./events";
+import { generateIdempotencyKey } from "./idempotency";
 import { ApiErrorResponse, ApiRequestOptions } from "./types";
+
+export { generateIdempotencyKey };
 
 export class ApiClientError extends Error {
   public status: number;

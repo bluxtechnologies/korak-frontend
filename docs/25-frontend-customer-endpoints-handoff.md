@@ -336,6 +336,8 @@ Verify an electricity meter number or Cable TV smartcard before debiting the cus
 ---
 
 ### 3.5 Purchase Bill / VTU (`POST /api/v1/bills/pay`)
+> Superseded by D-002 and D-003 (see `docs/finalised_desiscions_of_inconsitients.md`).
+
 Executes an atomic purchase of airtime, data, utility, or subscription.
 
 * **Method:** `POST`

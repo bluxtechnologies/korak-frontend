@@ -1,4 +1,5 @@
 import { apiClient } from "./client";
+import { generateIdempotencyKey } from "./idempotency";
 import type { ApiResponse, ApiPaginatedResponse, DataBundlePackage } from "./types";
 
 export interface DataService {
@@ -13,7 +14,7 @@ export interface PurchaseDataPayload {
   category: "data";
   package_code: string;
   customer_identifier: string; // Recipient phone number (e.g. "08060671945")
-  amount: number; // in KOBO (integer kobo, e.g. ₦320 = 32000)
+  amount?: number; // in KOBO (integer kobo, optional once backend resolves package price per D-002)
   face_amount?: number;
 }
 
@@ -65,11 +66,7 @@ export const dataApi = {
     payload: PurchaseDataPayload,
     idempotencyKey?: string
   ): Promise<DataOrder> => {
-    const key =
-      idempotencyKey ||
-      (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : `idem_data_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`);
+    const key = idempotencyKey?.trim() || generateIdempotencyKey("idem_data");
 
     const res = await apiClient.post<ApiResponse<DataOrder>>(
       "/api/v1/bills/pay",

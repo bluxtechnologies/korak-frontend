@@ -8,6 +8,7 @@ import {
   type DataOrder,
   type DataService,
 } from "@/lib/api/data";
+import { generateIdempotencyKey } from "@/lib/api/client";
 import type { DataBundlePackage } from "@/lib/api/types";
 import {
   type TelecomNetwork,
@@ -358,14 +359,14 @@ export async function purchaseData(
       : networkToDataServiceCode(payload.network);
 
   const matchingPlan = MOCK_DATA_PLANS.find((p) => p.id === payload.plan_id);
-  const priceNaira = payload.amount ?? matchingPlan?.price ?? 320;
-  const amountKobo = Math.round(priceNaira * 100);
+  const priceNaira = payload.amount ?? matchingPlan?.price;
+  const amountKobo =
+    typeof priceNaira === "number" && priceNaira > 0
+      ? Math.round(priceNaira * 100)
+      : undefined;
 
   const idempotencyKey =
-    payload.idempotency_key ||
-    (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-      ? crypto.randomUUID()
-      : `idem_data_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`);
+    payload.idempotency_key?.trim() || generateIdempotencyKey("idem_data");
 
   try {
     const order: DataOrder = await dataApi.purchaseData(
@@ -375,8 +376,9 @@ export async function purchaseData(
         category: "data",
         package_code: payload.plan_id,
         customer_identifier: payload.phone.trim(),
-        amount: amountKobo,
-        face_amount: amountKobo,
+        ...(amountKobo !== undefined
+          ? { amount: amountKobo, face_amount: amountKobo }
+          : {}),
       },
       idempotencyKey
     );
@@ -386,7 +388,9 @@ export async function purchaseData(
       TELECOM_NETWORKS[0];
     const planName = payload.package_name || matchingPlan?.name || `${netInfo.name} Data Plan`;
     const planSize = matchingPlan?.size || "Data Bundle";
-    const resolvedAmount = order.amount ? Math.round(order.amount / 100) : priceNaira;
+    const resolvedAmount = order.amount
+      ? Math.round(order.amount / 100)
+      : (priceNaira ?? 0);
 
     let message = "";
     if (order.status === "completed") {

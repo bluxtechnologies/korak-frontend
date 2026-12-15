@@ -4,6 +4,7 @@
  * docs/09-frontend-standards.md, and the Frontend Integration Guide.
  */
 import { airtimeApi, type AirtimeOrder, type AirtimeService } from "@/lib/api/airtime";
+import { generateIdempotencyKey } from "@/lib/api/client";
 
 export type TelecomNetwork = "mtn" | "airtel" | "glo" | "9mobile";
 
@@ -228,10 +229,7 @@ export async function purchaseAirtime(
   // Convert Naira to kobo (integer)
   const amountKobo = Math.round(payload.amount * 100);
   const idempotencyKey =
-    payload.idempotency_key ||
-    (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-      ? crypto.randomUUID()
-      : `idem_airtime_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`);
+    payload.idempotency_key?.trim() || generateIdempotencyKey("idem_airtime");
 
   try {
     const order: AirtimeOrder = await airtimeApi.purchaseAirtime(

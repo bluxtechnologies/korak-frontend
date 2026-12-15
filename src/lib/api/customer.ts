@@ -1,4 +1,5 @@
 import { apiClient } from "./client";
+import { generateIdempotencyKey } from "./idempotency";
 import type {
   ApiResponse,
   ApiPaginatedResponse,
@@ -63,13 +64,17 @@ export const customerApi = {
       customer_identifier: string;
       customer_name?: string;
       package_code?: string;
-      amount: number; // in kobo
+      amount?: number; // in kobo (required for airtime; server-resolved for packaged bills per D-002)
       face_amount?: number; // in kobo
     },
     idempotencyKey?: string
   ): Promise<BillOrder> => {
-    const headers = idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined;
-    const res = await apiClient.post<ApiResponse<BillOrder>>("/api/v1/bills/pay", payload, { headers });
+    const key = idempotencyKey?.trim() || generateIdempotencyKey("idem_bill");
+    const res = await apiClient.post<ApiResponse<BillOrder>>(
+      "/api/v1/bills/pay",
+      payload,
+      { headers: { "Idempotency-Key": key } }
+    );
     return res.data.data;
   },
 

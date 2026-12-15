@@ -1,0 +1,76 @@
+# Finalised Decisions of Inconsistencies — Korak Digitals
+
+**Rule:** where this file conflicts with Docs 00–29, **this file wins**, once Collins has confirmed the entry.
+Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
+
+**Status values:** Decided → Implemented → Verified (Verified = tests/build actually run by Collins).
+
+---
+
+## D-001 — Device verification (OTP) is opt-in, off by default
+
+- **Date:** 2026-12-14
+- **Decided by:** Collins (intentional; confirmed in chat)
+- **Conflict:** Doc 08 §4 and Doc 04 §5 (Locked) require OTP for every unrecognised device. Frontend F10 and backend now treat it as a customer setting (`PATCH /api/v1/profile`), bypassed on login unless enabled.
+- **Decision:** Device verification is **OFF by default**. The customer can turn it on in Settings → Security. When on, the existing flow applies unchanged (emailed OTP, single-use, hashed, attempt-limited, optional "remember device").
+- **Claude's stated concern (recorded once, per Doc 21 §2):** a wallet product with the second step off by default relies entirely on password strength, throttling and lockout.
+- **Mitigations (proposed, NOT yet decided):**
+  1. Send an email notice on every login from a new device/IP, even when OTP is off.
+  2. Require OTP, or password re-entry, for high-impact actions: changing email, changing password, turning verification off, revoking devices.
+  3. Prompt the customer to enable verification (dashboard alert) until they choose.
+- **Affected docs:** 04 §3–5, 08 §4, 22 B7, 23 F10, 24 §4.3–4.4.
+- **Affected code:** backend `DeviceVerificationService`, login flow, profile update request; frontend `/verify-device`, `/settings/security`.
+- **Status:** Decided (already built; docs not yet updated)
+
+---
+
+## D-002 — Server-side pricing on `POST /api/v1/bills/pay` (no client-trusted prices)
+
+- **Date:** 2026-12-14
+- **Decided by:** Collins (confirmed in `/grill-me` review)
+- **Conflict:** Doc 08 §10 and Doc 14 §1 require server-side price calculation where the client never supplies a price for packaged products, whereas Doc 25 §3.5 and frontend `data/api.ts` passed client `amount`/`face_amount` (with a hardcoded `₦320` fallback).
+- **Decision:** Packaged bill services (data, electricity, cable) resolve authoritative prices on the server from `service_code` + `package_code` and ignore client `amount`/`face_amount`; airtime validates client integer kobo amount (`min ₦10`, positive integer). On the frontend, the hardcoded `₦320` fallback is removed immediately on `main` (`P2.1a`), and omitting `amount`/`face_amount` on data requests is staged on branch `feat/p2-1b-data-no-client-price` (`P2.1b`) to merge as soon as backend server-side pricing is deployed. Wallet-balance check in UI remains UX-only.
+- **Affected docs:** 08 §10, 14 §1, 25 §3.5.
+- **Affected code:** frontend `src/lib/api/customer.ts`, `src/lib/api/data.ts`, `src/features/data/api.ts`, `src/features/data/DataPurchaseForm.tsx`; backend `BillController` / pricing service (pending in `korak-api`).
+- **Status:** Decided (`P2.1a` implemented on `main`; `P2.1b` staged on local branch awaiting `korak-api` deploy)
+
+---
+
+## D-003 — `Idempotency-Key` mandatory and stable per purchase attempt on money POSTs
+
+- **Date:** 2026-12-14
+- **Decided by:** Collins (confirmed in `/grill-me` review)
+- **Conflict:** Doc 06 §7 and Doc 14 §1 require `Idempotency-Key` on every money-moving POST, but `customerApi.payBill` only sent the header optionally and `AirtimePurchaseForm` / `DataPurchaseForm` minted a new key on every call instead of reusing one key per purchase attempt across retries.
+- **Decision:** `customerApi.payBill`, `airtimeApi.purchaseAirtime`, and `dataApi.purchaseData` always send a non-empty `Idempotency-Key` header. Purchase forms mint one stable `Idempotency-Key` per user purchase intent when opening confirmation, reuse it across transient network retries of the same intent, and rotate it only after a definitive outcome or when purchase inputs change.
+- **Affected docs:** 06 §7, 14 §1, 25 §3.5.
+- **Affected code:** frontend `src/lib/api/client.ts`, `src/lib/api/customer.ts`, `src/lib/api/airtime.ts`, `src/lib/api/data.ts`, `src/features/airtime/AirtimePurchaseForm.tsx`, `src/features/data/DataPurchaseForm.tsx`; backend `POST /api/v1/bills/pay` middleware/request (pending in `korak-api`).
+- **Status:** Implemented (frontend)
+
+---
+
+## Backlog of candidate entries (not yet decided)
+
+| ID | Topic | Needs from Collins |
+|----|-------|--------------------|
+| D-004 | `apiClient` returns hardcoded status 200 and empty Headers | Confirm fix |
+| D-005 | Silent mock fallback in production (numbers, vpn, social, support) | Confirm dev-only mocks |
+| D-006 | Admin manual credit/debit without B12 roles (Doc 13) | Admin types needed |
+| D-007 | Webhook signature schemes: pin to one + timestamp tolerance | Provider's actual scheme |
+| D-008 | Design drift: hero glow/float animations, font weights 400–800, radius 8px vs 10px (Docs 05, 23) | Keep or remove |
+| D-009 | Password minimum: 8 (Doc 24) vs 12 (Doc 08) | Choose |
+| D-010 | Doc 26 naming collision (support tickets vs deposit flow in `types.ts`); `users(id)` vs `customers` | Confirm |
+| D-011 | Deposit fee tiers live while pricing/fees OPEN (Doc 14) | Record as decided |
+| D-012 | `/admininistator/services` route typo | Rename |
+| D-013 | Deferred services (VPN, social) built and shown on landing page (Doc 01) | Keep or hide |
+| D-014 | Blade admin + public Blade routes inside `korak-api` vs Docs 02 §3, 03, 06 (API-only; admin under `/api/v1/admin`) | Keep Blade admin (record) or move to API + separate admin app |
+| D-015 | `app/Helpers/settinghelper.php` autoload vs Doc 03/10 (no Helper classes) | Replace with a `Setting` service or accept |
+| D-016 | Password-reset email link `/auth/reset-password` vs frontend route `/reset-password` | Verify and fix |
+| D-017 | 423 / `account_locked` UI text reveals lockout; Doc 08 §2 requires one generic message | Confirm generic message |
+| D-018 | Production API host `backend.korakdigital.com` vs Doc 04/17 `api.<domain>` (and README OPEN #22 domain) | Confirm domains; record as decided |
+| D-019 | FinityPay chosen and live, but OPEN items 9–11 still open in README | Mark 9 decided; keep refunds/limits OPEN or decide |
+| D-020 | Doc 25 `/wallet/fund` + `checkout_url` flow vs live dedicated-account + `/wallet/deposit/*` flow | Is `/wallet/fund` retired? |
+| D-021 | Docs 24/25 show an Axios client; real code uses `fetch` (Axios not installed); TanStack Query mentioned but not installed | Mark docs stale |
+| D-022 | Playwright and axe required by Docs 09/16 but absent from `package.json` | Approve adding |
+| D-023 | Health endpoint: Doc 17 `/up` vs frontend `/api/v1/health`; local port 8000 (Doc 04) vs 8070 (Docs 24/25) | Confirm |
+| D-024 | Admin support tickets: Doc 26 specifies `/api/v1/admin/support/...`; built as Blade views | Follow D-014 |
+| D-025 | README index stale (v0.3, docs 24–29 missing); `layout.tsx` meta description advertises VPN/social | Update index; edit copy per D-013 |

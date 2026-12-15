@@ -43,6 +43,7 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatNaira } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import { generateIdempotencyKey } from "@/lib/api/client";
 import { notifyWalletUpdated } from "@/features/wallet";
 import {
   TELECOM_NETWORKS,
@@ -106,6 +107,22 @@ export function DataPurchaseForm({
   const [hasCopiedRef, setHasCopiedRef] = React.useState(false);
   const [completedOrder, setCompletedOrder] =
     React.useState<DataOrderResult | null>(null);
+  const attemptKeyRef = React.useRef<string | null>(null);
+  const attemptFingerprintRef = React.useRef<string | null>(null);
+
+  const ensureAttemptIdempotencyKey = (values: DataFormData): string => {
+    const fingerprint = `${values.network}:${values.plan_id}:${values.phone.trim()}`;
+    if (!attemptKeyRef.current || attemptFingerprintRef.current !== fingerprint) {
+      attemptKeyRef.current = generateIdempotencyKey("idem_data");
+      attemptFingerprintRef.current = fingerprint;
+    }
+    return attemptKeyRef.current;
+  };
+
+  const clearAttemptIdempotencyKey = () => {
+    attemptKeyRef.current = null;
+    attemptFingerprintRef.current = null;
+  };
   const [availablePlans, setAvailablePlans] = React.useState<DataBundlePlan[]>(MOCK_DATA_PLANS);
   const [networks, setNetworks] = React.useState<NetworkInfo[]>(TELECOM_NETWORKS);
 
@@ -216,7 +233,7 @@ export function DataPurchaseForm({
   const balanceInMajorUnits = walletBalance / 100;
   const isInsufficient = activePlan ? activePlan.price > balanceInMajorUnits : false;
 
-  const handleValidateForConfirm = form.handleSubmit(() => {
+  const handleValidateForConfirm = form.handleSubmit((values) => {
     if (!activePlan) {
       toast.error("Please select a data bundle package.");
       return;
@@ -225,6 +242,7 @@ export function DataPurchaseForm({
       toast.error("Insufficient wallet balance for this bundle.");
       return;
     }
+    ensureAttemptIdempotencyKey(values);
     setIsConfirmOpen(true);
   });
 
@@ -234,6 +252,7 @@ export function DataPurchaseForm({
     setRootError(null);
 
     const values = form.getValues();
+    const idempotencyKey = ensureAttemptIdempotencyKey(values);
     try {
       const result = await purchaseData({
         network: values.network,
@@ -241,10 +260,12 @@ export function DataPurchaseForm({
         phone: values.phone,
         amount: activePlan.price,
         package_name: activePlan.name,
+        idempotency_key: idempotencyKey,
         service_code: currentNetworkInfo.service_code,
         service_name: currentNetworkInfo.fullName,
       });
 
+      clearAttemptIdempotencyKey();
       setCompletedOrder(result);
       setIsConfirmOpen(false);
 
@@ -265,11 +286,16 @@ export function DataPurchaseForm({
     } catch (err: unknown) {
       setIsConfirmOpen(false);
       const errObj = err as {
+        status?: number;
         code?: string;
         message?: string;
-        response?: { data?: { code?: string; message?: string } };
+        response?: { status?: number; data?: { code?: string; message?: string } };
       };
       const code = errObj?.code || errObj?.response?.data?.code;
+      const status = errObj?.status || errObj?.response?.status;
+      if (status === 422 || status === 409 || code === "insufficient_balance") {
+        clearAttemptIdempotencyKey();
+      }
       if (code === "insufficient_balance") {
         const msg =
           "Insufficient wallet balance for this purchase. Please deposit funds into your wallet.";
@@ -289,6 +315,7 @@ export function DataPurchaseForm({
   };
 
   const handleResetForNewOrder = () => {
+    clearAttemptIdempotencyKey();
     setCompletedOrder(null);
     form.reset({
       network: "mtn",
