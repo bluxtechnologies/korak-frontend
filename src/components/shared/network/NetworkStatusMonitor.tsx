@@ -32,13 +32,10 @@ export function isConnectionReportedSlow(
   conn: NetworkInformationLike | null
 ): boolean {
   if (!conn) return false;
-  if (conn.effectiveType === "slow-2g" || conn.effectiveType === "2g") {
+  if (conn.effectiveType === "slow-2g") {
     return true;
   }
-  if (typeof conn.rtt === "number" && conn.rtt > 1500) {
-    return true;
-  }
-  if (typeof conn.downlink === "number" && conn.downlink > 0 && conn.downlink < 0.5) {
+  if (typeof conn.rtt === "number" && conn.rtt > 3500) {
     return true;
   }
   return false;

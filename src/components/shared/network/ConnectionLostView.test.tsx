@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ConnectionLostView } from "./ConnectionLostView";
@@ -114,5 +114,36 @@ describe("ConnectionLostView", () => {
     await waitFor(() => {
       expect(mockReplace).toHaveBeenCalledWith("/overview");
     });
+  });
+
+  it("automatically verifies and returns to ?from as soon as the browser fires the online event", async () => {
+    mockParams = { reason: "offline", from: "/orders" };
+    vi.mocked(checkBackendHealth).mockResolvedValueOnce({ status: "ok" });
+
+    renderView(<ConnectionLostView />);
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith("/orders");
+    });
+  });
+
+  it("recovers via same-origin probe when internet is restored even if cross-origin backend health fails", async () => {
+    const user = userEvent.setup();
+    mockParams = { reason: "offline", from: "/wallet" };
+    vi.mocked(checkBackendHealth).mockRejectedValueOnce(new Error("CORS blocked"));
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(null, { status: 200 })
+    );
+
+    renderView(<ConnectionLostView />);
+    await user.click(screen.getByRole("button", { name: /try again/i }));
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith("/wallet");
+    });
+    fetchSpy.mockRestore();
   });
 });

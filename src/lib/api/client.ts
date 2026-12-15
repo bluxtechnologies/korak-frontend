@@ -212,8 +212,13 @@ export async function fetchCsrfCookie(): Promise<void> {
         throw networkError;
       }
 
+      const isDeviceOffline =
+        typeof navigator !== "undefined" && navigator.onLine === false;
+
       throw new ApiClientError(
-        "Unable to reach the server to initialize security cookie. Please check your internet connection and try again.",
+        isDeviceOffline
+          ? "Unable to reach the server to initialize security cookie. Please check your internet connection and try again."
+          : "Unable to connect to the authentication server right now. Please try again in a moment.",
         0,
         "network_error"
       );
@@ -243,6 +248,7 @@ export async function checkBackendHealth(options?: {
     method: "GET",
     skipCsrf: true,
     skipSessionEvent: true,
+    skipCorrelationHeader: true,
     skipNetworkMonitor: options?.skipNetworkMonitor ?? true,
     timeoutMs: options?.timeoutMs ?? 8000,
   });
@@ -293,6 +299,7 @@ async function requestWithMeta<T>(
     skipCsrf = false,
     skipSessionEvent = false,
     skipNetworkMonitor = false,
+    skipCorrelationHeader = false,
     timeoutMs,
     _isRetry = false,
     ...customOptions
@@ -306,9 +313,9 @@ async function requestWithMeta<T>(
     headers.set("Accept", "application/json");
   }
 
-  // Ensure an X-Request-ID correlation header is always present
+  // Ensure an X-Request-ID correlation header is present unless explicitly skipped (e.g. CORS-simple health probe)
   const requestId = headers.get("X-Request-ID") || generateRequestId();
-  if (!headers.has("X-Request-ID")) {
+  if (!skipCorrelationHeader && !headers.has("X-Request-ID")) {
     headers.set("X-Request-ID", requestId);
   }
 
@@ -369,7 +376,7 @@ async function requestWithMeta<T>(
         durationMs: Date.now() - startedAt,
         source: "api",
       });
-    }, 5000);
+    }, 8000);
   }
 
   let fetchSignal = customOptions.signal;
@@ -406,14 +413,24 @@ async function requestWithMeta<T>(
 
     if (timedOut) {
       if (shouldMonitorNetwork) {
-        emitConnectionLost({
-          reason: "slow",
-          endpoint,
-        });
+        const isDeviceOffline =
+          typeof navigator !== "undefined" && navigator.onLine === false;
+        if (isDeviceOffline) {
+          emitConnectionLost({
+            reason: "offline",
+            endpoint,
+          });
+        } else {
+          emitNetworkSlow({
+            endpoint,
+            durationMs: Date.now() - startedAt,
+            source: "api",
+          });
+        }
       }
 
       throw new ApiClientError(
-        "The request timed out due to a slow internet connection. Please try again.",
+        "The request timed out. Please try again in a moment.",
         0,
         "network_timeout",
         undefined,
@@ -430,17 +447,22 @@ async function requestWithMeta<T>(
       throw networkError;
     }
 
-    if (shouldMonitorNetwork) {
-      const isOnline =
-        typeof navigator === "undefined" ? true : navigator.onLine !== false;
+    const isDeviceOffline =
+      typeof navigator !== "undefined" && navigator.onLine === false;
+
+    // Only redirect to /connection-lost when the browser actually reports being offline.
+    // Never hijack navigation on CORS/upstream server errors when the user's internet is online.
+    if (shouldMonitorNetwork && isDeviceOffline) {
       emitConnectionLost({
-        reason: isOnline ? "slow" : "offline",
+        reason: "offline",
         endpoint,
       });
     }
 
     throw new ApiClientError(
-      "Unable to connect to the server. Please check your internet connection and try again.",
+      isDeviceOffline
+        ? "Unable to connect to the server. You appear to be offline — please check your internet connection and try again."
+        : "Unable to connect to the server right now. Please try again in a moment.",
       0,
       "network_error",
       undefined,
@@ -453,9 +475,9 @@ async function requestWithMeta<T>(
 
   if (shouldMonitorNetwork) {
     const elapsed = Date.now() - startedAt;
-    if (elapsed >= 5000) {
+    if (elapsed >= 8000) {
       emitNetworkSlow({ endpoint, durationMs: elapsed, source: "api" });
-    } else if (elapsed < 2500) {
+    } else if (elapsed < 5000) {
       emitNetworkRecovered();
     }
   }

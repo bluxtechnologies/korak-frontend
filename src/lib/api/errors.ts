@@ -58,7 +58,7 @@ const CODE_MESSAGE_MAP: Record<string, string> = {
   invalid_api_response:
     "The server is temporarily busy or unreachable. Please try again in a moment.",
   network_error:
-    "Unable to connect to the server. Please check your internet connection and try again.",
+    "Unable to connect to the server right now. Please try again in a moment.",
   csrf_handshake_failed:
     "Could not connect to the authentication server. Please try again later.",
   dedicated_account_generation_failed:
@@ -132,6 +132,14 @@ export function getSafeErrorMessage(
         return `${baseMessage} (Reference: ${refId})`;
       }
       return baseMessage;
+    }
+
+    // Differentiate genuine device offline state vs upstream server unreachability
+    if (error.code === "network_error") {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        return "You appear to be offline. Please check your internet connection and try again.";
+      }
+      return CODE_MESSAGE_MAP.network_error;
     }
 
     // Check code map for recognized error codes

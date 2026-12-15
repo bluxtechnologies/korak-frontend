@@ -838,6 +838,45 @@ describe("API Client Layer (lib/api)", () => {
           credentials: "include",
         })
       );
+      const [, healthInit] = mockFetch.mock.calls[0];
+      expect((healthInit.headers as Headers).has("X-Request-ID")).toBe(false);
+    });
+
+    it("does not falsely emit connection-lost when navigator.onLine is true on upstream fetch failure", async () => {
+      const { onConnectionLost } = await import("./events");
+      const listener = vi.fn();
+      const unsub = onConnectionLost(listener);
+
+      Object.defineProperty(navigator, "onLine", {
+        value: true,
+        configurable: true,
+      });
+
+      const mockFetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+      vi.stubGlobal("fetch", mockFetch);
+
+      await expect(apiClient.get("/api/v1/orders")).rejects.toMatchObject({
+        code: "network_error",
+      });
+      expect(listener).not.toHaveBeenCalled();
+
+      Object.defineProperty(navigator, "onLine", {
+        value: false,
+        configurable: true,
+      });
+
+      await expect(apiClient.get("/api/v1/orders")).rejects.toMatchObject({
+        code: "network_error",
+      });
+      expect(listener).toHaveBeenCalledWith(
+        expect.objectContaining({ reason: "offline", endpoint: "/api/v1/orders" })
+      );
+
+      Object.defineProperty(navigator, "onLine", {
+        value: true,
+        configurable: true,
+      });
+      unsub();
     });
 
     it("rejects unexpected 200 OK text/html WAF/challenge pages with invalid_api_response instead of returning HTML string as data", async () => {

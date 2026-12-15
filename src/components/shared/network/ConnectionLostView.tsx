@@ -62,6 +62,91 @@ export function ConnectionLostView({
   const [isRetrying, setIsRetrying] = React.useState(false);
   const [retryFeedback, setRetryFeedback] = React.useState<string | null>(null);
   const [isRestored, setIsRestored] = React.useState(false);
+  const isRetryingRef = React.useRef(false);
+
+  const probeSameOriginInternet = React.useCallback(async (): Promise<boolean> => {
+    if (typeof window === "undefined" || typeof fetch !== "function") {
+      return false;
+    }
+    const controller =
+      typeof AbortController !== "undefined" ? new AbortController() : undefined;
+    const timer = controller
+      ? setTimeout(() => controller.abort(), 3500)
+      : undefined;
+    try {
+      const origin = window.location.origin;
+      if (!origin || origin === "null") return false;
+      const res = await fetch(`${origin}/manifest.webmanifest`, {
+        method: "HEAD",
+        cache: "no-store",
+        signal: controller?.signal,
+      });
+      return res.ok;
+    } catch {
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }, []);
+
+  const verifyAndRestore = React.useCallback(
+    async (silent = false) => {
+      if (isRetryingRef.current) return;
+      isRetryingRef.current = true;
+      setIsRetrying(true);
+      if (!silent) {
+        setRetryFeedback(null);
+      }
+
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        setIsOnline(false);
+        if (!silent) {
+          setRetryFeedback(
+            "Your device is still offline. Turn on mobile data or Wi-Fi and try again."
+          );
+        }
+        isRetryingRef.current = false;
+        setIsRetrying(false);
+        return;
+      }
+
+      try {
+        let reachable = false;
+        try {
+          await checkBackendHealth({ timeoutMs: 8000, skipNetworkMonitor: true });
+          reachable = true;
+        } catch {
+          // If backend health probe failed (e.g. CORS/upstream restart) while device is online,
+          // check real same-origin internet reachability so we never trap an online user.
+          reachable = await probeSameOriginInternet();
+        }
+
+        if (!reachable) {
+          throw new Error("unreachable");
+        }
+
+        setIsOnline(true);
+        setIsRestored(true);
+        showToast.success(
+          "Connection Restored",
+          "Your connection is back. Returning you to Korak Digitals."
+        );
+        router.replace(safeFrom);
+      } catch {
+        if (!silent) {
+          setRetryFeedback(
+            reason === "slow"
+              ? "The connection is still too slow to reach Korak Digitals. Please switch networks or try again shortly."
+              : "Still unable to reach Korak Digitals. Please check your internet connection and try again."
+          );
+        }
+      } finally {
+        isRetryingRef.current = false;
+        setIsRetrying(false);
+      }
+    },
+    [probeSameOriginInternet, reason, router, safeFrom]
+  );
 
   React.useEffect(() => {
     if (typeof window === "undefined") return;
@@ -69,6 +154,8 @@ export function ConnectionLostView({
     const handleOnline = () => {
       setIsOnline(true);
       setRetryFeedback(null);
+      // Automatically verify and return the user to their previous page as soon as internet returns
+      void verifyAndRestore(true);
     };
     const handleOffline = () => {
       setIsOnline(false);
@@ -85,40 +172,10 @@ export function ConnectionLostView({
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
-  }, []);
+  }, [verifyAndRestore]);
 
   const handleRetry = async () => {
-    if (isRetrying) return;
-    setIsRetrying(true);
-    setRetryFeedback(null);
-
-    if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      setIsOnline(false);
-      setRetryFeedback(
-        "Your device is still offline. Turn on mobile data or Wi-Fi and try again."
-      );
-      setIsRetrying(false);
-      return;
-    }
-
-    try {
-      await checkBackendHealth({ timeoutMs: 8000, skipNetworkMonitor: true });
-      setIsOnline(true);
-      setIsRestored(true);
-      showToast.success(
-        "Connection Restored",
-        "Your connection is back. Returning you to Korak Digitals."
-      );
-      router.replace(safeFrom);
-    } catch {
-      setRetryFeedback(
-        reason === "slow"
-          ? "The connection is still too slow to reach Korak Digitals. Please switch networks or try again shortly."
-          : "Still unable to reach Korak Digitals. Please check your internet connection and try again."
-      );
-    } finally {
-      setIsRetrying(false);
-    }
+    await verifyAndRestore(false);
   };
 
   const isSlowContext = reason === "slow";
@@ -259,14 +316,14 @@ export function ConnectionLostView({
               )}
             </Button>
 
-            {isSlowContext && isOnline && (
+            {isOnline && (
               <Button
                 asChild
                 variant="outline"
                 className="border-border hover:bg-muted/60 h-10 w-full rounded-[10px] text-sm font-medium"
               >
                 <Link href={safeFrom}>
-                  <span>Continue anyway</span>
+                  <span>{isSlowContext ? "Continue anyway" : "Return to previous page"}</span>
                   <ArrowRight
                     className="ml-1.5 size-4"
                     strokeWidth={NAV_ICON_STROKE_WIDTH}

@@ -34,6 +34,8 @@ export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   skipSessionEvent?: boolean;
   /** Skip emitting slow-network / connection-lost monitor events (e.g. health probes) */
   skipNetworkMonitor?: boolean;
+  /** Skip attaching custom X-Request-ID header so GET health probes remain CORS-simple without OPTIONS preflight */
+  skipCorrelationHeader?: boolean;
   /** Optional request timeout in milliseconds (defaults to 20000ms in browser) */
   timeoutMs?: number;
   _isRetry?: boolean;
