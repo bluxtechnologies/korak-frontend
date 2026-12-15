@@ -96,9 +96,11 @@ export function PwaInstallProvider({
 
   // Initialize environment detection & register minimal service worker
   React.useEffect(() => {
-    setIsInstalled(detectIsStandalone());
-    setIsIOS(detectIsIOS());
-    setIsBannerDismissed(readIsDismissed());
+    queueMicrotask(() => {
+      setIsInstalled(detectIsStandalone());
+      setIsIOS(detectIsIOS());
+      setIsBannerDismissed(readIsDismissed());
+    });
 
     if (
       typeof window !== "undefined" &&

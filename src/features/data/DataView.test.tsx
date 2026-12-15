@@ -2,12 +2,22 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { DataView } from "./DataView";
 import * as overviewApi from "@/features/overview/api";
+import * as dataApi from "./api";
 
 vi.mock("@/features/overview/api", async (importOriginal) => {
   const actual = await importOriginal<typeof overviewApi>();
   return {
     ...actual,
     getOverviewData: vi.fn(),
+  };
+});
+
+vi.mock("./api", async (importOriginal) => {
+  const actual = await importOriginal<typeof dataApi>();
+  return {
+    ...actual,
+    getSupportedDataNetworks: vi.fn().mockResolvedValue([]),
+    getDataPlans: vi.fn().mockResolvedValue(actual.MOCK_DATA_PLANS),
   };
 });
 

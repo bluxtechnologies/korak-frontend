@@ -75,7 +75,9 @@ export function ConnectionLostView({
       setIsRestored(false);
     };
 
-    setIsOnline(navigator.onLine !== false);
+    queueMicrotask(() => {
+      setIsOnline(navigator.onLine !== false);
+    });
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
 

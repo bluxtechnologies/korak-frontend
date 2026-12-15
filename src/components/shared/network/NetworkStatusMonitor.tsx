@@ -110,7 +110,9 @@ export function NetworkStatusMonitor() {
 
     const conn = getNetworkConnection();
     if (isConnectionReportedSlow(conn)) {
-      setIsSlow(true);
+      queueMicrotask(() => {
+        setIsSlow(true);
+      });
     }
 
     const handleConnectionChange = () => {

@@ -27,7 +27,7 @@ describe("Button component", () => {
 
     rerender(<Button variant="outline">Outline</Button>);
     expect(screen.getByRole("button")).toHaveClass(
-      "border border-border bg-transparent"
+      "border border-border bg-card"
     );
 
     rerender(<Button variant="secondary">Secondary</Button>);
@@ -40,7 +40,7 @@ describe("Button component", () => {
 
     rerender(<Button variant="link">Link</Button>);
     expect(screen.getByRole("button")).toHaveClass(
-      "text-primary underline-offset-4"
+      "text-primary-text underline-offset-4"
     );
   });
 
