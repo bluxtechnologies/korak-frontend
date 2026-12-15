@@ -22,6 +22,7 @@ Security is the first success criterion. When it conflicts with convenience, sec
 - Customers can view active sessions and sign out other devices (Settings).
 
 ## 4. Device verification
+> Superseded by D-001 (device verification is opt-in and off by default; see docs/finalised_desiscions_of_inconsitients.md).
 - Unrecognised device → emailed OTP before access is granted.
 - OTPs: random, single-use, short-lived, hashed at rest, attempt-limited.
 - "Remember device" is optional and stored as a hashed token bound to the customer; revocable by the customer.

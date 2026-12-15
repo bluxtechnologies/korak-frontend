@@ -25,6 +25,13 @@ describe("DeviceVerificationCard", () => {
     vi.clearAllMocks();
   });
 
+  it("defaults to OFF (unchecked / Disabled) when enabled prop is omitted per D-001", () => {
+    render(<DeviceVerificationCard />);
+
+    expect(screen.getByRole("switch")).not.toBeChecked();
+    expect(screen.getByText("Disabled")).toBeInTheDocument();
+  });
+
   it("renders with initial state disabled (unchecked)", () => {
     render(<DeviceVerificationCard enabled={false} />);
 

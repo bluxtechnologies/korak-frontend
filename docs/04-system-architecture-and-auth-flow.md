@@ -23,6 +23,7 @@ Cookie sessions need both apps on the same registrable domain:
 - Session cookie: `HttpOnly`, `Secure` (production), `SameSite=Lax`
 
 ## 3. Login flow
+> Superseded by D-001 (device verification is opt-in and off by default; see docs/finalised_desiscions_of_inconsitients.md).
 1. Frontend calls `GET /sanctum/csrf-cookie` (sets `XSRF-TOKEN`).
 2. Frontend calls `POST /api/v1/auth/login` with credentials (username **or** email, plus password), sending `X-XSRF-TOKEN` and `credentials: include`.
 3. API throttles, authenticates, and regenerates the session ID.
@@ -30,6 +31,7 @@ Cookie sessions need both apps on the same registrable domain:
 5. Frontend loads the current customer via `GET /api/v1/auth/me`.
 
 ## 4. Handling session states
+> Superseded by D-017 (423 uses the single generic credentials message; see docs/finalised_desiscions_of_inconsitients.md).
 | API response | Frontend behaviour |
 |--------------|--------------------|
 | `401` | Session missing or expired → Session Expired page, preserving the intended destination |
@@ -38,6 +40,7 @@ Cookie sessions need both apps on the same registrable domain:
 | `423` / `429` | Locked out / throttled → generic message with retry timing; no detail about which rule fired |
 
 ## 5. Verify device
+> Superseded by D-001 (device verification is opt-in and off by default; see docs/finalised_desiscions_of_inconsitients.md).
 - A device is **recognised** if the request carries a valid trusted-device token for that customer (stored hashed server-side).
 - Unrecognised device → OTP emailed → customer enters code on the Verify Device screen → on success the device may be marked trusted ("Remember device", optional checkbox).
 - Trusted devices are revocable from Settings.
@@ -55,5 +58,3 @@ Cookie sessions need both apps on the same registrable domain:
 
 ## 8. Future: Two-Factor Authentication
 Not built now. The users schema and login flow reserve a place for a second step so adding TOTP/passkeys later is an addition, not a rewrite (see Doc 08).
-
-> Superseded by D-017 (423 shows the generic credentials message) and D-001 (device verification opt-in); see docs/finalised_desiscions_of_inconsitients.md.

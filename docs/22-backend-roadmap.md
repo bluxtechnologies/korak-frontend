@@ -58,6 +58,7 @@
 **Done when:** brute-force attempts are throttled and locked without revealing which rule fired.
 
 ## B7 — Device verification
+> Superseded by D-001 (device verification is opt-in and off by default; see docs/finalised_desiscions_of_inconsitients.md).
 - B7.1 Trusted-devices table and token hashing
 - B7.2 Unrecognised device detection on login
 - B7.3 Emailed OTP (hashed, single-use, expiring, attempt-limited)

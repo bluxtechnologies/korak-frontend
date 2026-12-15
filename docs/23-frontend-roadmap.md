@@ -87,6 +87,7 @@ Admin UI is not scheduled: its scope and hosting are OPEN (Docs 04 and 13). It w
 **Done when:** all three screens work end to end. *Needs:* F8, B5.
 
 ## F10 — Verify Device
+> Superseded by D-001 (device verification is opt-in and off by default; see docs/finalised_desiscions_of_inconsitients.md).
 - F10.1 OTP entry screen (accessible, keyboard friendly)
 - F10.2 "Remember this device" option
 - F10.3 Resend and attempt-limit messaging

@@ -20,7 +20,7 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
   3. Prompt the customer to enable verification (dashboard alert) until they choose.
 - **Affected docs:** 04 §3–5, 08 §4, 22 B7, 23 F10, 24 §4.3–4.4.
 - **Affected code:** backend `DeviceVerificationService`, login flow, profile update request; frontend `/verify-device`, `/settings/security`.
-- **Status:** Decided (already built; docs not yet updated)
+- **Status:** Implemented (opt-in default OFF verified; supersede notes added to Docs 04, 08, 22, 23; mitigations pending decision)
 
 ---
 
@@ -60,6 +60,30 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 
 ---
 
+## D-009 — Password minimum length standardized at 12 characters
+
+- **Date:** 2026-12-14
+- **Decided by:** Collins (confirmed in `/grill-me` review)
+- **Conflict:** Doc 08 §1 specifies a minimum of 12 characters (`ChangePasswordForm` enforced 12), whereas `RegisterForm`, `ResetPasswordForm`, and Doc 24 enforced 8 characters.
+- **Decision:** Standardize new-password validation on **12 characters minimum** across `RegisterForm`, `ResetPasswordForm`, and `ChangePasswordForm`. `LoginForm` remains `.min(1)` so existing accounts with legacy 8–11 character passwords can still sign in.
+- **Affected docs:** 08 §1, 24.
+- **Affected code:** frontend `src/features/auth/{RegisterForm,ResetPasswordForm,ChangePasswordForm}.tsx`; backend password rules (pending verification in `korak-api`).
+- **Status:** Implemented (frontend)
+
+---
+
+## D-017 — Single generic message for invalid credentials, unknown user, and locked account (`423`)
+
+- **Date:** 2026-12-14
+- **Decided by:** Collins (confirmed in `/grill-me` review)
+- **Conflict:** Doc 04 §4 and Doc 08 §2 require wrong password, unknown user, and locked account to be indistinguishable, whereas `errors.ts` mapped `423` / `account_locked` to `"Your account is temporarily locked. Please contact support."`, `invalid_credentials` omitted `"username/"`, and `server-session.ts` redirected `423` to `/login?locked=true`.
+- **Decision:** `invalid_credentials`, `account_locked`, and HTTP `423` all display `"The username/email or password you entered is incorrect."` (appending `"Please wait <N> seconds before trying again."` only when `Retry-After` is present), evaluated before raw message pass-through. Server-side `423` redirects to plain `/login` without `?locked=true`.
+- **Affected docs:** 04 §4, 08 §2.
+- **Affected code:** `src/lib/api/errors.ts`, `src/features/auth/server-session.ts`.
+- **Status:** Implemented (frontend)
+
+---
+
 ## Backlog of candidate entries (not yet decided)
 
 | ID | Topic | Needs from Collins |
@@ -68,7 +92,6 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 | D-006 | Admin manual credit/debit without B12 roles (Doc 13) | Admin types needed |
 | D-007 | Webhook signature schemes: pin to one + timestamp tolerance | Provider's actual scheme |
 | D-008 | Design drift: hero glow/float animations, font weights 400–800, radius 8px vs 10px (Docs 05, 23) | Keep or remove |
-| D-009 | Password minimum: 8 (Doc 24) vs 12 (Doc 08) | Choose |
 | D-010 | Doc 26 naming collision (support tickets vs deposit flow in `types.ts`); `users(id)` vs `customers` | Confirm |
 | D-011 | Deposit fee tiers live while pricing/fees OPEN (Doc 14) | Record as decided |
 | D-012 | `/admininistator/services` route typo | Rename |
@@ -76,7 +99,6 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 | D-014 | Blade admin + public Blade routes inside `korak-api` vs Docs 02 §3, 03, 06 (API-only; admin under `/api/v1/admin`) | Keep Blade admin (record) or move to API + separate admin app |
 | D-015 | `app/Helpers/settinghelper.php` autoload vs Doc 03/10 (no Helper classes) | Replace with a `Setting` service or accept |
 | D-016 | Password-reset email link `/auth/reset-password` vs frontend route `/reset-password` | Verify and fix |
-| D-017 | 423 / `account_locked` UI text reveals lockout; Doc 08 §2 requires one generic message | Confirm generic message |
 | D-018 | Production API host `backend.korakdigital.com` vs Doc 04/17 `api.<domain>` (and README OPEN #22 domain) | Confirm domains; record as decided |
 | D-019 | FinityPay chosen and live, but OPEN items 9–11 still open in README | Mark 9 decided; keep refunds/limits OPEN or decide |
 | D-020 | Doc 25 `/wallet/fund` + `checkout_url` flow vs live dedicated-account + `/wallet/deposit/*` flow | Is `/wallet/fund` retired? |
@@ -85,15 +107,3 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 | D-023 | Health endpoint: Doc 17 `/up` vs frontend `/api/v1/health`; local port 8000 (Doc 04) vs 8070 (Docs 24/25) | Confirm |
 | D-024 | Admin support tickets: Doc 26 specifies `/api/v1/admin/support/...`; built as Blade views | Follow D-014 |
 | D-025 | README index stale (v0.3, docs 24–29 missing); `layout.tsx` meta description advertises VPN/social | Update index; edit copy per D-013 |
-
----
-
-## D-009 / D-017 � 12-char password minimum; one generic credentials/lockout message
-
-- **Date:** 2026-12-15
-- **Decided by:** Collins (confirmed in /grill-me review)
-- **Decision:** D-009: new passwords (register, reset, change) require 12 characters; login stays min(1) so legacy 8-11 char passwords still sign in. D-017: wrong password, unknown user and locked account (423/account_locked) all show 'The username/email or password you entered is incorrect.' with retry timing only when Retry-After is present; the ?locked=true redirect is removed.
-- **Affected docs:** 04 section 4, 08 section 2, 24.
-- **Affected code:** src/lib/api/errors.ts, src/features/auth/{RegisterForm,ResetPasswordForm,server-session}.*
-- **Status:** Implemented (frontend)
-
