@@ -124,7 +124,7 @@ describe("OverviewView (F12)", () => {
       last_name: "Collins",
       full_name: "Obaseki Collins",
       phone: "08012345678",
-      email: "victoriousking35@gmail.com",
+      email: "victoriousking35@example.com",
       email_verified_at: "2026-11-01T00:00:00Z",
       has_virtual_account: true,
       virtual_account: null,

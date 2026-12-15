@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import {
   getNotifications,
   markNotificationAsRead,
@@ -136,7 +137,7 @@ export function NotificationBellDropdown({
             setIsLoading(false);
           })
           .catch(() => {
-            setNotifications(MOCK_NOTIFICATIONS);
+            setNotifications(isMockModeEnabled() ? MOCK_NOTIFICATIONS : []);
             setIsLoading(false);
           });
       }

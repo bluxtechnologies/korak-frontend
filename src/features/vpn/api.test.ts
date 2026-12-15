@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import {
   VPN_SERVER_NODES,
   MOCK_ACTIVE_VPN_SUBSCRIPTION,
@@ -22,6 +22,11 @@ vi.mock("@/lib/api", () => ({
 describe("VPN API & Configuration Utilities (Phase 4)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
   it("provides 6 high-speed global server nodes", async () => {
     const nodes = await getVpnNodes();
@@ -90,5 +95,16 @@ describe("VPN API & Configuration Utilities (Phase 4)", () => {
     const updated = await regenerateVpnKeys("sub_vpn_01");
     expect(updated.client_private_key).toBeDefined();
     expect(updated.client_public_key).toBeDefined();
+  });
+
+  it("rejects in production mode instead of returning mock VPN subscriptions or logs", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+    vi.mocked(api.get).mockRejectedValue(new Error("VPN backend unreachable"));
+    vi.mocked(api.post).mockRejectedValue(new Error("VPN backend unreachable"));
+
+    await expect(getVpnNodes()).rejects.toThrow("VPN backend unreachable");
+    await expect(getActiveVpnSubscription()).rejects.toThrow("VPN backend unreachable");
+    await expect(getVpnSessionLogs()).rejects.toThrow("VPN backend unreachable");
   });
 });

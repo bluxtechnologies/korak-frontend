@@ -95,6 +95,20 @@ export function VpnNodeSelectorCard({
 
   const hasSufficientBalance = userBalance >= selectedTier.price;
 
+  if (!selectedNode) {
+    return (
+      <div className="rounded-md border border-border-subtle bg-bg-surface p-6 text-center shadow-xs">
+        <Server className="mx-auto size-8 text-text-muted mb-2" aria-hidden="true" />
+        <p className="text-sm font-semibold text-text-primary">
+          No VPN nodes are currently available
+        </p>
+        <p className="text-xs text-text-secondary mt-1">
+          Please try again in a moment or check service availability.
+        </p>
+      </div>
+    );
+  }
+
   const handleStartPurchase = () => {
     if (!hasSufficientBalance) {
       toast.error(

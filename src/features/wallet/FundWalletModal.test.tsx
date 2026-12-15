@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { FundWalletModal } from "./FundWalletModal";
 import { customerApi } from "@/lib/api/customer";
 
@@ -16,6 +16,10 @@ vi.mock("@/lib/api/customer", () => ({
 describe("FundWalletModal Component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   const mockActiveAccount = {
@@ -239,5 +243,30 @@ describe("FundWalletModal Component", () => {
       expect(screen.getByText(/Step 1 of 2: Amount & Fees/i)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /proceed to transfer/i })).toBeInTheDocument();
     });
+  });
+
+  it("stays on Step 1 and never shows a fallback account number when initiateDeposit fails in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const user = userEvent.setup();
+    vi.mocked(customerApi.initiateDeposit).mockRejectedValueOnce(
+      new Error("Deposit service unavailable")
+    );
+
+    render(
+      <FundWalletModal
+        open={true}
+        onOpenChange={vi.fn()}
+        accountDetails={mockActiveAccount}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: /proceed to transfer/i }));
+
+    await waitFor(() => {
+      expect(customerApi.initiateDeposit).toHaveBeenCalled();
+    });
+    expect(screen.getByText(/Step 1 of 2: Amount & Fees/i)).toBeInTheDocument();
+    expect(screen.queryByText("Complete Your Transfer")).not.toBeInTheDocument();
+    expect(screen.queryByText("1299843895")).not.toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@
  */
 import { api } from "@/lib/api";
 import { unwrapApiResponse } from "@/lib/api/errors";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import type {
   ApiPaginatedResponse,
   ApiResponse,
@@ -374,10 +375,12 @@ export async function getTransactionById(id: string): Promise<TransactionRecord>
       );
       return unwrapApiResponse(response);
     } catch {
-      const mock = MOCK_TRANSACTION_RECORDS.find(
-        (t) => t.id === id || t.reference === id
-      );
-      if (mock) return mock;
+      if (isMockModeEnabled()) {
+        const mock = MOCK_TRANSACTION_RECORDS.find(
+          (t) => t.id === id || t.reference === id
+        );
+        if (mock) return mock;
+      }
       throw err;
     }
   }

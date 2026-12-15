@@ -9,6 +9,7 @@ import {
   type DataService,
 } from "@/lib/api/data";
 import { generateIdempotencyKey } from "@/lib/api/client";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import type { DataBundlePackage } from "@/lib/api/types";
 import {
   type TelecomNetwork,
@@ -331,18 +332,23 @@ export async function getDataPlans(
         }
       }
     }
-    // Fallback filter over mock plans in dev/test/offline
-    return MOCK_DATA_PLANS.filter((p) => {
-      if (network && p.network !== network) return false;
-      if (planType && p.plan_type !== planType) return false;
-      return true;
-    });
-  } catch {
-    return MOCK_DATA_PLANS.filter((p) => {
-      if (network && p.network !== network) return false;
-      if (planType && p.plan_type !== planType) return false;
-      return true;
-    });
+    if (isMockModeEnabled()) {
+      return MOCK_DATA_PLANS.filter((p) => {
+        if (network && p.network !== network) return false;
+        if (planType && p.plan_type !== planType) return false;
+        return true;
+      });
+    }
+    return [];
+  } catch (err) {
+    if (isMockModeEnabled()) {
+      return MOCK_DATA_PLANS.filter((p) => {
+        if (network && p.network !== network) return false;
+        if (planType && p.plan_type !== planType) return false;
+        return true;
+      });
+    }
+    throw err;
   }
 }
 
@@ -433,11 +439,7 @@ export async function purchaseData(
       throw error;
     }
 
-    if (
-      process.env.NODE_ENV !== "production" ||
-      err?.status === 404 ||
-      err?.response?.status === 404
-    ) {
+    if (isMockModeEnabled()) {
       const plan = matchingPlan ?? MOCK_DATA_PLANS[0];
       return {
         order_id: `ord_${Date.now()}`,

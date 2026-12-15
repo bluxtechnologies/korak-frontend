@@ -1,6 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import TransactionDetailPage from "./page";
+import * as txApi from "@/features/transactions";
+
+vi.mock("@/features/transactions", async (importOriginal) => {
+  const actual = await importOriginal<typeof txApi>();
+  return {
+    ...actual,
+    getTransactionById: vi.fn().mockResolvedValue(actual.MOCK_TRANSACTION_RECORDS[0]),
+  };
+});
 
 describe("TransactionDetailPage (F15.2)", () => {
   it("renders detail page with transaction details and breadcrumbs", async () => {

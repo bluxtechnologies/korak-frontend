@@ -6,6 +6,7 @@ import { unwrapApiResponse } from "@/lib/api/errors";
 import { ApiClientError } from "@/lib/api/client";
 import type { ApiResponse, CustomerProfile } from "@/lib/api/types";
 import { type AuthUser, MOCK_AUTH_USER, resolveRealName } from "./api";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import { ROUTES } from "@/config/navigation";
 
 function isPublicAuthPath(pathname: string): boolean {
@@ -31,10 +32,10 @@ export function isNextRedirectError(error: unknown): boolean {
 }
 
 /**
- * Verifies the customer session on the server via GET /api/v1/auth/me per Doc 04 §6.
+ * Verifies the customer session on the server via GET /api/v1/auth/me per Doc 04 Â§6.
  * Called in Server Components (e.g. (dashboard)/layout.tsx) before rendering protected pages.
  *
- * Handling per Doc 04 §4:
+ * Handling per Doc 04 Â§4:
  * - 401: Session missing or expired -> redirects to Session Expired page preserving intended path
  * - 423: Account locked -> redirects to login with locked notice
  * - Valid: Returns verified AuthUser
@@ -104,29 +105,26 @@ export async function requireAuthUser(intendedPath?: string): Promise<AuthUser> 
     if (error instanceof ApiClientError) {
       const status = error.status ?? (error as { statusCode?: number }).statusCode;
 
-      // In development: if unauthenticated or backend server is offline/unreachable,
-      // gracefully fall back to mock auth user so UI development and testing can proceed seamlessly
       if (
-        process.env.NODE_ENV === "development" &&
+        isMockModeEnabled() &&
         (status === 401 || status === 0 || status === 500 || error.code === "network_error")
       ) {
         return MOCK_AUTH_USER;
       }
 
       if (status === 401) {
-        // Session missing or expired (Doc 04 §4)
+        // Session missing or expired (Doc 04 Â§4)
         const intendedParam = encodeURIComponent(resolvedIntended);
         redirect(`${ROUTES.SESSION_EXPIRED}?intended=${intendedParam}`);
       }
 
       if (status === 423) {
-        // Account locked (Doc 04 §4)
+        // Account locked (Doc 04 Â§4)
         redirect(`${ROUTES.LOGIN}?locked=true`);
       }
     }
 
-    // In development: if raw fetch or any other server connection failed, fall back to mock auth user
-    if (process.env.NODE_ENV === "development") {
+    if (isMockModeEnabled()) {
       return MOCK_AUTH_USER;
     }
 
@@ -134,3 +132,4 @@ export async function requireAuthUser(intendedPath?: string): Promise<AuthUser> 
     throw error;
   }
 }
+

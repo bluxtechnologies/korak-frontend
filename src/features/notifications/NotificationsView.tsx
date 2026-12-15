@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { NAV_ICON_STROKE_WIDTH } from "@/config/navigation";
 import { formatDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import {
   getNotifications,
   markNotificationAsRead,
@@ -130,7 +131,7 @@ export function NotificationsView({
         })
         .catch((err: unknown) => {
           if (!ignore) {
-            if (process.env.NODE_ENV !== "production") {
+            if (isMockModeEnabled()) {
               setNotifications(
                 readParam === false
                   ? MOCK_NOTIFICATIONS.filter((n) => !n.read_at)
@@ -163,7 +164,7 @@ export function NotificationsView({
         setNotifications(res.data);
       })
       .catch((err: unknown) => {
-        if (process.env.NODE_ENV !== "production") {
+        if (isMockModeEnabled()) {
           setNotifications(
             readParam === false
               ? MOCK_NOTIFICATIONS.filter((n) => !n.read_at)

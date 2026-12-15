@@ -5,6 +5,7 @@
  */
 import { api } from "@/lib/api";
 import { unwrapApiResponse } from "@/lib/api/errors";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import type { ApiResponse } from "@/lib/api/types";
 
 export type StockStatus = "high" | "medium" | "low";
@@ -188,7 +189,8 @@ export async function orderOtpNumber(payload: OrderOtpPayload): Promise<ActiveOt
     const result = unwrapApiResponse(raw);
     if (!result) throw new Error("No data returned");
     return result;
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     const country = COUNTRIES.find((c) => c.id === payload.country_id) || COUNTRIES[0];
     const platform = PLATFORMS.find((p) => p.id === payload.platform_id) || PLATFORMS[0];
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
@@ -220,8 +222,8 @@ export async function checkOtpStatus(orderId: string): Promise<ActiveOtpOrder> {
     const result = unwrapApiResponse(raw);
     if (!result) throw new Error("No data returned");
     return result;
-  } catch {
-    // In dev / test fallback, return active order
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     return MOCK_ACTIVE_OTP_ORDER;
   }
 }
@@ -237,7 +239,8 @@ export async function cancelOtpOrder(orderId: string): Promise<{ success: boolea
     const result = unwrapApiResponse(raw);
     if (!result) throw new Error("No data returned");
     return result;
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     return {
       success: true,
       refunded_amount: 1200,
@@ -255,7 +258,8 @@ export async function getRentalNumbers(): Promise<RentalNumberRecord[]> {
     const result = unwrapApiResponse(raw);
     if (!result) throw new Error("No data returned");
     return result;
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     return MOCK_RENTAL_RECORDS;
   }
 }
@@ -269,7 +273,8 @@ export async function rentNumber(payload: OrderRentalPayload): Promise<RentalNum
     const result = unwrapApiResponse(raw);
     if (!result) throw new Error("No data returned");
     return result;
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     const country = COUNTRIES.find((c) => c.id === payload.country_id) || COUNTRIES[0];
     const platform = payload.platform_id ? PLATFORMS.find((p) => p.id === payload.platform_id) || "all_services" : "all_services";
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);

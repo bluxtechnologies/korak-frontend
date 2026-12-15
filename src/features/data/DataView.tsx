@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Wifi } from "lucide-react";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import { DataPurchaseForm } from "./DataPurchaseForm";
 import { DataOrderSummary } from "./DataOrderSummary";
 import {
@@ -42,8 +43,9 @@ export function DataView({ className }: DataViewProps) {
         }
       })
       .catch(() => {
-        // Fallback to mock balance
-        setWalletBalance(MOCK_OVERVIEW_DATA.wallet.balance);
+        setWalletBalance(
+          isMockModeEnabled() ? MOCK_OVERVIEW_DATA.wallet.balance : 0
+        );
       });
   }, []);
 

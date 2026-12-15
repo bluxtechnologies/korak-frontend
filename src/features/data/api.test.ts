@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import {
   getDataPlans,
   purchaseData,
@@ -27,6 +27,10 @@ vi.mock("@/lib/api/data", () => ({
 describe("Data API & Plans (F16.2 & F16.4)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   describe("DATA_PLAN_TYPES", () => {
@@ -129,7 +133,8 @@ describe("Data API & Plans (F16.2 & F16.4)", () => {
       expect(plans[0].price).toBe(320);
     });
 
-    it("falls back to filtered mock plans on API failure", async () => {
+    it("falls back to filtered mock plans on API failure only when NEXT_PUBLIC_USE_MOCKS is enabled", async () => {
+      vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
       vi.mocked(dataApi.getDataBundles).mockRejectedValueOnce(new Error("Network Error"));
 
       const plans = await getDataPlans("mtn", "sme");
@@ -138,6 +143,14 @@ describe("Data API & Plans (F16.2 & F16.4)", () => {
         expect(p.network).toBe("mtn");
         expect(p.plan_type).toBe("sme");
       });
+    });
+
+    it("throws on API failure in production mode instead of returning mock data plans", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+      vi.mocked(dataApi.getDataBundles).mockRejectedValueOnce(new Error("Network Error"));
+
+      await expect(getDataPlans("mtn", "sme")).rejects.toThrow("Network Error");
     });
   });
 
@@ -299,7 +312,8 @@ describe("Data API & Plans (F16.2 & F16.4)", () => {
       });
     });
 
-    it("falls back to simulated success in non-production when endpoint gives 404", async () => {
+    it("falls back to simulated success only when NEXT_PUBLIC_USE_MOCKS is enabled in non-production", async () => {
+      vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
       vi.mocked(dataApi.purchaseData).mockRejectedValueOnce({ status: 404 });
 
       const result = await purchaseData({
@@ -313,6 +327,21 @@ describe("Data API & Plans (F16.2 & F16.4)", () => {
       expect(result.amount).toBe(320);
       expect(result.status).toBe("completed");
       expect(result.reference).toContain("DAT-");
+    });
+
+    it("rethrows purchase error in production mode without simulated success fallback", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+      vi.mocked(dataApi.purchaseData).mockRejectedValueOnce(new Error("Gateway error"));
+
+      await expect(
+        purchaseData({
+          network: "mtn",
+          plan_id: "mtn_sme_1gb",
+          phone: "08031234567",
+          amount: 320,
+        })
+      ).rejects.toThrow("Gateway error");
     });
   });
 });

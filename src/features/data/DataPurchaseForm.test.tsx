@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { DataPurchaseForm } from "./DataPurchaseForm";
 import * as dataApi from "./api";
 
@@ -8,6 +8,12 @@ vi.mock("./api", async (importOriginal) => {
   const actual = await importOriginal<typeof dataApi>();
   return {
     ...actual,
+    getSupportedDataNetworks: vi.fn().mockResolvedValue([]),
+    getDataPlans: vi.fn((network?: string) =>
+      Promise.resolve(
+        actual.MOCK_DATA_PLANS.filter((p) => !network || p.network === network)
+      )
+    ),
     purchaseData: vi.fn(),
   };
 });
@@ -15,9 +21,18 @@ vi.mock("./api", async (importOriginal) => {
 describe("DataPurchaseForm (F16.2 & F16.4)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(dataApi.getDataPlans).mockImplementation((network?: string) =>
+      Promise.resolve(
+        dataApi.MOCK_DATA_PLANS.filter((p) => !network || p.network === network)
+      )
+    );
   });
 
-  it("renders network selector and selected plan card without inline bundle buttons", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("renders network selector and selected plan card without inline bundle buttons", async () => {
     render(<DataPurchaseForm walletBalance={500000} />);
 
     expect(screen.getByTestId("data-purchase-card")).toBeInTheDocument();
@@ -31,8 +46,8 @@ describe("DataPurchaseForm (F16.2 & F16.4)", () => {
     expect(carrierDropdown).toHaveTextContent(/MTN/i);
 
     // Prominent selected plan card with Change Plan action
-    expect(screen.getByRole("button", { name: /Change Plan/i })).toBeInTheDocument();
-    expect(screen.getByText(/MTN SME 1\.0GB/i)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Change Plan/i })).toBeInTheDocument();
+    expect(await screen.findByText(/MTN SME 1\.0GB/i)).toBeInTheDocument();
 
     // Inline quick select and plan grid are removed from main page
     expect(screen.queryByLabelText(/Or quick select:/i)).not.toBeInTheDocument();
@@ -43,7 +58,7 @@ describe("DataPurchaseForm (F16.2 & F16.4)", () => {
     render(<DataPurchaseForm walletBalance={500000} />);
 
     // Click Change Plan to open modal
-    const changePlanBtn = screen.getByRole("button", { name: /Change Plan/i });
+    const changePlanBtn = await screen.findByRole("button", { name: /Change Plan/i });
     await user.click(changePlanBtn);
 
     // Modal dialog is open
@@ -81,7 +96,7 @@ describe("DataPurchaseForm (F16.2 & F16.4)", () => {
     render(<DataPurchaseForm walletBalance={10000} />);
 
     expect(
-      screen.getByText(/Insufficient wallet balance/i)
+      await screen.findByText(/Insufficient wallet balance/i)
     ).toBeInTheDocument();
 
     const submitBtn = screen.getByRole("button", { name: /Review Order/i });
@@ -269,5 +284,18 @@ describe("DataPurchaseForm (F16.2 & F16.4)", () => {
     await waitFor(() => expect(dataApi.purchaseData).toHaveBeenCalledTimes(2));
     const secondKey = vi.mocked(dataApi.purchaseData).mock.calls[1][0].idempotency_key;
     expect(secondKey).toBe(firstKey);
+  });
+
+  it("shows an error state and never displays mock plans when getDataPlans fails in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+    vi.mocked(dataApi.getDataPlans).mockRejectedValue(new Error("Bundles endpoint unavailable"));
+
+    render(<DataPurchaseForm walletBalance={500000} />);
+
+    expect(
+      await screen.findByText(/Bundles endpoint unavailable/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/MTN SME 1\.0GB/i)).not.toBeInTheDocument();
   });
 });

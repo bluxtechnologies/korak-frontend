@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/lib/api";
 import { supportApi, MOCK_TICKETS, MOCK_TICKET_DETAIL } from "./supportApi";
 
@@ -12,6 +12,10 @@ vi.mock("@/lib/api", () => ({
 describe("supportApi Client (#26)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   describe("listTickets", () => {
@@ -47,7 +51,8 @@ describe("supportApi Client (#26)", () => {
       expect(res).toEqual(mockResponse);
     });
 
-    it("falls back to filtered mock fixtures if the backend request fails", async () => {
+    it("falls back to filtered mock fixtures only when NEXT_PUBLIC_USE_MOCKS is enabled in non-production", async () => {
+      vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
       vi.mocked(api.get).mockRejectedValueOnce(new Error("Network Error"));
 
       const res = await supportApi.listTickets({
@@ -56,6 +61,14 @@ describe("supportApi Client (#26)", () => {
 
       expect(res.data.length).toBeGreaterThan(0);
       expect(res.data.every((t) => t.status === "open")).toBe(true);
+    });
+
+    it("throws error instead of returning mock tickets in production mode", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+      vi.mocked(api.get).mockRejectedValueOnce(new Error("Support API offline"));
+
+      await expect(supportApi.listTickets()).rejects.toThrow("Support API offline");
     });
   });
 
@@ -106,12 +119,20 @@ describe("supportApi Client (#26)", () => {
       expect(res).toEqual(MOCK_TICKET_DETAIL);
     });
 
-    it("falls back to mock detail when network fails and ID matches", async () => {
+    it("falls back to mock detail only when NEXT_PUBLIC_USE_MOCKS is enabled", async () => {
+      vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
       vi.mocked(api.get).mockRejectedValueOnce(new Error("404 Not Found"));
 
       const res = await supportApi.getTicket("tkt_01");
       expect(res.id).toBe("tkt_01");
       expect(res.messages.length).toBeGreaterThan(0);
+    });
+
+    it("rethrows ticket fetch error in production mode without mock fallback", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.mocked(api.get).mockRejectedValueOnce(new Error("404 Not Found"));
+
+      await expect(supportApi.getTicket("tkt_01")).rejects.toThrow("404 Not Found");
     });
   });
 

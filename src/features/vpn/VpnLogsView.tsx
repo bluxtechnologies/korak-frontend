@@ -10,10 +10,13 @@ import {
   Clock,
   ArrowDownLeft,
   ArrowUpRight,
+  AlertCircle,
 } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { getSafeErrorMessage } from "@/lib/api/errors";
 import { type VpnSessionLog, getVpnSessionLogs } from "./api";
 
 interface VpnLogsViewProps {
@@ -39,11 +42,23 @@ export function VpnLogsView({ initialLogs = [] }: VpnLogsViewProps) {
   const [logs, setLogs] = React.useState<VpnSessionLog[]>(initialLogs);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [loading, setLoading] = React.useState(initialLogs.length === 0);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     if (initialLogs.length === 0) {
       getVpnSessionLogs()
-        .then((data) => setLogs(data))
+        .then((data) => {
+          setLogs(data);
+          setLoadError(null);
+        })
+        .catch((err: unknown) => {
+          setLoadError(
+            getSafeErrorMessage(
+              err,
+              "Unable to load VPN session logs right now. Please try again."
+            )
+          );
+        })
         .finally(() => setLoading(false));
     }
   }, [initialLogs.length]);
@@ -105,6 +120,13 @@ export function VpnLogsView({ initialLogs = [] }: VpnLogsViewProps) {
 
   return (
     <div className="space-y-4">
+      {loadError && (
+        <Alert variant="destructive" className="flex items-start gap-2" data-testid="vpn-logs-error">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span className="text-xs sm:text-sm">{loadError}</span>
+        </Alert>
+      )}
+
       {/* Top search & export bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-sm">

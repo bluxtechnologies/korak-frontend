@@ -19,7 +19,7 @@ vi.mock("./api", () => {
       currency: "NGN",
       status: "available",
       masked_login: "fit••••••••y",
-      masked_recovery: "sec••••@gmail.com",
+      masked_recovery: "sec••••@example.com",
       description: "Organic lifestyle and fitness niche audience.",
     },
     {
@@ -37,7 +37,7 @@ vi.mock("./api", () => {
       currency: "NGN",
       status: "available",
       masked_login: "tec••••••••b",
-      masked_recovery: "kor••••@proton.me",
+      masked_recovery: "kor••••@example.com",
       description: "Verified X account with active Premium badge history.",
     },
   ];
@@ -80,7 +80,7 @@ vi.mock("./api", () => {
         account_handle: "fitglow_daily",
         login_username: "fitglow_daily",
         login_password: "••••••••••••",
-        recovery_email: "sec••••@gmail.com",
+        recovery_email: "sec••••@example.com",
         notes: "Account transfer secured.",
       },
     }),

@@ -4,6 +4,7 @@
  */
 import { api } from "@/lib/api";
 import { unwrapApiResponse } from "@/lib/api/errors";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import type { ApiResponse } from "@/lib/api/types";
 import type { OrderRecord } from "@/features/orders/api";
 import type {
@@ -31,7 +32,7 @@ export const MOCK_SOCIAL_ACCOUNTS: SocialAccountProduct[] = [
     currency: "NGN",
     status: "available",
     masked_login: "fit••••••••y",
-    masked_recovery: "sec••••@gmail.com",
+    masked_recovery: "sec••••@example.com",
     description: "Organic lifestyle and fitness niche audience. Original email included with active 2FA transfer instructions.",
   },
   {
@@ -49,7 +50,7 @@ export const MOCK_SOCIAL_ACCOUNTS: SocialAccountProduct[] = [
     currency: "NGN",
     status: "available",
     masked_login: "tec••••••••b",
-    masked_recovery: "kor••••@proton.me",
+    masked_recovery: "kor••••@example.com",
     description: "Verified X account with active Premium badge history. Strong engagement from tech and developer community.",
   },
   {
@@ -67,7 +68,7 @@ export const MOCK_SOCIAL_ACCOUNTS: SocialAccountProduct[] = [
     currency: "NGN",
     status: "available",
     masked_login: "tre••••••••s",
-    masked_recovery: "cre••••@yahoo.com",
+    masked_recovery: "cre••••@example.com",
     description: "Creator Rewards Program enabled. High organic viral reach with 1.2M total video likes.",
   },
   {
@@ -84,7 +85,7 @@ export const MOCK_SOCIAL_ACCOUNTS: SocialAccountProduct[] = [
     currency: "NGN",
     status: "available",
     masked_login: "gad••••••••o",
-    masked_recovery: "ytp••••@gmail.com",
+    masked_recovery: "ytp••••@example.com",
     description: "Monetized channel with clean AdSense standing, zero strikes, and organic tech subscriber base.",
   },
   {
@@ -100,7 +101,7 @@ export const MOCK_SOCIAL_ACCOUNTS: SocialAccountProduct[] = [
     currency: "NGN",
     status: "available",
     masked_login: "cry••••••••y",
-    masked_recovery: "tga••••@mailfence.com",
+    masked_recovery: "tga••••@example.com",
     description: "High-retention public broadcast channel with 32k active members and daily trading engagement.",
   },
 ];
@@ -202,7 +203,8 @@ export async function getAvailableAccounts(filters?: {
       params: filters as Record<string, string | number | boolean>,
     });
     return unwrapApiResponse(res);
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     let accounts = [...MOCK_SOCIAL_ACCOUNTS];
     if (filters?.platform && filters.platform !== "all") {
       accounts = accounts.filter((a) => a.platform === filters.platform);
@@ -226,7 +228,8 @@ export async function buySocialAccount(
   try {
     const res = await api.post<ApiResponse<OrderRecord>>("/api/v1/social/accounts/buy", payload);
     return unwrapApiResponse(res);
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     const product = MOCK_SOCIAL_ACCOUNTS.find((a) => a.id === payload.product_id) || MOCK_SOCIAL_ACCOUNTS[0];
     const newOrder: OrderRecord = {
       id: `ord_${Date.now()}`,
@@ -258,7 +261,8 @@ export async function getBoostServices(
       params: platform && platform !== "all" ? { platform } : undefined,
     });
     return unwrapApiResponse(res);
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     if (platform && platform !== "all") {
       return MOCK_BOOST_SERVICES.filter((s) => s.platform === platform);
     }
@@ -272,7 +276,8 @@ export async function createSocialBoostOrder(
   try {
     const res = await api.post<ApiResponse<OrderRecord>>("/api/v1/social/boost/order", payload);
     return unwrapApiResponse(res);
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     const service = MOCK_BOOST_SERVICES.find((s) => s.id === payload.service_id) || MOCK_BOOST_SERVICES[0];
     const totalAmount = Math.round((payload.quantity / 1000) * service.rate_per_thousand);
 
@@ -307,12 +312,13 @@ export async function revealSocialCredentials(
       `/api/v1/social/orders/${orderId}/reveal-credentials`
     );
     return unwrapApiResponse(res);
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     return {
       order_id: orderId,
-      username: "creator_transferred_admin",
-      password: "mock_temp_pass_9821",
-      recovery_email: "recovery@example.com",
+      username: "dummy_example_user",
+      password: "DUMMY-FAKE-CREDENTIAL-0000",
+      recovery_email: "dummy-recovery@example.com",
       two_factor_backup_key: "0000 0000 0000 0000",
       audit_id: `aud_rev_${Date.now()}`,
       revealed_at: new Date().toISOString(),

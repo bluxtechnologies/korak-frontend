@@ -5,6 +5,7 @@
  */
 import { airtimeApi, type AirtimeOrder, type AirtimeService } from "@/lib/api/airtime";
 import { generateIdempotencyKey } from "@/lib/api/client";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 
 export type TelecomNetwork = "mtn" | "airtel" | "glo" | "9mobile";
 
@@ -270,12 +271,7 @@ export async function purchaseAirtime(
       auto_refunded: order.status === "failed",
     };
   } catch (error: unknown) {
-    // In development or when backend endpoint is not yet mounted,
-    // provide realistic simulated success for instant UI testing
-    if (
-      process.env.NODE_ENV !== "production" ||
-      (error as { status?: number })?.status === 404
-    ) {
+    if (isMockModeEnabled()) {
       const discount = 0;
       const finalAmount = payload.amount;
 

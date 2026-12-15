@@ -15,11 +15,14 @@ export const metadata: Metadata = {
 
 export default async function VpnLogsPage() {
   await connection();
-  const [nodes, subscription, logs] = await Promise.all([
+  const [nodesRes, subRes, logsRes] = await Promise.allSettled([
     getVpnNodes(),
     getActiveVpnSubscription(),
     getVpnSessionLogs(),
   ]);
+  const nodes = nodesRes.status === "fulfilled" ? nodesRes.value : [];
+  const subscription = subRes.status === "fulfilled" ? subRes.value : null;
+  const logs = logsRes.status === "fulfilled" ? logsRes.value : [];
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">

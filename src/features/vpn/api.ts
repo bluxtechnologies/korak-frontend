@@ -5,6 +5,7 @@
  */
 import { api } from "@/lib/api";
 import { unwrapApiResponse } from "@/lib/api/errors";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import type { ApiResponse } from "@/lib/api/types";
 
 export interface VpnServerNode {
@@ -226,7 +227,8 @@ export async function getVpnNodes(): Promise<VpnServerNode[]> {
     const result = unwrapApiResponse(raw);
     if (!result) throw new Error("No data returned");
     return result;
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     return VPN_SERVER_NODES;
   }
 }
@@ -237,7 +239,8 @@ export async function getActiveVpnSubscription(): Promise<VpnSubscription | null
     const result = unwrapApiResponse(raw);
     if (!result) throw new Error("No data returned");
     return result;
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     return MOCK_ACTIVE_VPN_SUBSCRIPTION;
   }
 }
@@ -248,7 +251,8 @@ export async function purchaseVpnNode(payload: PurchaseVpnPayload): Promise<VpnS
     const result = unwrapApiResponse(raw);
     if (!result) throw new Error("No data returned");
     return result;
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     const node = VPN_SERVER_NODES.find((n) => n.id === payload.node_id) || VPN_SERVER_NODES[0];
     const newSubscription: VpnSubscription = {
       id: `sub_${Date.now()}`,
@@ -277,7 +281,8 @@ export async function getVpnSessionLogs(): Promise<VpnSessionLog[]> {
     const result = unwrapApiResponse(raw);
     if (!result) throw new Error("No data returned");
     return result;
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     return MOCK_VPN_SESSION_LOGS;
   }
 }
@@ -288,7 +293,8 @@ export async function regenerateVpnKeys(subscriptionId: string): Promise<VpnSubs
     const result = unwrapApiResponse(raw);
     if (!result) throw new Error("No data returned");
     return result;
-  } catch {
+  } catch (err) {
+    if (!isMockModeEnabled()) throw err;
     return {
       ...MOCK_ACTIVE_VPN_SUBSCRIPTION,
       client_private_key: `new_${Math.random().toString(36).substring(2)}xxx=`,

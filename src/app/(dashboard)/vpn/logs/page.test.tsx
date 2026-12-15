@@ -1,10 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import VpnLogsPage, { metadata } from "./page";
+import * as vpnApi from "@/features/vpn/api";
 
 vi.mock("next/server", () => ({
   connection: vi.fn().mockResolvedValue(undefined),
 }));
+
+vi.mock("@/features/vpn/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof vpnApi>();
+  return {
+    ...actual,
+    getVpnNodes: vi.fn().mockResolvedValue(actual.VPN_SERVER_NODES),
+    getActiveVpnSubscription: vi.fn().mockResolvedValue(actual.MOCK_ACTIVE_VPN_SUBSCRIPTION),
+    getVpnSessionLogs: vi.fn().mockResolvedValue(actual.MOCK_VPN_SESSION_LOGS),
+  };
+});
 
 describe("VpnLogsPage (Phase 4)", () => {
   it("defines correct page metadata", () => {

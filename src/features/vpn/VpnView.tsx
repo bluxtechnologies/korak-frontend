@@ -9,7 +9,11 @@ import {
   Lock,
   Globe2,
   Gauge,
+  AlertCircle,
 } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { getSafeErrorMessage } from "@/lib/api/errors";
 import {
   type VpnServerNode,
   type VpnSubscription,
@@ -48,29 +52,37 @@ export function VpnView({
   const [isLoading, setIsLoading] = React.useState(
     initialNodes.length === 0 && !initialSubscription
   );
+  const [loadError, setLoadError] = React.useState<string | null>(null);
+
+  const loadData = React.useCallback(async () => {
+    setLoadError(null);
+    setIsLoading(true);
+    try {
+      const [fetchedNodes, fetchedSub, fetchedLogs] = await Promise.all([
+        getVpnNodes(),
+        getActiveVpnSubscription(),
+        getVpnSessionLogs(),
+      ]);
+      setNodes(fetchedNodes);
+      setSubscription(fetchedSub);
+      setLogs(fetchedLogs);
+    } catch (err: unknown) {
+      setLoadError(
+        getSafeErrorMessage(
+          err,
+          "Unable to load VPN service right now. Please try again."
+        )
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   React.useEffect(() => {
-    async function loadData() {
-      try {
-        const [fetchedNodes, fetchedSub, fetchedLogs] = await Promise.all([
-          getVpnNodes(),
-          getActiveVpnSubscription(),
-          getVpnSessionLogs(),
-        ]);
-        setNodes(fetchedNodes);
-        setSubscription(fetchedSub);
-        setLogs(fetchedLogs);
-      } catch {
-        // Handled via defaults in api.ts
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
     if (initialNodes.length === 0 && !initialSubscription) {
-      loadData();
+      void Promise.resolve().then(() => loadData());
     }
-  }, [initialNodes.length, initialSubscription]);
+  }, [initialNodes.length, initialSubscription, loadData]);
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -128,6 +140,22 @@ export function VpnView({
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <Alert
+          variant="destructive"
+          className="flex flex-wrap items-center justify-between gap-3"
+          data-testid="vpn-error-alert"
+        >
+          <div className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span className="text-xs sm:text-sm">{loadError}</span>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={loadData}>
+            Try again
+          </Button>
+        </Alert>
+      )}
 
       {/* Main Tab Content */}
       {activeTab === "manager" ? (

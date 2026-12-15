@@ -44,6 +44,8 @@ import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatNaira } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { generateIdempotencyKey } from "@/lib/api/client";
+import { getSafeErrorMessage } from "@/lib/api/errors";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import { notifyWalletUpdated } from "@/features/wallet";
 import {
   TELECOM_NETWORKS,
@@ -123,7 +125,9 @@ export function DataPurchaseForm({
     attemptKeyRef.current = null;
     attemptFingerprintRef.current = null;
   };
-  const [availablePlans, setAvailablePlans] = React.useState<DataBundlePlan[]>(MOCK_DATA_PLANS);
+  const [availablePlans, setAvailablePlans] = React.useState<DataBundlePlan[]>(
+    () => (isMockModeEnabled() ? MOCK_DATA_PLANS : [])
+  );
   const [networks, setNetworks] = React.useState<NetworkInfo[]>(TELECOM_NETWORKS);
 
   // Dynamic discovery of supported telecom data networks
@@ -171,15 +175,32 @@ export function DataPurchaseForm({
       .then((plans) => {
         if (!isMounted) return;
         const networkPlans = plans.filter((p) => p.network === selectedNetwork);
-        setAvailablePlans(
-          networkPlans.length > 0
-            ? networkPlans
-            : MOCK_DATA_PLANS.filter((p) => p.network === selectedNetwork)
-        );
+        if (networkPlans.length > 0) {
+          setAvailablePlans(networkPlans);
+          setRootError(null);
+        } else if (isMockModeEnabled()) {
+          setAvailablePlans(
+            MOCK_DATA_PLANS.filter((p) => p.network === selectedNetwork)
+          );
+        } else {
+          setAvailablePlans([]);
+        }
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (!isMounted) return;
-        setAvailablePlans(MOCK_DATA_PLANS.filter((p) => p.network === selectedNetwork));
+        if (isMockModeEnabled()) {
+          setAvailablePlans(
+            MOCK_DATA_PLANS.filter((p) => p.network === selectedNetwork)
+          );
+        } else {
+          setAvailablePlans([]);
+          setRootError(
+            getSafeErrorMessage(
+              err,
+              "Unable to load data bundle plans right now. Please try again."
+            )
+          );
+        }
       });
 
     return () => {
@@ -214,7 +235,9 @@ export function DataPurchaseForm({
   const activePlan: DataBundlePlan | undefined = React.useMemo(() => {
     return (
       availablePlans.find((p) => p.id === selectedPlanId) ||
-      MOCK_DATA_PLANS.find((p) => p.id === selectedPlanId) ||
+      (isMockModeEnabled()
+        ? MOCK_DATA_PLANS.find((p) => p.id === selectedPlanId)
+        : undefined) ||
       availablePlans[0]
     );
   }, [availablePlans, selectedPlanId]);
@@ -726,10 +749,9 @@ export function DataPurchaseForm({
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
+              <div
                 onClick={() => setIsPlanModalOpen(true)}
-                className="flex items-center justify-between w-full rounded-[10px] border-2 border-dashed border-border bg-card p-4 sm:p-5 text-left transition-colors hover:border-primary/50 hover:bg-muted/20"
+                className="flex items-center justify-between w-full rounded-[10px] border-2 border-dashed border-border bg-card p-4 sm:p-5 text-left transition-colors hover:border-primary/50 hover:bg-muted/20 cursor-pointer"
               >
                 <div>
                   <span className="text-sm font-semibold text-foreground block">
@@ -743,11 +765,15 @@ export function DataPurchaseForm({
                   type="button"
                   variant="outline"
                   size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsPlanModalOpen(true);
+                  }}
                   className="rounded-[6px] text-xs font-semibold"
                 >
                   Choose Plan
                 </Button>
-              </button>
+              </div>
             )}
           </div>
 

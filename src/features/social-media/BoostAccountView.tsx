@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { formatCurrency } from "@/lib/formatters";
 import { ROUTES } from "@/config/navigation";
+import { getSafeErrorMessage } from "@/lib/api/errors";
 import {
   getBoostServices,
   createSocialBoostOrder,
@@ -44,6 +45,7 @@ export function BoostAccountView() {
   const [services, setServices] = React.useState<SocialBoostService[]>([]);
   const [selectedServiceId, setSelectedServiceId] = React.useState<string>("");
   const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
 
   // Form states
   const [targetLink, setTargetLink] = React.useState("");
@@ -64,6 +66,7 @@ export function BoostAccountView() {
   React.useEffect(() => {
     async function load() {
       setLoading(true);
+      setLoadError(null);
       try {
         const data = await getBoostServices(selectedPlatform);
         setServices(data);
@@ -71,8 +74,14 @@ export function BoostAccountView() {
           setSelectedServiceId(data[0].id);
           setQuantity(data[0].min_quantity || 1000);
         }
-      } catch {
-        toast.error("Failed to load boost services");
+      } catch (err: unknown) {
+        const msg = getSafeErrorMessage(
+          err,
+          "Failed to load boost services. Please try again."
+        );
+        setServices([]);
+        setLoadError(msg);
+        toast.error(msg);
       } finally {
         setLoading(false);
       }
@@ -189,6 +198,16 @@ export function BoostAccountView() {
           <span>High-Retention Safe Networks • Real-Time Progression</span>
         </div>
       </div>
+
+      {loadError && (
+        <div
+          role="alert"
+          data-testid="boost-services-error"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-xs sm:text-sm font-medium text-destructive"
+        >
+          {loadError}
+        </div>
+      )}
 
       {completedOrder ? (
         /* Order Success State */

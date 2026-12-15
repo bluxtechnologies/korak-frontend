@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   getAvailableAccounts,
   buySocialAccount,
@@ -13,6 +13,11 @@ import { api } from "@/lib/api";
 describe("Social Media API (F19 & B19)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   describe("getAvailableAccounts", () => {
@@ -87,12 +92,22 @@ describe("Social Media API (F19 & B19)", () => {
   });
 
   describe("revealSocialCredentials", () => {
-    it("returns unmasked credentials and an audit log ID", async () => {
+    it("returns unmasked credentials and an audit log ID in explicit mock mode", async () => {
       const revealed = await revealSocialCredentials("ord_soc_999");
       expect(revealed.order_id).toBe("ord_soc_999");
-      expect(revealed.password).not.toBe("••••••••••••");
+      expect(revealed.password).toBe("DUMMY-FAKE-CREDENTIAL-0000");
+      expect(revealed.recovery_email).toBe("dummy-recovery@example.com");
       expect(revealed.audit_id).toMatch(/^aud_rev_/);
       expect(revealed.revealed_at).toBeDefined();
+    });
+
+    it("never runs credential-reveal mock in production mode", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+
+      await expect(revealSocialCredentials("ord_soc_999")).rejects.toThrow();
+      await expect(getAvailableAccounts()).rejects.toThrow();
+      await expect(getBoostServices()).rejects.toThrow();
     });
   });
 });

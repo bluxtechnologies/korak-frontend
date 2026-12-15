@@ -48,12 +48,23 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 
 ---
 
+## D-005 — No silent mock fallbacks in production (`NEXT_PUBLIC_USE_MOCKS=true` gate)
+
+- **Date:** 2026-12-14
+- **Decided by:** Collins (confirmed in `/grill-me` review)
+- **Conflict:** Multiple feature APIs and views (`numbers`, `vpn`, `social-media`, `support`, `airtime`, `data`, `notifications`, `overview`, `transactions`, `server-session`, and `FundWalletModal` hardcoded account `1299843895`) silently returned mock fixtures or fabricated records when API requests failed.
+- **Decision:** Mock fallbacks are strictly gated behind `isMockModeEnabled()` (`process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_USE_MOCKS === "true"`). In production (and by default when `NEXT_PUBLIC_USE_MOCKS` is not `"true"`), API failures never return mock data and instead surface safe error or empty states via `getSafeErrorMessage`. The hardcoded `1299843895` deposit fallback in `FundWalletModal` is removed completely, `revealSocialCredentials` mock never runs in production, and all fixture emails/credentials use `@example.com` and obvious dummy values (Doc 28).
+- **Affected docs:** 06 §5, 08 §7–8, 09 §8, 16 §5, 28.
+- **Affected code:** `src/lib/api/mock-mode.ts`, `src/features/{wallet,numbers,vpn,social-media,support,airtime,data,notifications,overview,transactions,orders,auth}/*`, `.env.example`.
+- **Status:** Implemented
+
+---
+
 ## Backlog of candidate entries (not yet decided)
 
 | ID | Topic | Needs from Collins |
 |----|-------|--------------------|
 | D-004 | `apiClient` returns hardcoded status 200 and empty Headers | Confirm fix |
-| D-005 | Silent mock fallback in production (numbers, vpn, social, support) | Confirm dev-only mocks |
 | D-006 | Admin manual credit/debit without B12 roles (Doc 13) | Admin types needed |
 | D-007 | Webhook signature schemes: pin to one + timestamp tolerance | Provider's actual scheme |
 | D-008 | Design drift: hero glow/float animations, font weights 400–800, radius 8px vs 10px (Docs 05, 23) | Keep or remove |

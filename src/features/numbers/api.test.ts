@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   COUNTRIES,
   PLATFORMS,
@@ -22,6 +22,11 @@ vi.mock("@/lib/api", () => ({
 describe("Numbers & OTP API service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("exports valid countries and platforms lists", () => {
@@ -82,5 +87,18 @@ describe("Numbers & OTP API service", () => {
     expect(rental.rental_days).toBe(7);
     expect(rental.auto_renew).toBe(true);
     expect(rental.phone_number).toContain("+44");
+  });
+
+  it("never falls back to mock fixtures in production mode even if NEXT_PUBLIC_USE_MOCKS is true", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+    vi.mocked(api.get).mockRejectedValue(new Error("Service unavailable"));
+    vi.mocked(api.post).mockRejectedValue(new Error("Service unavailable"));
+
+    await expect(getRentalNumbers()).rejects.toThrow("Service unavailable");
+    await expect(checkOtpStatus("act_otp_01")).rejects.toThrow("Service unavailable");
+    await expect(
+      orderOtpNumber({ country_id: "us", platform_id: "whatsapp" })
+    ).rejects.toThrow("Service unavailable");
   });
 });

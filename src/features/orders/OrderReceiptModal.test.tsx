@@ -17,7 +17,7 @@ describe("OrderReceiptModal Component", () => {
     credentials: {
       account_handle: "techpulse_hub",
       target_link: "https://x.com/techpulse_hub",
-      recovery_email: "kor••••@proton.me",
+      recovery_email: "kor••••@example.com",
       notes: "Account transferred successfully under escrow.",
     },
   };
@@ -36,6 +36,6 @@ describe("OrderReceiptModal Component", () => {
     expect(screen.getByText("₦52,000.00")).toBeInTheDocument();
     expect(screen.getAllByText("@techpulse_hub").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("https://x.com/techpulse_hub")).toBeInTheDocument();
-    expect(screen.getByText("kor••••@proton.me")).toBeInTheDocument();
+    expect(screen.getByText("kor••••@example.com")).toBeInTheDocument();
   });
 });

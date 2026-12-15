@@ -9,7 +9,7 @@ const mockUser: AuthUser = {
   id: "usr_test_123",
   name: "Obaseki Collins",
   username: "obasekicollins",
-  email: "collins@korakdigital.com",
+  email: "collins@example.com",
   email_verified_at: "2026-01-01T00:00:00Z",
   created_at: "2026-01-01T00:00:00Z",
 };
@@ -35,7 +35,7 @@ describe("MenuView Component (F5.5)", () => {
     render(<MenuView walletBalance="₦25,000.00" />);
 
     expect(screen.getByText("Obaseki Collins")).toBeInTheDocument();
-    expect(screen.getByText("collins@korakdigital.com")).toBeInTheDocument();
+    expect(screen.getByText("collins@example.com")).toBeInTheDocument();
     expect(screen.getByText("OC")).toBeInTheDocument();
     expect(screen.getByText("₦25,000.00")).toBeInTheDocument();
   });

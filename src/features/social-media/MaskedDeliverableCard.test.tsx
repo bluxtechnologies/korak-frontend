@@ -11,7 +11,7 @@ vi.mock("./api", async (importOriginal) => {
     revealSocialCredentials: vi.fn().mockResolvedValue({
       order_id: "ord_123",
       username: "creator_transferred_admin",
-      password: "mock_temp_pass_9821",
+      password: "DUMMY-FAKE-CREDENTIAL-0000",
       recovery_email: "recovery@example.com",
       two_factor_backup_key: "0000 0000 0000 0000",
       audit_id: "aud_rev_mock_9821",
@@ -27,7 +27,7 @@ describe("MaskedDeliverableCard Component (F19.3 & Doc 12)", () => {
         orderId="ord_123"
         accountHandle="test_creator"
         maskedLogin="test_••••••"
-        maskedRecovery="rec••••@gmail.com"
+        maskedRecovery="rec••••@example.com"
       />
     );
 
@@ -75,7 +75,7 @@ describe("MaskedDeliverableCard Component (F19.3 & Doc 12)", () => {
     await user.click(confirmBtn);
 
     await waitFor(() => {
-      expect(screen.getByText("mock_temp_pass_9821")).toBeInTheDocument();
+      expect(screen.getByText("DUMMY-FAKE-CREDENTIAL-0000")).toBeInTheDocument();
       expect(screen.getByText("creator_transferred_admin")).toBeInTheDocument();
     });
 

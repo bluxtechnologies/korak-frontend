@@ -28,6 +28,7 @@ import { NAV_ICON_STROKE_WIDTH } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { customerApi } from "@/lib/api/customer";
 import { getSafeErrorMessage } from "@/lib/api/errors";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import type { DedicatedVirtualAccount } from "@/lib/api/types";
 import {
   type VirtualAccountDetails,
@@ -203,37 +204,37 @@ export function FundWalletModal({
       const res = await customerApi.initiateDeposit({ amount_ngn: numericVal });
       setInitiateData(res);
       setStep(2);
-    } catch {
-      // Graceful fallback if backend endpoint is 404 or network drops
-      const fallbackAccount = activeAccount || {
-        bank_name: "Paga",
-        account_number: "1299843895",
-        account_name: "Korak / Customer",
-        currency: "NGN",
-        assigned_at: new Date().toISOString(),
-      };
-
-      const fallback: DepositInitiateResponse = {
-        reference: `KORAK-DEP-${Date.now().toString(36).toUpperCase()}`,
-        status: "pending",
-        breakdown,
-        virtual_account: {
-          bank_name: fallbackAccount.bank_name,
-          account_number: fallbackAccount.account_number,
-          account_name: fallbackAccount.account_name,
-        },
-        instructions: {
-          headline: `Transfer ${breakdown.total_payable_formatted} to your dedicated account`,
-          steps: [
-            "Open your bank app or internet banking.",
-            `Send ${breakdown.total_payable_formatted} to ${fallbackAccount.bank_name} - ${fallbackAccount.account_number}.`,
-            `Your wallet balance will be credited with ${breakdown.requested_amount_formatted} instantly once confirmed.`,
-          ],
-        },
-      };
-
-      setInitiateData(fallback);
-      setStep(2);
+    } catch (err: unknown) {
+      if (isMockModeEnabled() && activeAccount) {
+        const fallback: DepositInitiateResponse = {
+          reference: `KORAK-DEP-${Date.now().toString(36).toUpperCase()}`,
+          status: "pending",
+          breakdown,
+          virtual_account: {
+            bank_name: activeAccount.bank_name,
+            account_number: activeAccount.account_number,
+            account_name: activeAccount.account_name,
+          },
+          instructions: {
+            headline: `Transfer ${breakdown.total_payable_formatted} to your dedicated account`,
+            steps: [
+              "Open your bank app or internet banking.",
+              `Send ${breakdown.total_payable_formatted} to ${activeAccount.bank_name} - ${activeAccount.account_number}.`,
+              `Your wallet balance will be credited with ${breakdown.requested_amount_formatted} instantly once confirmed.`,
+            ],
+          },
+        };
+        setInitiateData(fallback);
+        setStep(2);
+      } else {
+        showToast.error(
+          "Deposit Unavailable",
+          getSafeErrorMessage(
+            err,
+            "Unable to initiate deposit right now. Please try again."
+          )
+        );
+      }
     } finally {
       setIsInitiating(false);
     }

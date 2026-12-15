@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import { formatCurrency } from "@/lib/formatters";
 import { ROUTES } from "@/config/navigation";
+import { getSafeErrorMessage } from "@/lib/api/errors";
 import {
   getAvailableAccounts,
   buySocialAccount,
@@ -47,6 +48,7 @@ const PLATFORM_FILTERS: { id: string; label: string }[] = [
 export function BuyAccountView() {
   const [accounts, setAccounts] = React.useState<SocialAccountProduct[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
   const [search, setSearch] = React.useState("");
   const [selectedPlatform, setSelectedPlatform] = React.useState("all");
 
@@ -70,12 +72,19 @@ export function BuyAccountView() {
       .then((data) => {
         if (!ignore) {
           setAccounts(data);
+          setLoadError(null);
           setLoading(false);
         }
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (!ignore) {
-          toast.error("Failed to load available accounts");
+          const msg = getSafeErrorMessage(
+            err,
+            "Failed to load available accounts. Please try again."
+          );
+          setAccounts([]);
+          setLoadError(msg);
+          toast.error(msg);
           setLoading(false);
         }
       });
@@ -196,6 +205,25 @@ export function BuyAccountView() {
               className="h-64 animate-pulse rounded-xl border border-border/60 bg-muted/20"
             />
           ))}
+        </div>
+      ) : loadError ? (
+        <div
+          role="alert"
+          data-testid="buy-accounts-error"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center space-y-3"
+        >
+          <p className="text-sm font-semibold text-destructive">{loadError}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setLoading(true);
+              setRefreshToken((prev) => prev + 1);
+            }}
+          >
+            Try again
+          </Button>
         </div>
       ) : accounts.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-12 text-center">

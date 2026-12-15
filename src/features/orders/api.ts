@@ -201,7 +201,7 @@ export const MOCK_ORDER_RECORDS: OrderRecord[] = [
       account_handle: "techpulse_hub",
       login_username: "techpulse_hub",
       login_password: "••••••••••••",
-      recovery_email: "kor••••@proton.me",
+      recovery_email: "kor••••@example.com",
       notes: "Account handed over under escrow guarantee. Master credentials delivered.",
     },
   },

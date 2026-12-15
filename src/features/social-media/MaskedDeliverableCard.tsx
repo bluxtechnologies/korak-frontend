@@ -33,7 +33,7 @@ export function MaskedDeliverableCard({
   orderId,
   accountHandle,
   maskedLogin = "creator_••••••",
-  maskedRecovery = "sec••••@gmail.com",
+  maskedRecovery = "sec••••@example.com",
   onRevealed,
   className,
 }: MaskedDeliverableCardProps) {

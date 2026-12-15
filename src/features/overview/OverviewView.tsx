@@ -12,6 +12,7 @@ import { QuickServiceShortcuts } from "./QuickServiceShortcuts";
 import { RecentTransactionsCard } from "./RecentTransactionsCard";
 import { OverviewSkeleton } from "./OverviewSkeleton";
 import { getOverviewData, type OverviewData, MOCK_OVERVIEW_DATA } from "./api";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import { useOptionalWallet } from "@/features/wallet";
 
 export interface OverviewViewProps {
@@ -110,25 +111,7 @@ export function OverviewView({
         })
         .catch((err: unknown) => {
           if (!ignore) {
-            const isRateLimit =
-              (err as { status?: number })?.status === 429 ||
-              (err as { response?: { status?: number } })?.response?.status === 429;
-
-            if (isRateLimit) {
-              setData({
-                ...MOCK_OVERVIEW_DATA,
-                wallet: {
-                  ...MOCK_OVERVIEW_DATA.wallet,
-                  balance: walletContext?.balance ?? 0,
-                },
-                recent_orders: [],
-                recent_transactions: [],
-              });
-            } else if (
-              enableFallbackMock &&
-              (process.env.NODE_ENV !== "production" ||
-                (err as { status?: number })?.status === 404)
-            ) {
+            if (enableFallbackMock && isMockModeEnabled()) {
               setData(MOCK_OVERVIEW_DATA);
             } else {
               setError(err);
@@ -178,25 +161,7 @@ export function OverviewView({
         setData(response);
       })
       .catch((err: unknown) => {
-        const isRateLimit =
-          (err as { status?: number })?.status === 429 ||
-          (err as { response?: { status?: number } })?.response?.status === 429;
-
-        if (isRateLimit) {
-          setData({
-            ...MOCK_OVERVIEW_DATA,
-            wallet: {
-              ...MOCK_OVERVIEW_DATA.wallet,
-              balance: walletContext?.balance ?? 0,
-            },
-            recent_orders: [],
-            recent_transactions: [],
-          });
-        } else if (
-          enableFallbackMock &&
-          (process.env.NODE_ENV !== "production" ||
-            (err as { status?: number })?.status === 404)
-        ) {
+        if (enableFallbackMock && isMockModeEnabled()) {
           setData(MOCK_OVERVIEW_DATA);
         } else {
           setError(err);

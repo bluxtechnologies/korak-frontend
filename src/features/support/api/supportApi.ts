@@ -6,6 +6,7 @@
 
 import { api } from "@/lib/api";
 import { unwrapApiResponse } from "@/lib/api/errors";
+import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import type { ApiResponse } from "@/lib/api/types";
 import type {
   CreateTicketPayload,
@@ -142,8 +143,9 @@ export const supportApi = {
         meta: PaginationMeta;
       }>("/api/v1/support/tickets", { params: query });
       return response;
-    } catch {
-      // In dev/test when backend is not running, filter mock tickets
+    } catch (err) {
+      if (!isMockModeEnabled()) throw err;
+      // In explicit mock mode when backend is not running, filter mock tickets
       let list = [...MOCK_TICKETS];
       if (params?.status) {
         list = list.filter((t) => t.status === params.status);
@@ -194,6 +196,7 @@ export const supportApi = {
       );
       return unwrapApiResponse(raw);
     } catch (err) {
+      if (!isMockModeEnabled()) throw err;
       if (id === MOCK_TICKET_DETAIL.id || id === MOCK_TICKET_DETAIL.reference) {
         return MOCK_TICKET_DETAIL;
       }
