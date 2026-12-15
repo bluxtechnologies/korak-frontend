@@ -85,3 +85,15 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 | D-023 | Health endpoint: Doc 17 `/up` vs frontend `/api/v1/health`; local port 8000 (Doc 04) vs 8070 (Docs 24/25) | Confirm |
 | D-024 | Admin support tickets: Doc 26 specifies `/api/v1/admin/support/...`; built as Blade views | Follow D-014 |
 | D-025 | README index stale (v0.3, docs 24â€“29 missing); `layout.tsx` meta description advertises VPN/social | Update index; edit copy per D-013 |
+
+---
+
+## D-009 / D-017 — 12-char password minimum; one generic credentials/lockout message
+
+- **Date:** 2026-12-15
+- **Decided by:** Collins (confirmed in /grill-me review)
+- **Decision:** D-009: new passwords (register, reset, change) require 12 characters; login stays min(1) so legacy 8-11 char passwords still sign in. D-017: wrong password, unknown user and locked account (423/account_locked) all show 'The username/email or password you entered is incorrect.' with retry timing only when Retry-After is present; the ?locked=true redirect is removed.
+- **Affected docs:** 04 section 4, 08 section 2, 24.
+- **Affected code:** src/lib/api/errors.ts, src/features/auth/{RegisterForm,ResetPasswordForm,server-session}.*
+- **Status:** Implemented (frontend)
+

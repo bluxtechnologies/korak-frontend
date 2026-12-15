@@ -184,3 +184,4 @@ export async function getOptionalServerAuthUser(): Promise<AuthUser | null> {
     return null;
   }
 }
+

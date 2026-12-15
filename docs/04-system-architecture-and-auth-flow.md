@@ -55,3 +55,5 @@ Cookie sessions need both apps on the same registrable domain:
 
 ## 8. Future: Two-Factor Authentication
 Not built now. The users schema and login flow reserve a place for a second step so adding TOTP/passkeys later is an addition, not a rewrite (see Doc 08).
+
+> Superseded by D-017 (423 shows the generic credentials message) and D-001 (device verification opt-in); see docs/finalised_desiscions_of_inconsitients.md.
