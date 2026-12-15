@@ -13,11 +13,11 @@ Plus Jakarta Sans (`next/font/google`), a single family. Weights limited to 400,
 ### Radius — Locked: 10px
 One global value (`--radius: 10px`) for buttons, cards, inputs, tables, alerts, dropdowns, badges, modals. No second radius without a documented reason. No pill shapes.
 
-### Color — bright accessible crimson & cool slate — Locked
+### Color — Korak burgundy & cool slate — Locked
 | Token | Light value | Dark value | Use |
 |-------|-------------|------------|-----|
-| `primary` | `#C8102E` | `#E11D48` | Active nav, primary buttons, key actions, brand panels, wallet card |
-| `primary-text` | `#C8102E` | `#FB7185` | High-contrast brand links & active accents (WCAG AA+) |
+| `primary` | `#7A1F3D` | `#B83A62` | Active nav, primary buttons, key actions, brand panels, wallet card |
+| `primary-text` | `#7A1F3D` | `#E892A8` | High-contrast brand links & active accents (WCAG AA+) |
 | `primary-foreground` | `#FFFFFF` | `#FFFFFF` | Text on primary |
 | `background` | `#F4F6FA` | `#0B1120` | Cool blue-grey / deep navy-slate app canvas |
 | `surface` / `card` | `#FFFFFF` | `#111827` | Crisp cards, inputs, panels, Topbar |
@@ -26,7 +26,7 @@ One global value (`--radius: 10px`) for buttons, cards, inputs, tables, alerts, 
 | `muted-foreground` | `#526075` | `#94A3B8` | Accessible secondary slate text |
 | `foreground` | `#0F172A` | `#F1F5F9` | Deep navy / crisp cool white body text |
 
-Status colors are separate from the brand and must stay clearly distinguishable from crimson:
+Status colors are separate from the brand and must stay clearly distinguishable from burgundy:
 | Level | Hue |
 |-------|-----|
 | Info | blue |

@@ -242,7 +242,7 @@ export function ServicesBentoSection({
               LEFT: Deep Obsidian-Burgundy Hero Card (Spans 5 cols on lg)
               ----------------------------------------------------------------------- */}
           <div className="lg:col-span-5 flex">
-            <div className="group relative flex flex-col justify-between rounded-[16px] bg-primary p-7 sm:p-9 text-primary-foreground border border-primary/40 shadow-[0_20px_50px_rgba(200,16,46,0.18)] w-full overflow-hidden transition-all duration-300 hover:border-primary/70 hover:shadow-[0_24px_60px_rgba(200,16,46,0.25)]">
+            <div className="group relative flex flex-col justify-between rounded-[16px] bg-primary p-7 sm:p-9 text-primary-foreground border border-primary/40 shadow-[0_20px_50px_rgba(122,31,61,0.18)] w-full overflow-hidden transition-all duration-300 hover:border-primary/70 hover:shadow-[0_24px_60px_rgba(122,31,61,0.28)]">
               {/* Soft interior ambient radial glow */}
               <div className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-white/15 blur-3xl" />
               <div className="pointer-events-none absolute -left-16 -bottom-16 size-60 rounded-full bg-black/15 blur-2xl" />

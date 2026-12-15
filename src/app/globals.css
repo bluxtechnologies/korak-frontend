@@ -16,10 +16,10 @@
   --popover: #ffffff;
   --popover-foreground: #0f172a;
 
-  /* Bright WCAG AA accessible crimson (5.86:1 with white, 5.4:1 on #f4f6fa) */
-  --primary: #c8102e;
+  /* Korak brand burgundy (WCAG AA+ 9.4:1 with white, 8.7:1 on #f4f6fa) */
+  --primary: #7a1f3d;
   --primary-foreground: #ffffff;
-  --primary-text: #c8102e;
+  --primary-text: #7a1f3d;
 
   --secondary: #e8edf5;
   --secondary-foreground: #0f172a;
@@ -29,12 +29,12 @@
 
   --border: #e2e8f0;
   --input: #cbd5e1;
-  --ring: #c8102e;
+  --ring: #7a1f3d;
 
   /* Global Radius — 10px */
   --radius: 10px;
 
-  /* Status Colors — clearly distinct from brand crimson (#C8102E) */
+  /* Status Colors — clearly distinct from brand burgundy (#7A1F3D) */
   --info: #2563eb;
   --info-foreground: #ffffff;
   --info-surface: #eff6ff;
@@ -81,10 +81,10 @@
   --popover: #111827;
   --popover-foreground: #f1f5f9;
 
-  /* Bright WCAG AA crimson for dark mode CTAs (4.7:1 with white) + AAA rose-crimson for text/links (7.5:1 on #0b1120) */
-  --primary: #e11d48;
+  /* Calibrated accessible burgundy for dark mode CTAs (5.6:1 with white) + high-contrast rose-burgundy text (8.1:1 on #0b1120) */
+  --primary: #b83a62;
   --primary-foreground: #ffffff;
-  --primary-text: #fb7185;
+  --primary-text: #e892a8;
 
   --secondary: #1e293b;
   --secondary-foreground: #f1f5f9;
@@ -94,7 +94,7 @@
 
   --border: #1e293b;
   --input: #334155;
-  --ring: #e11d48;
+  --ring: #b83a62;
 
   /* Status Colors in Dark Mode */
   --info: #3b82f6;
@@ -282,7 +282,7 @@ body {
   background-color: var(--warning);
 }
 
-/* 4. Information / Default: KORAK crimson */
+/* 4. Information / Default: KORAK burgundy */
 [data-sonner-toast][data-type="info"]::after,
 [data-sonner-toast][data-type="default"]::after {
   background-color: var(--primary);
@@ -519,6 +519,76 @@ body {
 
 .animate-float-4 {
   animation: float-gentle-4 7.5s ease-in-out infinite 0.5s;
+}
+
+/* Auth Page Ambient Glows & Interactive Transitions */
+@keyframes auth-orb-pulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate3d(-14px, 12px, 0) scale(1.08);
+  }
+}
+
+@keyframes auth-orb-drift {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translate3d(18px, -14px, 0) scale(1.1);
+  }
+}
+
+@keyframes auth-ambient-sweep {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translate3d(-50%, -50%, 0) scale(0.96);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translate3d(-46%, -54%, 0) scale(1.08);
+  }
+}
+
+.animate-auth-orb-pulse {
+  animation: auth-orb-pulse 11s ease-in-out infinite;
+}
+
+.animate-auth-orb-drift {
+  animation: auth-orb-drift 15s ease-in-out infinite;
+}
+
+.animate-auth-ambient-sweep {
+  animation: auth-ambient-sweep 13s ease-in-out infinite;
+}
+
+/* Luminous burgundy button & input glow scoped to auth forms */
+.auth-form-stage button[type="submit"] {
+  transition:
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+.auth-form-stage button[type="submit"]:hover:not(:disabled) {
+  box-shadow: 0 10px 28px -6px color-mix(in srgb, var(--primary) 60%, transparent);
+  transform: translateY(-1px);
+}
+
+.auth-form-stage button[type="submit"]:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+.auth-form-stage input:focus-visible {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent),
+    0 4px 16px -4px color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
