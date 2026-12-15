@@ -84,6 +84,18 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 
 ---
 
+## D-010 — Resolve `"Doc 26"` naming collision on wallet deposit flow types
+
+- **Date:** 2026-12-14
+- **Decided by:** Collins (confirmed in `/grill-me` review)
+- **Conflict:** `docs/26-support-tickets-api-handoff.md` is Support Tickets, whereas comments in `src/lib/api/types.ts` and `src/lib/api/customer.ts` labeled the Wallet Deposit Flow & Fee Schedule interfaces/methods as `"Doc 26"`. (Backend `users(id)` vs `customers` migration note remains pending in `korak-api`.)
+- **Decision:** Correct the section comments in `src/lib/api/types.ts` and `src/lib/api/customer.ts` so `"Doc 26"` exclusively refers to Support Tickets.
+- **Affected docs:** 26.
+- **Affected code:** `src/lib/api/types.ts`, `src/lib/api/customer.ts`.
+- **Status:** Implemented (frontend; backend `users(id)` vs `customers` check pending in `korak-api`)
+
+---
+
 ## D-017 — Single generic message for invalid credentials, unknown user, and locked account (`423`)
 
 - **Date:** 2026-12-14
@@ -115,7 +127,6 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 | D-006 | Admin manual credit/debit without B12 roles (Doc 13) | Admin types needed |
 | D-007 | Webhook signature schemes: pin to one + timestamp tolerance | Provider's actual scheme |
 | D-008 | Design drift: hero glow/float animations, font weights 400–800, radius 8px vs 10px (Docs 05, 23) | Keep or remove |
-| D-010 | Doc 26 naming collision (support tickets vs deposit flow in `types.ts`); `users(id)` vs `customers` | Confirm |
 | D-011 | Deposit fee tiers live while pricing/fees OPEN (Doc 14) | Record as decided |
 | D-012 | `/admininistator/services` route typo | Rename |
 | D-013 | Deferred services (VPN, social) built and shown on landing page (Doc 01) | Keep or hide |

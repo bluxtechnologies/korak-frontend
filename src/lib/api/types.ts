@@ -108,7 +108,7 @@ export interface FundingRecord {
 }
 
 // ==========================================
-// Wallet Deposit Flow & Fee Schedule (Doc 26)
+// Wallet Deposit Flow & Fee Schedule (D-010: distinct from Doc 26 Support Tickets)
 // ==========================================
 export interface FeeTier {
   id: number;

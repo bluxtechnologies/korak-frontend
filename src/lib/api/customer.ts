@@ -128,7 +128,7 @@ export const customerApi = {
     return res.data.data;
   },
 
-  // Wallet Deposit Flow (Doc 26)
+  // Wallet Deposit Flow & Fee Schedule (D-010: distinct from Doc 26 Support Tickets)
   getDepositTiers: async (): Promise<DepositTiersResponse> => {
     const res = await apiClient.get<ApiResponse<DepositTiersResponse>>("/api/v1/wallet/deposit/tiers");
     return res.data.data;
