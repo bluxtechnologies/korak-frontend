@@ -111,6 +111,21 @@ export function generateRequestId(): string {
   }
 }
 
+function parseRetryAfterHeader(headerValue: string | null): number | undefined {
+  if (!headerValue) return undefined;
+  const trimmed = headerValue.trim();
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = parseInt(trimmed, 10);
+    return Number.isNaN(seconds) ? undefined : seconds;
+  }
+  const dateMs = Date.parse(trimmed);
+  if (!Number.isNaN(dateMs)) {
+    const deltaSeconds = Math.ceil((dateMs - Date.now()) / 1000);
+    return deltaSeconds > 0 ? deltaSeconds : 0;
+  }
+  return undefined;
+}
+
 /**
  * Extracts and decodes the XSRF-TOKEN cookie from document.cookie in browser environments.
  */
@@ -161,8 +176,7 @@ export async function fetchCsrfCookie(): Promise<void> {
           // Ignore JSON parse error on non-json responses
         }
 
-        const retryAfterHeader = res.headers.get("retry-after");
-        const retryAfter = retryAfterHeader ? parseInt(retryAfterHeader, 10) : undefined;
+        const retryAfter = parseRetryAfterHeader(res.headers.get("retry-after"));
         const code = errorData?.code || (res.status === 429 ? "too_many_requests" : "csrf_handshake_failed");
         const message =
           errorData?.message ||
@@ -177,7 +191,7 @@ export async function fetchCsrfCookie(): Promise<void> {
           errorData?.errors,
           res.headers.get("x-request-id") || undefined,
           res,
-          Number.isNaN(retryAfter) ? undefined : retryAfter,
+          retryAfter,
           errorData?.reference_id
         );
       }
@@ -256,10 +270,10 @@ function dispatchSessionStateEvent(
   }
 }
 
-async function baseApiClient<T>(
+async function requestWithMeta<T>(
   endpoint: string,
   options: ApiRequestOptions = {}
-): Promise<T> {
+): Promise<ApiClientResponse<T>> {
   const {
     params,
     body,
@@ -448,7 +462,7 @@ async function baseApiClient<T>(
       if (newToken) {
         updatedHeaders.set("X-XSRF-TOKEN", newToken);
       }
-      return baseApiClient<T>(endpoint, {
+      return requestWithMeta<T>(endpoint, {
         ...options,
         headers: updatedHeaders,
         _isRetry: true,
@@ -473,8 +487,17 @@ async function baseApiClient<T>(
     );
   }
 
+  const normalizedHeaders =
+    response.headers instanceof Headers
+      ? response.headers
+      : new Headers(response.headers);
+
   if (response.status === 204) {
-    return {} as T;
+    return {
+      data: {} as T,
+      status: response.status,
+      headers: normalizedHeaders,
+    };
   }
 
   const contentType = response.headers.get("content-type");
@@ -497,8 +520,7 @@ async function baseApiClient<T>(
       errorData?.message || `Request failed with status ${response.status}`;
     const code = errorData?.code || `http_${response.status}`;
     const fieldErrors = errorData?.errors;
-    const retryAfterHeader = response.headers.get("retry-after");
-    const retryAfter = retryAfterHeader ? parseInt(retryAfterHeader, 10) : undefined;
+    const retryAfter = parseRetryAfterHeader(response.headers.get("retry-after"));
     const referenceId = errorData?.reference_id || responseRequestId;
 
     dispatchSessionStateEvent(
@@ -520,7 +542,19 @@ async function baseApiClient<T>(
     );
   }
 
-  return responseData as T;
+  return {
+    data: responseData as T,
+    status: response.status ?? 200,
+    headers: normalizedHeaders,
+  };
+}
+
+async function baseApiClient<T>(
+  endpoint: string,
+  options: ApiRequestOptions = {}
+): Promise<T> {
+  const result = await requestWithMeta<T>(endpoint, options);
+  return result.data;
 }
 
 export interface ApiClientResponse<T> {
@@ -544,24 +578,19 @@ export const apiClient: ApiClientInstance = Object.assign(
   },
   {
     get: async <T = unknown>(endpoint: string, options?: ApiRequestOptions): Promise<ApiClientResponse<T>> => {
-      const data = await baseApiClient<T>(endpoint, { ...options, method: "GET" });
-      return { data, status: 200, headers: new Headers() };
+      return requestWithMeta<T>(endpoint, { ...options, method: "GET" });
     },
     post: async <T = unknown>(endpoint: string, body?: unknown, options?: ApiRequestOptions): Promise<ApiClientResponse<T>> => {
-      const data = await baseApiClient<T>(endpoint, { ...options, method: "POST", body });
-      return { data, status: 200, headers: new Headers() };
+      return requestWithMeta<T>(endpoint, { ...options, method: "POST", body });
     },
     put: async <T = unknown>(endpoint: string, body?: unknown, options?: ApiRequestOptions): Promise<ApiClientResponse<T>> => {
-      const data = await baseApiClient<T>(endpoint, { ...options, method: "PUT", body });
-      return { data, status: 200, headers: new Headers() };
+      return requestWithMeta<T>(endpoint, { ...options, method: "PUT", body });
     },
     patch: async <T = unknown>(endpoint: string, body?: unknown, options?: ApiRequestOptions): Promise<ApiClientResponse<T>> => {
-      const data = await baseApiClient<T>(endpoint, { ...options, method: "PATCH", body });
-      return { data, status: 200, headers: new Headers() };
+      return requestWithMeta<T>(endpoint, { ...options, method: "PATCH", body });
     },
     delete: async <T = unknown>(endpoint: string, options?: ApiRequestOptions): Promise<ApiClientResponse<T>> => {
-      const data = await baseApiClient<T>(endpoint, { ...options, method: "DELETE" });
-      return { data, status: 200, headers: new Headers() };
+      return requestWithMeta<T>(endpoint, { ...options, method: "DELETE" });
     },
   }
 );

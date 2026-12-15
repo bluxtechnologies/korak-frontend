@@ -48,6 +48,18 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 
 ---
 
+## D-004 — `apiClient` returns real HTTP status and response `Headers`
+
+- **Date:** 2026-12-14
+- **Decided by:** Collins (confirmed in `/grill-me` review)
+- **Conflict:** `apiClient.get/post/put/patch/delete` wrapped `baseApiClient` and returned a hardcoded `{ data, status: 200, headers: new Headers() }`, discarding `201`/`204` status codes and response headers (`X-Request-ID`, `Location`, etc.).
+- **Decision:** Refactor `src/lib/api/client.ts` around an internal `requestWithMeta<T>` so `apiClient.get/post/put/patch/delete` return the real HTTP `status` and `Headers` while `apiClient<T>(endpoint)` and `api.*` continue returning `Promise<T>` directly without breaking existing callers. Support both integer-seconds and HTTP-date `Retry-After` headers on `429`/`423` errors without emitting `NaN`.
+- **Affected docs:** 06 §6, 09 §8.
+- **Affected code:** `src/lib/api/client.ts`, `src/lib/api/client.test.ts`.
+- **Status:** Implemented
+
+---
+
 ## D-005 — No silent mock fallbacks in production (`NEXT_PUBLIC_USE_MOCKS=true` gate)
 
 - **Date:** 2026-12-14
@@ -88,7 +100,6 @@ Affected docs get a one-line "superseded by D-0xx" note later (no rewrites).
 
 | ID | Topic | Needs from Collins |
 |----|-------|--------------------|
-| D-004 | `apiClient` returns hardcoded status 200 and empty Headers | Confirm fix |
 | D-006 | Admin manual credit/debit without B12 roles (Doc 13) | Admin types needed |
 | D-007 | Webhook signature schemes: pin to one + timestamp tolerance | Provider's actual scheme |
 | D-008 | Design drift: hero glow/float animations, font weights 400–800, radius 8px vs 10px (Docs 05, 23) | Keep or remove |

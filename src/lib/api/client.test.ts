@@ -666,7 +666,7 @@ describe("API Client Layer (lib/api)", () => {
       expect(res.data.data.username).toBe("alice");
     });
 
-    it("apiClient.post sends state-changing request and returns { data }", async () => {
+    it("apiClient.post sends state-changing request and returns real status and response headers (P3.1 / D-004)", async () => {
       document.cookie = "XSRF-TOKEN=cookie-token";
       const mockData = {
         data: {
@@ -678,8 +678,12 @@ describe("API Client Layer (lib/api)", () => {
 
       const mockFetch = vi.fn().mockResolvedValue({
         ok: true,
-        status: 200,
-        headers: new Headers({ "content-type": "application/json" }),
+        status: 201,
+        headers: new Headers({
+          "content-type": "application/json",
+          "x-request-id": "req_real_201",
+          location: "/api/v1/orders/01JMCZ",
+        }),
         json: async () => mockData,
       });
       vi.stubGlobal("fetch", mockFetch);
@@ -690,11 +694,29 @@ describe("API Client Layer (lib/api)", () => {
       });
 
       expect(res.data.data.username).toBe("alice");
+      expect(res.status).toBe(201);
+      expect(res.headers.get("x-request-id")).toBe("req_real_201");
+      expect(res.headers.get("location")).toBe("/api/v1/orders/01JMCZ");
       const [, init] = mockFetch.mock.calls[0];
       expect(init.headers.get("X-XSRF-TOKEN")).toBe("cookie-token");
     });
 
-    it("parses 429 retry-after header onto ApiClientError", async () => {
+    it("apiClient.delete returns real 204 status and response headers", async () => {
+      document.cookie = "XSRF-TOKEN=cookie-token";
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 204,
+        headers: new Headers({ "x-request-id": "req_del_204" }),
+      });
+      vi.stubGlobal("fetch", mockFetch);
+
+      const res = await apiClient.delete("/api/v1/sessions/sess_1");
+      expect(res.status).toBe(204);
+      expect(res.headers.get("x-request-id")).toBe("req_del_204");
+      expect(res.data).toEqual({});
+    });
+
+    it("parses 429 retry-after header (integer seconds and HTTP-date) onto ApiClientError", async () => {
       const mockFetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 429,
@@ -718,6 +740,27 @@ describe("API Client Layer (lib/api)", () => {
         expect(apiErr.status).toBe(429);
         expect(apiErr.retryAfter).toBe(45);
       }
+
+      const futureDate = new Date(Date.now() + 30_000).toUTCString();
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 429,
+        headers: new Headers({
+          "content-type": "application/json",
+          "retry-after": futureDate,
+        }),
+        json: async () => ({
+          message: "Too many requests.",
+          code: "too_many_requests",
+        }),
+      });
+
+      await expect(
+        apiClient.get("/api/v1/orders")
+      ).rejects.toMatchObject({
+        status: 429,
+        retryAfter: expect.any(Number),
+      });
     });
 
     it("preserves reference_id on 500 server error", async () => {
