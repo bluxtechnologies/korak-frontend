@@ -839,5 +839,34 @@ describe("API Client Layer (lib/api)", () => {
         })
       );
     });
+
+    it("rejects unexpected 200 OK text/html WAF/challenge pages with invalid_api_response instead of returning HTML string as data", async () => {
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers({ "content-type": "text/html; charset=utf-8" }),
+        text: async () => "<!DOCTYPE html><html><title>Bot Verification</title></html>",
+      });
+      vi.stubGlobal("fetch", mockFetch);
+
+      await expect(apiClient.get("/api/v1/auth/me")).rejects.toMatchObject({
+        status: 502,
+        code: "invalid_api_response",
+      });
+    });
+
+    it("rejects unexpected 200 OK text/html on fetchCsrfCookie with csrf_handshake_failed", async () => {
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers({ "content-type": "text/html" }),
+      });
+      vi.stubGlobal("fetch", mockFetch);
+
+      await expect(fetchCsrfCookie()).rejects.toMatchObject({
+        status: 502,
+        code: "csrf_handshake_failed",
+      });
+    });
   });
 });

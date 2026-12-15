@@ -40,9 +40,13 @@ export async function getServerForwardHeaders(): Promise<Headers> {
       }
     }
 
-    const host = incomingHeaders.get("host");
-    const forwardedHost = incomingHeaders.get("x-forwarded-host") || host;
-    const proto = incomingHeaders.get("x-forwarded-proto") || "http";
+    const rawHost = incomingHeaders.get("host");
+    const rawForwardedHost = incomingHeaders.get("x-forwarded-host") || rawHost;
+    const forwardedHost = rawForwardedHost
+      ? rawForwardedHost.split(",")[0].trim()
+      : null;
+    const rawProto = incomingHeaders.get("x-forwarded-proto");
+    const proto = rawProto ? rawProto.split(",")[0].trim() : "http";
 
     const defaultOrigin = forwardedHost
       ? `${proto}://${forwardedHost}`
@@ -96,6 +100,7 @@ export async function serverApiClient<T>(
     headers: customHeaders,
     skipCsrf: options.skipCsrf ?? true,
     skipSessionEvent: options.skipSessionEvent ?? true,
+    timeoutMs: options.timeoutMs ?? 6000,
   });
 }
 

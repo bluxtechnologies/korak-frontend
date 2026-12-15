@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { requireAuthUser } from "./server-session";
+import { requireAuthUser, resolveDashboardAuthUser } from "./server-session";
 import { ApiClientError } from "@/lib/api/client";
 
 // Mock next/navigation redirect
@@ -99,6 +99,31 @@ describe("requireAuthUser (F11.2)", () => {
     );
 
     await expect(requireAuthUser()).rejects.toThrow(ApiClientError);
+    expect(mockRedirect).not.toHaveBeenCalled();
+  });
+
+  it("rejects non-object HTML strings from upstream WAF instead of returning string as AuthUser", async () => {
+    mockServerGet.mockResolvedValueOnce(
+      "<!DOCTYPE html><html><title>Bot Verification</title></html>" as unknown
+    );
+
+    await expect(requireAuthUser()).rejects.toMatchObject({
+      status: 502,
+      code: "invalid_api_response",
+    });
+  });
+
+  it("resolveDashboardAuthUser preserves 401 redirect but returns null on upstream 502/timeout to defer cleanly to client verification", async () => {
+    mockServerGet.mockRejectedValueOnce(
+      new ApiClientError("Unauthenticated.", 401, "unauthenticated")
+    );
+    await expect(resolveDashboardAuthUser()).rejects.toThrow("NEXT_REDIRECT");
+
+    mockRedirect.mockClear();
+    mockServerGet.mockRejectedValueOnce(
+      new ApiClientError("Unexpected HTML", 502, "invalid_api_response")
+    );
+    await expect(resolveDashboardAuthUser()).resolves.toBeNull();
     expect(mockRedirect).not.toHaveBeenCalled();
   });
 });

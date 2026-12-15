@@ -119,6 +119,14 @@ describe("API Error Mapping & Envelope Parsing (lib/api/errors)", () => {
       expect(safeCurlMsg).not.toContain("cURL");
       expect(safeCurlMsg).not.toContain("api.cofinance.ng");
       expect(safeCurlMsg).toBe("Could not connect to payment provider. Please try again later.");
+
+      const reactMinifiedErr = new Error(
+        "Minified React error #441; visit https://react.dev/errors/441 for the full message or use the non-minified dev environment."
+      );
+      const safeReactMsg = getSafeErrorMessage(reactMinifiedErr);
+      expect(safeReactMsg).not.toContain("Minified React error");
+      expect(safeReactMsg).not.toContain("react.dev");
+      expect(safeReactMsg).toBe("An unexpected error occurred. Please try again.");
     });
 
     it("allows safe, non-leaking custom error messages through", () => {

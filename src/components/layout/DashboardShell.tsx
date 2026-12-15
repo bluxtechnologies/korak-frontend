@@ -1,12 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { showToast } from "@/components/ui/sonner";
+import { BrandPageLoader } from "@/components/shared/BrandPageLoader";
 import { ROUTES } from "@/config/navigation";
 import { AppShell, type AppShellProps } from "./AppShell";
 import type { AuthUser } from "@/features/auth/api";
-import { logout } from "@/features/auth/api";
+import { getMe, logout } from "@/features/auth/api";
+import { ApiClientError } from "@/lib/api/client";
+import { getSafeErrorMessage } from "@/lib/api/errors";
 import { NotificationBellDropdown } from "@/features/notifications";
 import { WalletProvider, useWallet } from "@/features/wallet/context";
 import { PwaInstallBanner } from "@/components/shared/pwa";
@@ -49,24 +55,119 @@ export function useOptionalAuthUser(): AuthUser | null {
 
 export interface DashboardShellProps
   extends Omit<AppShellProps, "onLogout" | "isLoggingOut" | "user"> {
-  user: AuthUser;
+  user: AuthUser | null;
   initialWallet?: Wallet | null;
 }
 
 /**
  * Dashboard Shell (F11.2 & F11.3).
  * Wraps AppShell with authenticated customer context, live wallet context, and wired logout flow.
+ * When SSR session verification was deferred due to an upstream network/WAF block (`user === null`),
+ * strictly gates `{children}` until client-side `GET /api/v1/auth/me` verifies the session.
  */
 export function DashboardShell({
   children,
-  user,
+  user: initialUser,
   initialWallet,
   ...props
 }: DashboardShellProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [clientUser, setClientUser] = React.useState<AuthUser | null>(null);
+  const [verifyError, setVerifyError] = React.useState<string | null>(null);
+  const [isVerifying, setIsVerifying] = React.useState<boolean>(!initialUser);
+
+  const activeUser = initialUser ?? clientUser;
+
+  const verifyClientSession = React.useCallback(async () => {
+    setVerifyError(null);
+    setIsVerifying(true);
+    try {
+      const verified = await getMe();
+      if (!verified || !verified.id) {
+        throw new ApiClientError(
+          "Unable to verify your session.",
+          502,
+          "invalid_api_response"
+        );
+      }
+      setClientUser(verified);
+      setIsVerifying(false);
+    } catch (err: unknown) {
+      if (err instanceof ApiClientError) {
+        if (err.status === 401) {
+          const intended = encodeURIComponent(pathname || ROUTES.OVERVIEW);
+          router.replace(`${ROUTES.SESSION_EXPIRED}?intended=${intended}`);
+          return;
+        }
+        if (err.status === 423) {
+          router.replace(ROUTES.LOGIN);
+          return;
+        }
+      }
+      setVerifyError(
+        getSafeErrorMessage(
+          err,
+          "Unable to verify your session right now. Please check your connection and try again."
+        )
+      );
+      setIsVerifying(false);
+    }
+  }, [pathname, router]);
+
+  React.useEffect(() => {
+    if (!initialUser && !clientUser) {
+      queueMicrotask(() => {
+        void verifyClientSession();
+      });
+    }
+  }, [initialUser, clientUser, verifyClientSession]);
+
+  if (!activeUser) {
+    if (verifyError && !isVerifying) {
+      return (
+        <div
+          className="flex min-h-screen flex-col items-center justify-center p-6 text-center"
+          data-testid="session-verify-error"
+        >
+          <div className="bg-destructive/10 text-destructive mx-auto mb-4 flex size-12 items-center justify-center rounded-full">
+            <AlertCircle className="size-6" aria-hidden="true" />
+          </div>
+          <h1 className="text-foreground text-xl font-semibold tracking-tight">
+            Unable to load your workspace
+          </h1>
+          <p className="text-muted-foreground mt-2 max-w-md text-sm">
+            {verifyError}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Button
+              type="button"
+              onClick={() => void verifyClientSession()}
+              className="inline-flex items-center gap-2"
+            >
+              <RefreshCw className="size-4" aria-hidden="true" />
+              <span>Try Again</span>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href={ROUTES.LOGIN}>Back to Sign In</Link>
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <BrandPageLoader
+        size="fullscreen"
+        message="Verifying your workspace…"
+      />
+    );
+  }
+
   return (
-    <AuthUserContext.Provider value={user}>
+    <AuthUserContext.Provider value={activeUser}>
       <WalletProvider initialWallet={initialWallet}>
-        <DashboardShellInner user={user} {...props}>
+        <DashboardShellInner user={activeUser} {...props}>
           {children}
         </DashboardShellInner>
       </WalletProvider>
@@ -74,11 +175,17 @@ export function DashboardShell({
   );
 }
 
+interface ResolvedDashboardShellProps
+  extends Omit<AppShellProps, "onLogout" | "isLoggingOut" | "user"> {
+  user: AuthUser;
+  initialWallet?: Wallet | null;
+}
+
 function DashboardShellInner({
   children,
   user,
   ...props
-}: DashboardShellProps) {
+}: ResolvedDashboardShellProps) {
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = React.useState(false);
   const { balanceFormatted } = useWallet();

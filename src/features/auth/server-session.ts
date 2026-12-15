@@ -31,6 +31,29 @@ export function isNextRedirectError(error: unknown): boolean {
   );
 }
 
+function extractVerifiedAuthUser(payload: unknown): AuthUser | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return null;
+  }
+  const record = payload as Record<string, unknown>;
+  const candidate =
+    record.user && typeof record.user === "object" && !Array.isArray(record.user)
+      ? (record.user as Record<string, unknown>)
+      : record;
+
+  if (
+    (typeof candidate.id !== "string" && typeof candidate.id !== "number") ||
+    String(candidate.id).trim().length === 0
+  ) {
+    return null;
+  }
+
+  return {
+    ...(candidate as unknown as AuthUser),
+    id: String(candidate.id),
+  };
+}
+
 /**
  * Verifies the customer session on the server via GET /api/v1/auth/me per Doc 04 §6.
  * Called in Server Components (e.g. (dashboard)/layout.tsx) before rendering protected pages.
@@ -72,15 +95,29 @@ export async function requireAuthUser(intendedPath?: string): Promise<AuthUser> 
 
   try {
     const raw = await serverApi.get<ApiResponse<AuthUser>>("/api/v1/auth/me");
-    const user = unwrapApiResponse(raw);
+    const unwrapped = unwrapApiResponse(raw);
+    const user = extractVerifiedAuthUser(unwrapped);
+
+    if (!user) {
+      throw new ApiClientError(
+        "Invalid authentication payload received from server.",
+        502,
+        "invalid_api_response"
+      );
+    }
 
     // If user's name is missing or identical to username, query /api/v1/profile to resolve real user name
     const resolved = resolveRealName(user);
     if (!resolved || (user.username && resolved.toLowerCase() === user.username.toLowerCase())) {
       try {
         const profileRaw = await serverApi.get<ApiResponse<CustomerProfile>>("/api/v1/profile");
-        const profile = unwrapApiResponse(profileRaw);
-        if (profile) {
+        const profileUnwrapped = unwrapApiResponse(profileRaw);
+        if (
+          profileUnwrapped &&
+          typeof profileUnwrapped === "object" &&
+          !Array.isArray(profileUnwrapped)
+        ) {
+          const profile = profileUnwrapped as CustomerProfile;
           user.first_name = profile.first_name ?? user.first_name;
           user.last_name = profile.last_name ?? user.last_name;
           user.full_name = profile.full_name ?? user.full_name;
@@ -133,6 +170,33 @@ export async function requireAuthUser(intendedPath?: string): Promise<AuthUser> 
   }
 }
 
+/**
+ * Dashboard layout wrapper around requireAuthUser().
+ * - Preserves immediate server redirects on 401 (/session-expired) and 423 (/login).
+ * - When an upstream proxy/WAF/timeout prevents Vercel's SSR runtime from reaching
+ *   Laravel's JSON API (e.g. 502 invalid_api_response, 429, 5xx, or network_timeout),
+ *   returns null instead of crashing the Server Component tree with React error #441,
+ *   allowing DashboardShell to gate and verify the session via GET /api/v1/auth/me
+ *   in the customer's browser before rendering any protected content.
+ */
+export async function resolveDashboardAuthUser(
+  intendedPath?: string
+): Promise<AuthUser | null> {
+  try {
+    return await requireAuthUser(intendedPath);
+  } catch (error) {
+    if (isNextRedirectError(error)) {
+      throw error;
+    }
+
+    if (error instanceof ApiClientError && error.status === 403) {
+      throw error;
+    }
+
+    return null;
+  }
+}
+
 const AUTH_SESSION_COOKIE_NAMES = [
   "korak-api-session",
   "korak_session",
@@ -169,8 +233,9 @@ export async function getOptionalServerAuthUser(): Promise<AuthUser | null> {
     }
 
     const raw = await serverApi.get<ApiResponse<AuthUser>>("/api/v1/auth/me");
-    const user = unwrapApiResponse(raw);
-    if (!user || !user.id) {
+    const unwrapped = unwrapApiResponse(raw);
+    const user = extractVerifiedAuthUser(unwrapped);
+    if (!user) {
       return null;
     }
 

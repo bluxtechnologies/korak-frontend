@@ -22,6 +22,10 @@ const INTERNAL_LEAK_PATTERNS = [
   /\blibcurl\b/i,
   /\bCURLE_[A-Z_]+\b/i,
   /\bCould not resolve host\b/i,
+  /\bMinified React error\b/i,
+  /react\.dev\/errors/i,
+  /\bNEXT_REDIRECT\b/i,
+  /\bNEXT_NOT_FOUND\b/i,
 ];
 
 function containsInternalLeak(message: string): boolean {
@@ -51,6 +55,8 @@ const CODE_MESSAGE_MAP: Record<string, string> = {
     "The resource has been updated elsewhere. Please refresh and try again.",
   validation_failed: "Please check the information you entered and try again.",
   server_error: "An unexpected error occurred. Please try again later.",
+  invalid_api_response:
+    "The server is temporarily busy or unreachable. Please try again in a moment.",
   network_error:
     "Unable to connect to the server. Please check your internet connection and try again.",
   csrf_handshake_failed:

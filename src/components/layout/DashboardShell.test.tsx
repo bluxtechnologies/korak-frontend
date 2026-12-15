@@ -7,17 +7,20 @@ import type { Wallet } from "@/lib/api/types";
 
 // Mock next/navigation
 const mockPush = vi.fn();
+const mockReplace = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: mockPush }),
+  useRouter: () => ({ push: mockPush, replace: mockReplace }),
   usePathname: () => "/overview",
 }));
 
 // Mock auth API
 vi.mock("@/features/auth/api", () => ({
   logout: vi.fn(),
+  getMe: vi.fn(),
 }));
-import { logout } from "@/features/auth/api";
+import { getMe, logout } from "@/features/auth/api";
 const mockLogout = vi.mocked(logout);
+const mockGetMe = vi.mocked(getMe);
 
 // Mock customer API for wallet
 vi.mock("@/lib/api/customer", () => ({
@@ -164,5 +167,51 @@ describe("DashboardShell (F11.2 & F11.3)", () => {
       );
       expect(mockPush).toHaveBeenCalledWith("/login");
     });
+  });
+
+  it("gates protected children when SSR user is null and renders children once client getMe() verifies session", async () => {
+    let resolveMe!: (u: AuthUser) => void;
+    mockGetMe.mockReturnValueOnce(
+      new Promise<AuthUser>((resolve) => {
+        resolveMe = resolve;
+      })
+    );
+
+    render(
+      <DashboardShell user={null}>
+        <TestConsumer />
+      </DashboardShell>
+    );
+
+    // Protected content must NOT render while session is unverified
+    expect(screen.queryByTestId("consumer-user-name")).not.toBeInTheDocument();
+
+    resolveMe(mockUser);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("consumer-user-name")).toHaveTextContent(
+        "Amara Nwosu"
+      );
+    });
+  });
+
+  it("redirects to /session-expired when SSR user is null and client getMe() returns 401", async () => {
+    const { ApiClientError } = await import("@/lib/api/client");
+    mockGetMe.mockRejectedValueOnce(
+      new ApiClientError("Unauthenticated.", 401, "unauthenticated")
+    );
+
+    render(
+      <DashboardShell user={null}>
+        <TestConsumer />
+      </DashboardShell>
+    );
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith(
+        "/session-expired?intended=%2Foverview"
+      );
+    });
+    expect(screen.queryByTestId("consumer-user-name")).not.toBeInTheDocument();
   });
 });

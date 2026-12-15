@@ -195,6 +195,18 @@ export async function fetchCsrfCookie(): Promise<void> {
           errorData?.reference_id
         );
       }
+
+      const okContentType = (res.headers.get("content-type") || "").toLowerCase();
+      if (okContentType.includes("text/html")) {
+        throw new ApiClientError(
+          "Could not connect to the authentication server. Please try again later.",
+          502,
+          "csrf_handshake_failed",
+          undefined,
+          res.headers.get("x-request-id") || undefined,
+          res
+        );
+      }
     } catch (networkError: unknown) {
       if (networkError instanceof ApiClientError) {
         throw networkError;
@@ -539,6 +551,25 @@ async function requestWithMeta<T>(
       response,
       retryAfter,
       referenceId
+    );
+  }
+
+  const lowerContentType = (contentType || "").toLowerCase();
+  const isHtmlBody =
+    lowerContentType.includes("text/html") ||
+    (typeof responseData === "string" &&
+      /^\s*(?:<!doctype\s+html|<html[\s>])/i.test(responseData));
+
+  if (isHtmlBody) {
+    throw new ApiClientError(
+      "The server returned an unexpected response. Please try again shortly.",
+      502,
+      "invalid_api_response",
+      undefined,
+      responseRequestId,
+      response,
+      undefined,
+      responseRequestId
     );
   }
 

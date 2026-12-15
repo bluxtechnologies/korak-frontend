@@ -21,7 +21,7 @@ import type { TransactionDirection } from "@/features/transactions/api";
  * Uses serverApi to automatically forward the session Cookie to Laravel Sanctum so that
  * requests from Server Components are recognized as stateful and authenticated per Doc 04 §6.
  */
-export async function getOverviewPageDataServer(): Promise<OverviewData> {
+export async function getOverviewPageDataServer(): Promise<OverviewData | null> {
   try {
     const [walletRes, txRes, billRes] = await Promise.allSettled([
       serverApi.get<ApiResponse<Wallet>>("/api/v1/wallet"),
@@ -34,9 +34,20 @@ export async function getOverviewPageDataServer(): Promise<OverviewData> {
     ]);
 
     const walletData =
-      walletRes.status === "fulfilled" && walletRes.value?.data
+      walletRes.status === "fulfilled" &&
+      walletRes.value &&
+      typeof walletRes.value === "object" &&
+      walletRes.value.data &&
+      typeof walletRes.value.data === "object"
         ? walletRes.value.data
         : null;
+
+    // If SSR could not fetch the wallet (e.g. upstream WAF/timeout on Vercel),
+    // return null so OverviewView hydrates real balance & transactions in the browser
+    // rather than displaying a misleading ₦0.00 balance.
+    if (!walletData) {
+      return null;
+    }
 
     const txData =
       txRes.status === "fulfilled" && Array.isArray(txRes.value?.data)
@@ -105,20 +116,6 @@ export async function getOverviewPageDataServer(): Promise<OverviewData> {
       recent_transactions,
     };
   } catch {
-    return {
-      wallet: {
-        balance: 0,
-        currency: "NGN",
-        ledger_count: 0,
-        updated_at: new Date().toISOString(),
-      },
-      metrics: {
-        active_services_count: 0,
-        completed_orders_count: 0,
-        pending_orders_count: 0,
-      },
-      recent_orders: [],
-      recent_transactions: [],
-    };
+    return null;
   }
 }
