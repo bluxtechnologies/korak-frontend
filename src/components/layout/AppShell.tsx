@@ -113,7 +113,7 @@ export function AppShell({
   return (
     <div
       className={cn(
-        "bg-background text-foreground flex min-h-screen w-full",
+        "korak-app-canvas text-foreground flex min-h-screen w-full",
         className
       )}
     >

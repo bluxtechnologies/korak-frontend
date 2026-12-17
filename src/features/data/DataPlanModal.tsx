@@ -168,15 +168,16 @@ export function DataPlanModal({
       <button
         key={plan.id}
         type="button"
+        aria-pressed={isSelected}
         onClick={() => {
           onSelectPlan(plan);
           onClose();
         }}
         className={cn(
-          "group relative flex flex-col justify-between rounded-[10px] border p-3.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
+          "choice-surface group relative flex flex-col justify-between rounded-xl border p-3.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
           isSelected
-            ? "border-primary bg-primary/[0.04] text-foreground shadow-2xs"
-            : "border-border bg-card hover:border-primary/40 hover:bg-muted/20 text-foreground"
+            ? "border-primary bg-primary/[0.04] text-foreground"
+            : "border-border bg-card hover:border-primary/40 text-foreground"
         )}
       >
         {/* Top: Plan Name, Category Tag & Selected Indicator */}

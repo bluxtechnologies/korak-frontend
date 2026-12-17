@@ -267,7 +267,7 @@ export function TransactionsView({
       {/* 2. Compact Financial Overview Metrics */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {/* Total Money In */}
-        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-none transition-colors">
+        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-sm transition-[border-color,box-shadow] duration-200">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Total Money In
@@ -285,7 +285,7 @@ export function TransactionsView({
         </div>
 
         {/* Total Money Out */}
-        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-none transition-colors">
+        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-sm transition-[border-color,box-shadow] duration-200">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               Total Money Out
@@ -303,7 +303,7 @@ export function TransactionsView({
         </div>
 
         {/* Total Transactions */}
-        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-none transition-colors">
+        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-sm transition-[border-color,box-shadow] duration-200">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               Total Transactions
@@ -372,7 +372,7 @@ export function TransactionsView({
       </div>
 
       {/* 4. Search & Filter Panel */}
-      <Card className="border-border/70 shadow-none">
+      <Card className="border-border/70 shadow-sm">
         <CardContent className="p-4 sm:p-5">
           <FilterPanel
             search={search}

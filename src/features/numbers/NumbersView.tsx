@@ -83,7 +83,7 @@ export function NumbersView({
         <div
           role="tablist"
           aria-label="Numbers service mode"
-          className="flex items-center rounded-xl border border-border/80 bg-surface p-1 shadow-xs"
+          className="flex items-center rounded-xl border border-border/80 bg-card p-1 shadow-sm"
         >
           <button
             type="button"

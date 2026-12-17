@@ -200,7 +200,7 @@ const Sidebar = React.forwardRef<
           ...style,
         }}
         className={cn(
-          "flex h-screen h-full flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-[width] duration-200 ease-linear",
+          "flex h-screen h-full flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-[8px_0_32px_-24px_rgba(15,23,42,0.35)] transition-[width,box-shadow] duration-200 ease-linear",
           isCollapsed ? "w-[72px]" : "w-[272px]",
           className
         )}

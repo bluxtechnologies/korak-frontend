@@ -1,126 +1,193 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
-import { Check } from "lucide-react";
-import { motion, MotionConfig } from "motion/react";
-import { NAV_ICON_STROKE_WIDTH } from "@/config/navigation";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { FINTECH_EASE } from "@/lib/motion";
 
-interface ValueHighlight {
-  id: string;
-  title: string;
-  description: string;
-}
+const MESSAGES = [
+  {
+    id: "numbers",
+    title: "Virtual Numbers",
+    description:
+      "Access virtual numbers and verification services.",
+  },
+  {
+    id: "connectivity",
+    title: "Airtime & Data",
+    description: "Stay connected with convenient digital purchases.",
+  },
+  {
+    id: "platform",
+    title: "Korak",
+    description: "Your everyday digital essentials, in one place.",
+  },
+] as const;
 
-const HIGHLIGHTS: ValueHighlight[] = [
-  {
-    id: "telecom",
-    title: "Instant Airtime & Data",
-    description:
-      "Automated top-ups across MTN, Airtel, Glo, and 9mobile with instant delivery at exact face value.",
-  },
-  {
-    id: "privacy",
-    title: "Encrypted VPN & Virtual Numbers",
-    description:
-      "Private dedicated bandwidth and reliable OTP activation numbers whenever you need them.",
-  },
-  {
-    id: "wallet",
-    title: "One Secure Wallet",
-    description:
-      "Fund effortlessly via your dedicated virtual account with transparent fees and real-time receipts.",
-  },
-];
+const MESSAGE_INTERVAL_MS = 5600;
 
 /**
- * Full-bleed white-on-burgundy Auth brand panel showcase with staggered entrance
- * motion, subtle interactive highlight glow states, and reduced-motion support.
+ * Burgundy brand panel for authentication.
+ * Orbital graphic and slow message rotation. Copy stays Korak-specific.
  */
 export function AuthHeroShowcase() {
+  const [index, setIndex] = React.useState(0);
+  const active = MESSAGES[index];
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (media.matches) return;
+
+    const timer = window.setInterval(() => {
+      setIndex((current) => (current + 1) % MESSAGES.length);
+    }, MESSAGE_INTERVAL_MS);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <div
         className="flex h-full flex-col justify-between text-white"
         role="region"
-        aria-label="Korak Digitals highlights"
+        aria-label="Korak Digitals"
       >
-        {/* Top White Brand Logo */}
-        <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: FINTECH_EASE }}
-          className="flex items-center"
-        >
-          <Image
-            src="/logos/logo-light.png"
-            alt="Korak Digitals"
-            width={180}
-            height={60}
-            priority
-            className="h-8 w-auto object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.2)]"
-          />
-          <span className="sr-only">Korak Digitals</span>
-        </motion.div>
-
-        {/* Main Value Proposition & 3 Animated Checkmark Highlights */}
-        <div className="my-auto max-w-md space-y-8 py-12">
-          <motion.h2
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08, ease: FINTECH_EASE }}
-            className="text-3xl leading-[1.15] font-bold tracking-tight text-white text-balance drop-shadow-[0_2px_14px_rgba(0,0,0,0.18)] xl:text-4xl"
-          >
-            Everything digital, all in one place.
-          </motion.h2>
-
-          <ul className="space-y-3">
-            {HIGHLIGHTS.map((item, idx) => (
-              <motion.li
-                key={item.id}
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{
-                  duration: 0.36,
-                  delay: 0.16 + idx * 0.08,
-                  ease: FINTECH_EASE,
-                }}
-                whileHover={{ x: 4 }}
-                className="group -mx-3 flex items-start gap-3.5 rounded-[10px] border border-transparent px-3 py-2.5 transition-all duration-200 hover:border-white/15 hover:bg-white/[0.08] hover:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.28)]"
-              >
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-white/15 text-white shadow-[0_0_16px_rgba(255,255,255,0.22)] ring-1 ring-white/25 transition-all duration-200 group-hover:scale-105 group-hover:bg-white/25 group-hover:shadow-[0_0_22px_rgba(255,255,255,0.4)]"
-                >
-                  <Check
-                    className="size-3.5"
-                    strokeWidth={NAV_ICON_STROKE_WIDTH + 0.5}
-                  />
-                </span>
-                <div className="space-y-1">
-                  <h3 className="text-sm font-semibold leading-snug text-white">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-white/80 text-pretty transition-colors duration-200 group-hover:text-white/95">
-                    {item.description}
-                  </p>
-                </div>
-              </motion.li>
-            ))}
-          </ul>
+        <div className="relative mx-auto flex w-full max-w-md flex-1 items-center justify-center py-6">
+          <AuthOrbitalMark />
         </div>
 
-        {/* Bottom Platform Availability Note */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.42, ease: FINTECH_EASE }}
-          className="text-xs font-medium text-white/75"
-        >
-          Available on Web, iPhone, and Android — Add to Home Screen anytime.
-        </motion.p>
+        <div className="max-w-md space-y-5">
+          <motion.h2
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: FINTECH_EASE }}
+            className="text-3xl leading-[1.15] font-semibold tracking-tight text-balance text-white xl:text-4xl"
+          >
+            Everything digital. One platform.
+          </motion.h2>
+          <p className="max-w-sm text-sm leading-relaxed text-white/80 text-pretty">
+            Your everyday connectivity and digital services, brought together in
+            one place.
+          </p>
+
+          <ul className="sr-only">
+            {MESSAGES.map((message) => (
+              <li key={message.id}>
+                {message.title}. {message.description}
+              </li>
+            ))}
+          </ul>
+
+          <div className="min-h-[4.5rem]" aria-live="polite">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={active.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.35, ease: FINTECH_EASE }}
+              >
+                <p className="text-sm font-semibold text-white">{active.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-white/75">
+                  {active.description}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="flex items-center gap-2" role="tablist" aria-label="Platform highlights">
+            {MESSAGES.map((message, messageIndex) => {
+              const selected = messageIndex === index;
+              return (
+                <button
+                  key={message.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-label={message.title}
+                  onClick={() => setIndex(messageIndex)}
+                  className={
+                    selected
+                      ? "h-1.5 w-6 rounded-full bg-white"
+                      : "h-1.5 w-1.5 rounded-full bg-white/40 hover:bg-white/70"
+                  }
+                />
+              );
+            })}
+          </div>
+        </div>
       </div>
     </MotionConfig>
+  );
+}
+
+function AuthOrbitalMark() {
+  return (
+    <div className="relative size-72 sm:size-80" aria-hidden="true">
+      <div className="korak-glow-breathe pointer-events-none absolute inset-8 rounded-full bg-white/20 blur-3xl" />
+
+      <span className="korak-particle absolute top-8 left-10 size-1.5 rounded-full bg-white" />
+      <span className="korak-particle absolute top-16 right-8 size-1 rounded-full bg-white/80 [animation-delay:1.4s]" />
+      <span className="korak-particle absolute bottom-14 left-14 size-1 rounded-full bg-white/70 [animation-delay:2.2s]" />
+      <span className="korak-particle absolute right-12 bottom-10 size-1.5 rounded-full bg-white/90 [animation-delay:0.8s]" />
+
+      <svg
+        viewBox="0 0 320 320"
+        className="korak-spin-slow absolute inset-0 size-full"
+        fill="none"
+      >
+        <circle
+          cx="160"
+          cy="160"
+          r="148"
+          stroke="white"
+          strokeOpacity="0.18"
+          strokeWidth="1"
+          strokeDasharray="3 10"
+        />
+        <circle cx="160" cy="12" r="3" fill="white" fillOpacity="0.85" />
+      </svg>
+
+      <svg
+        viewBox="0 0 320 320"
+        className="korak-spin-reverse absolute inset-6 size-[calc(100%-3rem)]"
+        fill="none"
+      >
+        <circle
+          cx="160"
+          cy="160"
+          r="124"
+          stroke="white"
+          strokeOpacity="0.28"
+          strokeWidth="1"
+        />
+        <circle cx="284" cy="160" r="2.5" fill="white" />
+      </svg>
+
+      <div className="korak-float absolute inset-0 flex items-center justify-center">
+        <div className="relative size-36">
+          <div className="absolute inset-3 rounded-[28px] border border-white/25 bg-white/10 backdrop-blur-sm" />
+          <div className="absolute inset-7 rounded-[22px] border border-white/30 bg-white/15" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="flex size-16 items-center justify-center rounded-2xl border border-white/40 bg-white/20 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.35)]">
+              <svg viewBox="0 0 32 32" className="size-8" fill="none" aria-hidden="true">
+                <path
+                  d="M8 14.5 16 8l8 6.5V24H8v-9.5Z"
+                  stroke="white"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M13 24v-6h6v6"
+                  stroke="white"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

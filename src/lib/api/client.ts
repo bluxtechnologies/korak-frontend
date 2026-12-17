@@ -51,11 +51,32 @@ const BACKEND_ROOT_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/+$/, "") ||
   DEFAULT_BASE_URL.replace(/\/api(\/v1)?\/?$/, "");
 
+/**
+ * Localhost cannot store the production cookie (Domain=.korakdigital.com, Secure).
+ * Browser calls stay on this origin and Next proxies them to the API.
+ */
+export function shouldUseLocalDevProxy(): boolean {
+  if (typeof window === "undefined") return false;
+  const pageHost = window.location.hostname;
+  if (pageHost !== "localhost" && pageHost !== "127.0.0.1") return false;
+  try {
+    return new URL(BACKEND_ROOT_URL).hostname !== pageHost;
+  } catch {
+    return false;
+  }
+}
+
 export function getBaseApiUrl(): string {
+  if (shouldUseLocalDevProxy()) {
+    return `${window.location.origin}/api/v1`;
+  }
   return DEFAULT_BASE_URL;
 }
 
 export function getBackendRootUrl(): string {
+  if (shouldUseLocalDevProxy()) {
+    return window.location.origin;
+  }
   return BACKEND_ROOT_URL;
 }
 
@@ -65,15 +86,15 @@ export function buildApiUrl(
 ): string {
   const cleanEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
 
+  const backendRoot = getBackendRootUrl();
   let fullUrlString: string;
   if (cleanEndpoint.startsWith("/sanctum/")) {
-    fullUrlString = `${BACKEND_ROOT_URL}${cleanEndpoint}`;
+    fullUrlString = `${backendRoot}${cleanEndpoint}`;
   } else if (cleanEndpoint.startsWith("/api/")) {
-    fullUrlString = `${BACKEND_ROOT_URL}${cleanEndpoint}`;
+    fullUrlString = `${backendRoot}${cleanEndpoint}`;
   } else {
-    const base = DEFAULT_BASE_URL.endsWith("/api/v1")
-      ? DEFAULT_BASE_URL
-      : `${DEFAULT_BASE_URL}/api/v1`;
+    const baseUrl = getBaseApiUrl();
+    const base = baseUrl.endsWith("/api/v1") ? baseUrl : `${baseUrl}/api/v1`;
     fullUrlString = `${base}${cleanEndpoint}`;
   }
 

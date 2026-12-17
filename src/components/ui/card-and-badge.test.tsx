@@ -32,7 +32,7 @@ describe("Card and Badge Components", () => {
       const card = screen.getByTestId("test-card");
       expect(card).toBeInTheDocument();
       expect(card).toHaveClass(
-        "rounded-lg border bg-card text-card-foreground"
+        "rounded-xl border bg-card text-card-foreground shadow-sm"
       );
       expect(screen.getByText("Wallet Balance")).toBeInTheDocument();
       expect(

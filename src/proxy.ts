@@ -79,6 +79,11 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Same-origin dev proxy for Sanctum. These requests must not be sent to login.
+  if (pathname.startsWith("/sanctum/") || pathname.startsWith("/api/")) {
+    return NextResponse.next();
+  }
+
   // 2. Check if the current route is a public auth route
   const isPublicAuthRoute =
     PUBLIC_AUTH_ROUTES.some((route) => pathname.startsWith(route)) ||
@@ -112,12 +117,13 @@ export const config = {
     /*
      * Match all request paths except for the ones starting with:
      * - api (API routes)
+     * - sanctum (CSRF cookie proxy)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - sw.js & manifest files
      * - static image files (*.svg, *.png, *.jpg, etc.)
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|manifest\\.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api|sanctum|_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|manifest\\.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

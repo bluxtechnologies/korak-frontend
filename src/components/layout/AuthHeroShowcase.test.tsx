@@ -3,28 +3,34 @@ import { render, screen } from "@testing-library/react";
 import { AuthHeroShowcase } from "./AuthHeroShowcase";
 
 describe("AuthHeroShowcase Component", () => {
-  it("renders Korak Digitals white logo and headline on the crimson brand panel", () => {
-    render(<AuthHeroShowcase />);
-
-    expect(screen.getByAltText("Korak Digitals")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: /everything digital, all in one place\./i })
-    ).toBeInTheDocument();
-  });
-
-  it("renders all three key platform highlights with descriptions", () => {
-    render(<AuthHeroShowcase />);
-
-    expect(screen.getByText(/instant airtime & data/i)).toBeInTheDocument();
-    expect(screen.getByText(/encrypted vpn & virtual numbers/i)).toBeInTheDocument();
-    expect(screen.getByText(/one secure wallet/i)).toBeInTheDocument();
-  });
-
-  it("renders platform availability footer note", () => {
+  it("renders the Korak headline and supporting line", () => {
     render(<AuthHeroShowcase />);
 
     expect(
-      screen.getByText(/available on web, iphone, and android/i)
+      screen.getByRole("heading", {
+        name: /everything digital\. one platform\./i,
+      })
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/your everyday connectivity and digital services/i)
+    ).toBeInTheDocument();
+  });
+
+  it("renders the three rotating platform messages", () => {
+    render(<AuthHeroShowcase />);
+
+    expect(screen.getAllByText(/virtual numbers/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/airtime & data/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/everyday digital essentials, in one place/i).length
+    ).toBeGreaterThan(0);
+  });
+
+  it("exposes each message as a tab", () => {
+    render(<AuthHeroShowcase />);
+
+    expect(screen.getByRole("tab", { name: /virtual numbers/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /airtime & data/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /^korak$/i })).toBeInTheDocument();
   });
 });

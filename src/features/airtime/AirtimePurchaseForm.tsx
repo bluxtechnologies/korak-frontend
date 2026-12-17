@@ -590,10 +590,10 @@ export function AirtimePurchaseForm({
                       type="button"
                       onClick={() => handleSelectPreset(amt)}
                       className={cn(
-                        "h-12 rounded-[10px] border text-xs sm:text-sm font-bold transition-all focus:outline-none",
+                        "choice-surface h-12 rounded-xl border text-xs font-bold focus:outline-none sm:text-sm",
                         isSelected
                           ? "border-primary bg-primary/[0.06] text-primary-text"
-                          : "border-border bg-card text-foreground hover:bg-muted/40 hover:border-border/80"
+                          : "border-border bg-card text-foreground hover:border-primary/30"
                       )}
                       aria-pressed={isSelected}
                     >

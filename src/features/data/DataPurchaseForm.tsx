@@ -705,7 +705,7 @@ export function DataPurchaseForm({
             {activePlan ? (
               <div
                 onClick={() => setIsPlanModalOpen(true)}
-                className="group relative flex items-center justify-between rounded-[10px] border border-primary/30 bg-primary/[0.03] p-4 sm:p-5 transition-all hover:border-primary/60 cursor-pointer shadow-2xs"
+                className="choice-surface group relative flex cursor-pointer items-center justify-between rounded-xl border border-primary/30 bg-primary/[0.03] p-4 sm:p-5 hover:border-primary/60"
               >
                 <div className="space-y-1 pr-3">
                   <div className="flex items-center gap-2">

@@ -26,7 +26,7 @@ export function NeedHelpCard({ className }: NeedHelpCardProps) {
   return (
     <div
       className={cn(
-        "border-border bg-card flex min-h-[120px] flex-col justify-between rounded-md border p-5 sm:p-6 lg:min-h-[220px]",
+        "border-border bg-card flex min-h-[120px] flex-col justify-between rounded-2xl border p-5 shadow-sm sm:p-6 lg:min-h-[220px]",
         className
       )}
       data-testid="need-help-card"

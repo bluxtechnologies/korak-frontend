@@ -205,7 +205,7 @@ export function OverviewView({
     >
       {/* 1. Welcome Section */}
       <div className="space-y-1">
-        <h1 className="text-foreground flex items-center gap-1.5 text-xl font-semibold tracking-tight sm:text-2xl">
+        <h1 className="text-foreground flex items-center gap-1.5 text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
           <span>
             {greeting}, {displayName}
           </span>

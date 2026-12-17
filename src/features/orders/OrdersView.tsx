@@ -236,7 +236,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
       {/* 2. Compact Order Statistics */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Total Orders */}
-        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-none transition-colors">
+        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-sm transition-[border-color,box-shadow] duration-200">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               Total Orders
@@ -252,7 +252,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
         </div>
 
         {/* Successful Orders */}
-        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-none transition-colors">
+        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-sm transition-[border-color,box-shadow] duration-200">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Completed
@@ -270,7 +270,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
         </div>
 
         {/* Processing Orders */}
-        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-none transition-colors">
+        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-sm transition-[border-color,box-shadow] duration-200">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-wider text-amber-700 dark:text-amber-400">
               Processing
@@ -288,7 +288,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
         </div>
 
         {/* Failed / Cancelled Orders */}
-        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-none transition-colors">
+        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-sm transition-[border-color,box-shadow] duration-200">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               Failed / Refunded
@@ -507,7 +507,7 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-none">
+        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
           {/* Desktop Table View */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">

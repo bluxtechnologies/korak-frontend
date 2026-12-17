@@ -68,6 +68,11 @@ describe("Next.js 16 Proxy & Session Checking (F11.1 / P3.5)", () => {
       expect(res.status).toBe(200);
     });
 
+    it("lets the local Sanctum proxy through without a session cookie", () => {
+      const req = createMockRequest("/sanctum/csrf-cookie");
+      expect(proxy(req).status).toBe(200);
+    });
+
     it("allows public guest legal and connection-lost routes without session cookie", () => {
       const privacyReq = createMockRequest(ROUTES.PRIVACY);
       expect(proxy(privacyReq).status).toBe(200);

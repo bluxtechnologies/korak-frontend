@@ -122,7 +122,7 @@ export function QuickServiceShortcuts({
                 href={item.href}
                 className="group focus-visible:ring-ring rounded-md focus-visible:ring-1 focus-visible:outline-none block h-full"
               >
-                <Card className="border-border hover:border-primary/40 hover:bg-muted/30 flex h-full flex-col justify-between rounded-md border p-4 transition-all sm:p-5">
+                <Card className="border-border hover:border-primary/40 hover:shadow-md flex h-full flex-col justify-between rounded-2xl border p-4 sm:p-5">
                   <div>
                     <div className="flex items-center justify-between">
                       <div className="bg-primary/10 text-primary flex size-9 items-center justify-center rounded-md sm:size-10">

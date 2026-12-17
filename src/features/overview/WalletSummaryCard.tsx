@@ -94,7 +94,7 @@ export function WalletSummaryCard({
   return (
     <div
       className={cn(
-        "bg-primary text-primary-foreground relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-[10px] p-6 sm:p-7 shadow-xs",
+        "bg-primary text-primary-foreground relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--primary)_70%,transparent)] sm:p-7",
         className
       )}
       data-testid="wallet-summary-card"

@@ -31,8 +31,15 @@
   --input: #cbd5e1;
   --ring: #7a1f3d;
 
-  /* Global Radius — 10px */
+  /* Controls stay at 10px. Larger surfaces use the scale in @theme. */
   --radius: 10px;
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-press: 150ms;
+  --duration-hover: 180ms;
+  --duration-enter: 300ms;
+
+  --glow-brand: 0 0 48px color-mix(in srgb, var(--primary) 28%, transparent);
 
   /* Status Colors — clearly distinct from brand burgundy (#7A1F3D) */
   --info: #2563eb;
@@ -65,9 +72,16 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  /* Subtle shadow for floating layers only (dropdowns, modals, popovers) */
+  /* Elevation. Borders still define structure. Shadows add depth. */
   --shadow-floating:
-    0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 12px 32px -12px rgba(15, 23, 42, 0.16);
+  --shadow-card:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 10px 24px -16px rgba(15, 23, 42, 0.14);
+  --shadow-card-hover:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 16px 36px -14px rgba(15, 23, 42, 0.18);
 }
 
 .dark {
@@ -128,7 +142,14 @@
   --sidebar-ring: var(--ring);
 
   --shadow-floating:
-    0 1px 3px 0 rgba(0, 0, 0, 0.45), 0 1px 2px -1px rgba(0, 0, 0, 0.4);
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 16px 40px -12px rgba(0, 0, 0, 0.55);
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 12px 28px -16px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover:
+    0 1px 2px rgba(0, 0, 0, 0.32),
+    0 18px 40px -14px rgba(0, 0, 0, 0.55);
 }
 
 @theme inline {
@@ -179,24 +200,23 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Radius — Enforcing uniform 10px radius across all variants */
-  --radius-xs: var(--radius);
-  --radius-sm: var(--radius);
-  --radius-md: var(--radius);
-  --radius-lg: var(--radius);
-  --radius-xl: var(--radius);
-  --radius-2xl: var(--radius);
-  --radius-3xl: var(--radius);
+  /* Controls stay tight. Cards and panels step up. */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
   --radius: var(--radius);
 
-  /* Near-zero shadows: default layers have no shadow; subtle shadow on floating layers only */
-  --shadow-xs: none;
-  --shadow-sm: none;
-  --shadow-md: none;
-  --shadow: none;
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: var(--shadow-card);
+  --shadow-md: var(--shadow-card-hover);
+  --shadow: var(--shadow-card);
   --shadow-lg: var(--shadow-floating);
   --shadow-xl: var(--shadow-floating);
-  --shadow-2xl: none;
+  --shadow-2xl: var(--shadow-floating);
 
   --font-sans: var(--font-sans);
 }
@@ -589,6 +609,148 @@ body {
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent),
     0 4px 16px -4px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+/* App canvas: a quiet burgundy wash, not a second background color. */
+.korak-app-canvas {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(
+      900px 420px at 100% -10%,
+      color-mix(in srgb, var(--primary) 7%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      700px 380px at -10% 110%,
+      color-mix(in srgb, var(--primary) 5%, transparent),
+      transparent 55%
+    );
+}
+
+.korak-auth-canvas {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(
+      640px 420px at 12% 0%,
+      color-mix(in srgb, var(--primary) 10%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      520px 360px at 100% 100%,
+      color-mix(in srgb, var(--primary) 8%, transparent),
+      transparent 60%
+    );
+}
+
+.korak-auth-panel {
+  background:
+    radial-gradient(
+      120% 80% at 80% 10%,
+      color-mix(in srgb, white 22%, var(--primary)),
+      transparent 42%
+    ),
+    radial-gradient(
+      90% 70% at 10% 100%,
+      color-mix(in srgb, black 28%, var(--primary)),
+      var(--primary) 55%
+    );
+}
+
+@keyframes korak-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes korak-float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes korak-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes korak-particle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(6px, -14px, 0);
+  }
+}
+
+@keyframes korak-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.korak-spin-slow {
+  animation: korak-spin 46s linear infinite;
+  transform-origin: center;
+}
+
+.korak-spin-reverse {
+  animation: korak-spin 68s linear infinite reverse;
+  transform-origin: center;
+}
+
+.korak-float {
+  animation: korak-float-y 7.5s ease-in-out infinite;
+}
+
+.korak-glow-breathe {
+  animation: korak-glow-breathe 8s ease-in-out infinite;
+}
+
+.korak-particle {
+  animation: korak-particle 9s ease-in-out infinite;
+}
+
+.korak-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--foreground) 8%, transparent) 50%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  animation: korak-shimmer 1.6s ease-in-out infinite;
+}
+
+.choice-surface {
+  transition-property: border-color, background-color, box-shadow, transform;
+  transition-duration: var(--duration-hover);
+  transition-timing-function: var(--ease-out-soft);
+}
+
+.choice-surface:hover {
+  box-shadow: var(--shadow-card);
+}
+
+.choice-surface[aria-pressed="true"],
+.choice-surface[data-selected="true"] {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent),
+    var(--shadow-card);
 }
 
 @media (prefers-reduced-motion: reduce) {

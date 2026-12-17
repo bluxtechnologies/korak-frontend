@@ -270,7 +270,7 @@ export function WalletView({ initialData, className }: WalletViewProps) {
         <div className="contents lg:block lg:space-y-6 lg:col-span-7 xl:col-span-8">
           {/* Main Wallet Balance Card (Burgundy) */}
           <div
-            className="order-1 w-full lg:order-none relative overflow-hidden rounded-[10px] bg-primary p-6 text-primary-foreground shadow-none sm:p-7 transition-colors"
+            className="relative order-1 w-full overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--primary)_70%,transparent)] transition-colors sm:p-7 lg:order-none"
             data-testid="wallet-main-balance-card"
           >
             {/* Top Row: Available Balance + Eye Toggle + Top Right Wallet Icon */}
@@ -464,7 +464,7 @@ export function WalletView({ initialData, className }: WalletViewProps) {
               </Card>
             ) : (
               /* Structured Transaction Rows */
-              <div className="divide-y divide-border/60 rounded-[10px] border border-border bg-card overflow-hidden shadow-none">
+              <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
                 {filteredTxs.slice(0, 5).map((tx) => {
                   const isCredit = tx.direction === "credit";
                   const formattedAmount = formatCurrency(tx.amount, tx.currency);

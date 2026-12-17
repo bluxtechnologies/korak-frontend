@@ -97,7 +97,7 @@ export function RecentTransactionsCard({
   return (
     <Card
       className={cn(
-        "border-border bg-card rounded-md border p-0",
+        "border-border bg-card rounded-2xl border p-0 shadow-sm",
         className
       )}
       data-testid="recent-transactions-card"
