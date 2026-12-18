@@ -17,7 +17,7 @@ describe("ServicesSection", () => {
     render(<ServicesSection />);
     const expectedTitles = [
       "Airtime & Data",
-      "Numbers Activation",
+      "Virtual Numbers",
       "Gift Card Trading",
       "VPN Subscriptions",
     ];

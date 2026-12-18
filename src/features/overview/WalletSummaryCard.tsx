@@ -20,8 +20,8 @@ export interface WalletSummaryCardProps {
 
 /**
  * WalletSummaryCard.
- * Clean, fintech-style KORAK burgundy balance card with white typography,
- * balance visibility toggle, last updated timestamp, Add Money and View Wallet actions.
+ * Clean, fintech-style KORAK charcoal balance card with white typography,
+ * balance visibility toggle, last updated timestamp, golden-yellow Fund Wallet and History actions.
  *
  * Design system rules (Doc 05):
  * - 10px radius (rounded-md), no pill shapes.
@@ -94,7 +94,7 @@ export function WalletSummaryCard({
   return (
     <div
       className={cn(
-        "bg-primary text-primary-foreground relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--primary)_70%,transparent)] sm:p-7",
+        "bg-charcoal text-white relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 p-6 shadow-md sm:p-7",
         className
       )}
       data-testid="wallet-summary-card"
@@ -180,7 +180,7 @@ export function WalletSummaryCard({
         {/* Left: Icon & Label */}
         <div className="flex items-center gap-2">
           <Wallet
-            className="size-4 shrink-0 text-white/80"
+            className="size-4 shrink-0 text-primary"
             strokeWidth={NAV_ICON_STROKE_WIDTH}
             aria-hidden="true"
           />
@@ -247,7 +247,7 @@ export function WalletSummaryCard({
             type="button"
             onClick={onTopUpClick}
             aria-label="Top up wallet"
-            className="text-primary h-9 gap-1.5 rounded-[5px] bg-white px-5 text-xs font-semibold leading-none shadow-none transition-colors hover:bg-white/95 sm:text-sm"
+            className="h-9 gap-1.5 rounded-lg bg-primary px-5 text-xs font-semibold leading-none text-primary-foreground shadow-none transition-colors hover:bg-primary-hover sm:text-sm"
           >
             <Plus
               className="size-4"
@@ -260,7 +260,7 @@ export function WalletSummaryCard({
           <Button
             asChild
             aria-label="Top up wallet"
-            className="text-primary h-9 gap-1.5 rounded-[5px] bg-white px-5 text-xs font-semibold leading-none shadow-none transition-colors hover:bg-white/95 sm:text-sm"
+            className="h-9 gap-1.5 rounded-lg bg-primary px-5 text-xs font-semibold leading-none text-primary-foreground shadow-none transition-colors hover:bg-primary-hover sm:text-sm"
           >
             <Link href={ROUTES.WALLET}>
               <Plus
@@ -277,7 +277,7 @@ export function WalletSummaryCard({
           asChild
           variant="ghost"
           aria-label="View transaction history"
-          className="h-9 gap-1.5 rounded-[5px] border border-white/20 bg-white/10 px-4 text-xs font-medium leading-none text-white hover:bg-white/20 hover:text-white sm:text-sm"
+          className="h-9 gap-1.5 rounded-lg border border-white/20 bg-white/10 px-4 text-xs font-medium leading-none text-white hover:bg-white/20 hover:text-white sm:text-sm"
         >
           <Link href={ROUTES.TRANSACTIONS}>
             <History

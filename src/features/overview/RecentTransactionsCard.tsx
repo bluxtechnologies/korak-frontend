@@ -27,6 +27,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { EmptyWalletIllustration } from "@/components/shared/KorakIllustrations";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatCurrency, formatDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -55,7 +56,7 @@ function resolveTransactionIconAndLabel(tx: OverviewTransaction) {
     return {
       label: "Airtime",
       Icon: Phone,
-      containerClass: "bg-primary/10 text-primary",
+      containerClass: "bg-butter text-charcoal dark:bg-primary/15 dark:text-primary",
     };
   }
   if (descLower.includes("data")) {
@@ -116,7 +117,7 @@ export function RecentTransactionsCard({
           asChild
           variant="ghost"
           size="sm"
-          className="text-primary hover:bg-primary/10 hover:text-primary h-8 shrink-0 gap-1 px-2.5 text-xs font-semibold"
+          className="text-foreground hover:bg-muted hover:text-primary-text h-8 shrink-0 gap-1 px-2.5 text-xs font-semibold"
         >
           <Link href={ROUTES.TRANSACTIONS}>
             <span>View all</span>
@@ -129,6 +130,7 @@ export function RecentTransactionsCard({
         {displayTransactions.length === 0 ? (
           <EmptyState
             icon={Receipt}
+            illustration={<EmptyWalletIllustration />}
             title="No transactions yet"
             description="Your append-only ledger will record all wallet funding deposits, service debits, and automatic refunds."
             bordered={false}

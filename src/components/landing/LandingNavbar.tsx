@@ -78,11 +78,11 @@ export function LandingNavbar({
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 w-full border-b border-border/80 bg-card/85 shadow-sm backdrop-blur-md transition-[background-color,box-shadow]",
+        "sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur-md transition-[background-color,border-color] duration-200",
         className
       )}
     >
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-18 max-w-[1200px] items-center justify-between px-5 sm:px-7 lg:px-10">
         {/* Left: Brand Logo */}
         <div className="flex items-center">
           <BrandLogo
@@ -107,10 +107,10 @@ export function LandingNavbar({
                 href={link.href}
                 onClick={() => setActiveSection(link.href)}
                 className={cn(
-                  "text-sm font-medium transition-colors duration-150 select-none",
+                  "text-sm font-medium transition-colors duration-200 select-none",
                   isActive
-                    ? "text-primary font-semibold"
-                    : "text-muted-foreground hover:text-foreground hover:text-primary dark:hover:text-primary"
+                    ? "text-foreground font-semibold underline decoration-primary decoration-2 underline-offset-8"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {link.label}
@@ -126,7 +126,7 @@ export function LandingNavbar({
             <Button
               asChild
               size="sm"
-              className="h-10 px-5 text-sm font-semibold rounded-[10px] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all shadow-xs"
+              className="h-10 px-5 text-sm font-semibold rounded-lg"
             >
               <Link href={dashboardHref}>
                 <span>Go to Dashboard</span>
@@ -137,14 +137,14 @@ export function LandingNavbar({
             <>
               <Link
                 href={loginHref}
-                className="px-3.5 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-lg"
+                className="px-3.5 py-2 text-sm font-medium text-foreground hover:text-primary-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
               >
                 Log In
               </Link>
               <Button
                 asChild
                 size="sm"
-                className="h-10 px-5 text-sm font-semibold rounded-[10px] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all shadow-xs"
+                className="h-10 px-5 text-sm font-semibold rounded-lg"
               >
                 <Link href={registerHref}>Get Started</Link>
               </Button>

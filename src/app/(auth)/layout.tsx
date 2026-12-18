@@ -26,13 +26,13 @@ export default function AuthLayout({
   return (
     <div className="korak-auth-canvas text-foreground min-h-screen">
       <div className="mx-auto flex min-h-screen w-full max-w-[1120px] items-center px-4 py-6 sm:px-8 sm:py-10">
-        <div className="border-border/80 bg-card grid w-full overflow-hidden rounded-[28px] border shadow-[var(--shadow-floating)] lg:min-h-[680px] lg:grid-cols-2">
+        <div className="border-border bg-card grid w-full overflow-hidden rounded-[20px] border shadow-lg lg:min-h-[680px] lg:grid-cols-2">
           <main className="relative flex flex-col justify-between p-6 sm:p-10 lg:p-12">
-            <div className="bg-primary text-primary-foreground -mx-6 -mt-6 mb-6 py-5 pr-16 pl-6 lg:hidden">
-              <p className="text-base font-semibold tracking-tight">
+            <div className="bg-charcoal text-white -mx-6 -mt-6 mb-6 py-5 pr-16 pl-6 lg:hidden">
+              <p className="text-base font-bold tracking-tight">
                 Everything digital. One platform.
               </p>
-              <p className="mt-1 text-sm text-white/80">
+              <p className="mt-1 text-sm text-[#B5B5B5]">
                 Your everyday connectivity and digital services, brought together
                 in one place.
               </p>
@@ -69,11 +69,11 @@ export default function AuthLayout({
           >
             <div
               aria-hidden="true"
-              className="animate-auth-orb-pulse pointer-events-none absolute -top-20 -right-16 size-80 rounded-full bg-white/15 blur-3xl"
+              className="animate-auth-orb-pulse pointer-events-none absolute -top-20 -right-16 size-80 rounded-full bg-primary/10 blur-3xl"
             />
             <div
               aria-hidden="true"
-              className="animate-auth-orb-drift pointer-events-none absolute -bottom-24 -left-16 size-80 rounded-full bg-black/20 blur-3xl"
+              className="animate-auth-orb-drift pointer-events-none absolute -bottom-24 -left-16 size-80 rounded-full bg-butter/5 blur-3xl"
             />
             <div className="relative z-10 flex h-full w-full flex-col">
               <AuthHeroShowcase />

@@ -26,7 +26,7 @@ const MESSAGES = [
 const MESSAGE_INTERVAL_MS = 5600;
 
 /**
- * Burgundy brand panel for authentication.
+ * Charcoal & Golden-Yellow brand panel for authentication.
  * Orbital graphic and slow message rotation. Copy stays Korak-specific.
  */
 export function AuthHeroShowcase() {
@@ -108,8 +108,8 @@ export function AuthHeroShowcase() {
                   onClick={() => setIndex(messageIndex)}
                   className={
                     selected
-                      ? "h-1.5 w-6 rounded-full bg-white"
-                      : "h-1.5 w-1.5 rounded-full bg-white/40 hover:bg-white/70"
+                      ? "h-1.5 w-6 rounded-full bg-primary transition-all duration-200"
+                      : "h-1.5 w-1.5 rounded-full bg-white/30 hover:bg-white/60 transition-all duration-200"
                   }
                 />
               );
@@ -124,12 +124,12 @@ export function AuthHeroShowcase() {
 function AuthOrbitalMark() {
   return (
     <div className="relative size-72 sm:size-80" aria-hidden="true">
-      <div className="korak-glow-breathe pointer-events-none absolute inset-8 rounded-full bg-white/20 blur-3xl" />
+      <div className="korak-glow-breathe pointer-events-none absolute inset-10 rounded-full bg-primary/15 blur-3xl" />
 
-      <span className="korak-particle absolute top-8 left-10 size-1.5 rounded-full bg-white" />
-      <span className="korak-particle absolute top-16 right-8 size-1 rounded-full bg-white/80 [animation-delay:1.4s]" />
-      <span className="korak-particle absolute bottom-14 left-14 size-1 rounded-full bg-white/70 [animation-delay:2.2s]" />
-      <span className="korak-particle absolute right-12 bottom-10 size-1.5 rounded-full bg-white/90 [animation-delay:0.8s]" />
+      <span className="korak-particle absolute top-8 left-10 size-1.5 rounded-full bg-primary" />
+      <span className="korak-particle absolute top-16 right-8 size-1 rounded-full bg-butter/80 [animation-delay:1.4s]" />
+      <span className="korak-particle absolute bottom-14 left-14 size-1 rounded-full bg-white/60 [animation-delay:2.2s]" />
+      <span className="korak-particle absolute right-12 bottom-10 size-1.5 rounded-full bg-primary/90 [animation-delay:0.8s]" />
 
       <svg
         viewBox="0 0 320 320"
@@ -141,11 +141,11 @@ function AuthOrbitalMark() {
           cy="160"
           r="148"
           stroke="white"
-          strokeOpacity="0.18"
+          strokeOpacity="0.16"
           strokeWidth="1"
           strokeDasharray="3 10"
         />
-        <circle cx="160" cy="12" r="3" fill="white" fillOpacity="0.85" />
+        <circle cx="160" cy="12" r="3.5" fill="#F5C400" />
       </svg>
 
       <svg
@@ -157,30 +157,30 @@ function AuthOrbitalMark() {
           cx="160"
           cy="160"
           r="124"
-          stroke="white"
-          strokeOpacity="0.28"
+          stroke="#F5C400"
+          strokeOpacity="0.32"
           strokeWidth="1"
         />
-        <circle cx="284" cy="160" r="2.5" fill="white" />
+        <circle cx="284" cy="160" r="2.5" fill="#FFF3B0" />
       </svg>
 
       <div className="korak-float absolute inset-0 flex items-center justify-center">
         <div className="relative size-36">
-          <div className="absolute inset-3 rounded-[28px] border border-white/25 bg-white/10 backdrop-blur-sm" />
-          <div className="absolute inset-7 rounded-[22px] border border-white/30 bg-white/15" />
+          <div className="absolute inset-3 rounded-[24px] border border-white/15 bg-white/[0.04]" />
+          <div className="absolute inset-7 rounded-[18px] border border-primary/35 bg-white/[0.06]" />
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="flex size-16 items-center justify-center rounded-2xl border border-white/40 bg-white/20 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.35)]">
+            <div className="flex size-16 items-center justify-center rounded-[16px] border border-primary/50 bg-primary text-primary-foreground shadow-md">
               <svg viewBox="0 0 32 32" className="size-8" fill="none" aria-hidden="true">
                 <path
                   d="M8 14.5 16 8l8 6.5V24H8v-9.5Z"
-                  stroke="white"
-                  strokeWidth="1.6"
+                  stroke="#141416"
+                  strokeWidth="2"
                   strokeLinejoin="round"
                 />
                 <path
                   d="M13 24v-6h6v6"
-                  stroke="white"
-                  strokeWidth="1.6"
+                  stroke="#141416"
+                  strokeWidth="2"
                   strokeLinejoin="round"
                 />
               </svg>

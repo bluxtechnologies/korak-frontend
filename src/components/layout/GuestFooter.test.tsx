@@ -20,7 +20,7 @@ describe("GuestFooter", () => {
       "href",
       "#services"
     );
-    expect(screen.getByRole("link", { name: "Numbers Activation" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Virtual Numbers" })).toHaveAttribute(
       "href",
       "#services"
     );

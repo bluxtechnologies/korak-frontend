@@ -268,9 +268,9 @@ export function WalletView({ initialData, className }: WalletViewProps) {
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-12 w-full items-stretch lg:items-start">
         {/* Left Column: Larger (lg:col-span-7 xl:col-span-8) */}
         <div className="contents lg:block lg:space-y-6 lg:col-span-7 xl:col-span-8">
-          {/* Main Wallet Balance Card (Burgundy) */}
+          {/* Main Wallet Balance Card (Charcoal + Golden Yellow) */}
           <div
-            className="relative order-1 w-full overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--primary)_70%,transparent)] transition-colors sm:p-7 lg:order-none"
+            className="relative order-1 w-full overflow-hidden rounded-2xl border border-white/10 bg-charcoal p-6 text-white shadow-md transition-colors sm:p-7 lg:order-none"
             data-testid="wallet-main-balance-card"
           >
             {/* Top Row: Available Balance + Eye Toggle + Top Right Wallet Icon */}
@@ -336,7 +336,7 @@ export function WalletView({ initialData, className }: WalletViewProps) {
                   type="button"
                   size="sm"
                   onClick={() => setIsFundModalOpen(true)}
-                  className="rounded-[8px] bg-white text-primary hover:bg-white/90 px-4 text-xs font-bold shadow-none transition-colors"
+                  className="rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover px-4 text-xs font-bold shadow-none transition-colors"
                 >
                   + Add Money
                 </Button>

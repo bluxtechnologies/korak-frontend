@@ -192,7 +192,7 @@ export function TransactionDetailCard({
                 {transaction.originating_order_id && (
                   <Link
                     href={`/orders?search=${encodeURIComponent(transaction.originating_reference)}`}
-                    className="inline-flex items-center text-xs text-brand-burgundy hover:underline dark:text-rose-400"
+                    className="inline-flex items-center text-xs text-primary-text hover:underline"
                     title="View related order"
                   >
                     <ExternalLink className="h-3 w-3" />

@@ -95,7 +95,7 @@ export function QuickServiceShortcuts({
 
         <Link
           href={ROUTES.SERVICES}
-          className="text-primary flex shrink-0 items-center gap-1 text-xs font-semibold hover:underline"
+          className="text-foreground hover:text-primary-text flex shrink-0 items-center gap-1 text-xs font-semibold transition-colors hover:underline"
         >
           <span>See all</span>
           <ArrowRight className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
@@ -122,10 +122,10 @@ export function QuickServiceShortcuts({
                 href={item.href}
                 className="group focus-visible:ring-ring rounded-md focus-visible:ring-1 focus-visible:outline-none block h-full"
               >
-                <Card className="border-border hover:border-primary/40 hover:shadow-md flex h-full flex-col justify-between rounded-2xl border p-4 sm:p-5">
+                <Card className="border-border hover:border-border-strong hover:shadow-md flex h-full flex-col justify-between rounded-2xl border p-4 sm:p-5">
                   <div>
                     <div className="flex items-center justify-between">
-                      <div className="bg-primary/10 text-primary flex size-9 items-center justify-center rounded-md sm:size-10">
+                      <div className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex size-9 items-center justify-center rounded-lg sm:size-10">
                         <Icon
                           className="size-4.5 shrink-0 sm:size-5"
                           strokeWidth={NAV_ICON_STROKE_WIDTH}
@@ -133,7 +133,7 @@ export function QuickServiceShortcuts({
                         />
                       </div>
                       <ChevronRight
-                        className="text-muted-foreground/50 group-hover:text-primary size-4 transition-all group-hover:translate-x-0.5"
+                        className="text-muted-foreground/60 group-hover:text-foreground size-4 transition-all group-hover:translate-x-0.5"
                         strokeWidth={NAV_ICON_STROKE_WIDTH}
                         aria-hidden="true"
                       />

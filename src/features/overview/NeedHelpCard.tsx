@@ -34,7 +34,7 @@ export function NeedHelpCard({ className }: NeedHelpCardProps) {
       {/* Top Header / Content */}
       <div className="flex items-center justify-between gap-3 lg:block">
         <div className="flex items-center gap-3">
-          <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-md">
+          <div className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
             <Headphones className="size-5 shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -52,7 +52,7 @@ export function NeedHelpCard({ className }: NeedHelpCardProps) {
           <Button
             asChild
             size="sm"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 h-8 rounded-md px-3 text-xs font-semibold"
+            className="h-8 rounded-lg px-3 text-xs font-semibold"
           >
             <Link href={ROUTES.SUPPORT} className="flex items-center gap-1">
               <span>Contact Support</span>
@@ -66,7 +66,7 @@ export function NeedHelpCard({ className }: NeedHelpCardProps) {
       <div className="mt-4 hidden flex-col gap-2.5 lg:flex">
         <Button
           asChild
-          className="bg-primary text-primary-foreground hover:bg-primary/90 h-9 w-full rounded-md text-xs font-semibold sm:text-sm"
+          className="h-9 w-full rounded-lg text-xs font-semibold sm:text-sm"
         >
           <Link
             href={ROUTES.SUPPORT}

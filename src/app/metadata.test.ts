@@ -25,22 +25,22 @@ describe("Next.js Metadata API (F7A.4)", () => {
         color: string;
       }>;
       expect(themeColor).toEqual([
-        { media: "(prefers-color-scheme: light)", color: "#f4f6fa" },
-        { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
+        { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+        { media: "(prefers-color-scheme: dark)", color: "#141414" },
       ]);
     });
   });
 
   describe("Per-page Metadata (Guest Pages)", () => {
     it("configures unique title, description, canonical URL, and OG for Homepage (/)", () => {
-      expect(homeMetadata.title).toBe("Digital Services. Simplified.");
+      expect(homeMetadata.title).toBe("Make every move easier.");
       expect(homeMetadata.description).toBe(
         "Buy airtime and data, get virtual numbers, trade gift cards and subscribe to VPN service with Korak Digitals."
       );
       expect(homeMetadata.alternates?.canonical).toBe("/");
 
       const og = homeMetadata.openGraph as Record<string, unknown>;
-      expect(og?.title).toContain("Korak Digitals");
+      expect(og?.title).toContain("KORAK");
       expect(og?.siteName).toBe("Korak Digitals");
       expect(og?.type).toBe("website");
 

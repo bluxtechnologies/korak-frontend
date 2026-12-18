@@ -14,9 +14,9 @@ import {
 
 /**
  * Standard Lucide icon stroke width for consistent sidebar and navigation styling.
- * Locked per F5.1 specification: about 1.75.
+ * Consistent 2px outline stroke per KORAK Design System v1.0.
  */
-export const NAV_ICON_STROKE_WIDTH = 1.75;
+export const NAV_ICON_STROKE_WIDTH = 2;
 
 /**
  * Navigation item specification for F5.1.

@@ -422,7 +422,7 @@ export function AirtimePurchaseForm({
           <Button
             type="button"
             onClick={handleResetForNewOrder}
-            className="flex-1 rounded-[10px] bg-primary text-white font-semibold h-11 text-xs"
+            className="flex-1 rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover font-semibold h-11 text-xs"
           >
             Buy Another Airtime
           </Button>
@@ -638,7 +638,7 @@ export function AirtimePurchaseForm({
             <Button
               type="submit"
               disabled={!isBalanceSufficient || !isFormValid}
-              className="mt-6 h-12 w-full rounded-[10px] bg-primary text-white font-semibold text-xs sm:text-sm shadow-none hover:bg-primary/95 transition-colors disabled:opacity-50"
+              className="mt-6 h-12 w-full rounded-lg bg-primary text-primary-foreground font-semibold text-xs sm:text-sm shadow-none hover:bg-primary-hover transition-colors disabled:opacity-50"
             >
               <span>Continue to Review →</span>
             </Button>

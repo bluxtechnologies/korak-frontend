@@ -45,9 +45,9 @@ export function ErrorState({
     >
       <div
         aria-hidden="true"
-        className="border-destructive-border bg-destructive-surface text-destructive mb-4 flex h-11 w-11 items-center justify-center rounded-md border"
+        className="border-destructive-border bg-destructive-surface text-destructive mb-4 flex h-12 w-12 items-center justify-center rounded-lg border"
       >
-        <AlertCircle className="h-5 w-5" />
+        <AlertCircle className="h-5 w-5" strokeWidth={2} />
       </div>
 
       <h3 className="text-foreground text-base font-semibold">{title}</h3>

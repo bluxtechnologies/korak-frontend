@@ -83,7 +83,7 @@ export function TransactionsTable({
                   e.stopPropagation();
                   onSelectTransaction?.(tx);
                 }}
-                className="font-mono text-xs font-semibold text-brand-burgundy hover:underline focus:outline-none dark:text-rose-400"
+                className="font-mono text-xs font-semibold text-primary-text hover:underline focus:outline-none"
                 title="View transaction details"
               >
                 {info.getValue()}

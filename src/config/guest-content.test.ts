@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import { GUEST_CONTENT, type GuestContent } from "./guest-content";
 
 describe("guest-content dictionary", () => {
-  it("marks remaining draft prose copy as DRAFT and keeps finalized hero and services copy clean", () => {
+  it("keeps finalized public website copy clean without [DRAFT] markers", () => {
     expect(GUEST_CONTENT.hero.h1).not.toContain("[DRAFT]");
     expect(GUEST_CONTENT.hero.support).not.toContain("[DRAFT]");
     expect(GUEST_CONTENT.services.sectionTitle).not.toContain("[DRAFT]");
     expect(GUEST_CONTENT.services.sectionDescription).not.toContain("[DRAFT]");
-    expect(GUEST_CONTENT.howItWorks.sectionTitle).toContain("[DRAFT]");
-    expect(GUEST_CONTENT.howItWorks.sectionDescription).toContain("[DRAFT]");
-    expect(GUEST_CONTENT.security.sectionTitle).toContain("[DRAFT]");
-    expect(GUEST_CONTENT.security.sectionDescription).toContain("[DRAFT]");
-    expect(GUEST_CONTENT.closingCta.title).toContain("[DRAFT]");
-    expect(GUEST_CONTENT.closingCta.description).toContain("[DRAFT]");
+    expect(GUEST_CONTENT.howItWorks.sectionTitle).not.toContain("[DRAFT]");
+    expect(GUEST_CONTENT.howItWorks.sectionDescription).not.toContain("[DRAFT]");
+    expect(GUEST_CONTENT.security.sectionTitle).not.toContain("[DRAFT]");
+    expect(GUEST_CONTENT.security.sectionDescription).not.toContain("[DRAFT]");
+    expect(GUEST_CONTENT.closingCta.title).not.toContain("[DRAFT]");
+    expect(GUEST_CONTENT.closingCta.description).not.toContain("[DRAFT]");
 
     GUEST_CONTENT.services.items.forEach((item) => {
       expect(item.description.length).toBeGreaterThan(0);
@@ -20,11 +20,13 @@ describe("guest-content dictionary", () => {
     });
 
     GUEST_CONTENT.howItWorks.steps.forEach((step) => {
-      expect(step.description).toContain("[DRAFT]");
+      expect(step.description.length).toBeGreaterThan(0);
+      expect(step.description).not.toContain("[DRAFT]");
     });
 
     GUEST_CONTENT.security.items.forEach((item) => {
-      expect(item.description).toContain("[DRAFT]");
+      expect(item.description.length).toBeGreaterThan(0);
+      expect(item.description).not.toContain("[DRAFT]");
     });
   });
 
@@ -52,7 +54,7 @@ describe("guest-content dictionary", () => {
     const titles = GUEST_CONTENT.services.items.map((s) => s.title);
     expect(titles).toEqual([
       "Airtime & Data",
-      "Numbers Activation",
+      "Virtual Numbers",
       "Gift Card Trading",
       "VPN Subscriptions",
     ]);

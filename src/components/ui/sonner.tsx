@@ -25,7 +25,7 @@ export type ShowToastOptions = ExternalToast;
  * - Very soft, polished elevation shadow
  * - 16px internal padding
  * - Compact horizontal layout with circular tinted icon container
- * - Thin bottom progress indicator per variant (green, burgundy, amber, brand)
+ * - Thin bottom progress indicator per variant (green, red, amber, brand gold)
  * - 12px vertical spacing between stacked top-right toasts
  * - Auto-dismissal in 4.5 seconds with pause-on-hover
  */
@@ -80,7 +80,7 @@ export const Toaster = ({
         info: (
           <div
             data-testid="toast-icon-info"
-            className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-blue-600 dark:bg-blue-500/25 dark:text-blue-400 border border-blue-500/20"
+            className="flex size-[34px] shrink-0 items-center justify-center rounded-full border border-primary/40 bg-butter text-charcoal dark:bg-primary/15 dark:text-primary"
           >
             <Info className="size-[17px]" strokeWidth={2.2} />
           </div>
@@ -125,7 +125,7 @@ export const Toaster = ({
           warning:
             "group-[.toaster]:border-amber-500/30 dark:group-[.toaster]:border-amber-500/35 group-[.toaster]:bg-white dark:group-[.toaster]:bg-card",
           info:
-            "group-[.toaster]:border-blue-500/30 dark:group-[.toaster]:border-blue-500/35 group-[.toaster]:bg-white dark:group-[.toaster]:bg-card",
+            "group-[.toaster]:border-primary/40 dark:group-[.toaster]:border-primary/35 group-[.toaster]:bg-white dark:group-[.toaster]:bg-card",
         },
       }}
       {...props}

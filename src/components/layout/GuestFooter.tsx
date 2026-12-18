@@ -12,7 +12,7 @@ export function GuestFooter({ className }: { className?: string }) {
 
   return (
     <footer className={cn("border-t border-border bg-card", className)}>
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1200px] px-5 py-12 sm:px-7 lg:px-10">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="space-y-3">
             <BrandLogo href="/" />

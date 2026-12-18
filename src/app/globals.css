@@ -6,42 +6,51 @@
   --font-sans:
     "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --background: #f4f6fa;
-  --foreground: #0f172a;
+  --background: #ffffff;
+  --foreground: #1a1a1a;
 
   --surface: #ffffff;
+  --muted-surface: #f5f5f5;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #1a1a1a;
 
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #1a1a1a;
 
-  /* Korak brand burgundy (WCAG AA+ 9.4:1 with white, 8.7:1 on #f4f6fa) */
-  --primary: #7a1f3d;
-  --primary-foreground: #ffffff;
-  --primary-text: #7a1f3d;
+  /* KORAK Design System v1.0 — Charcoal, Golden Yellow, Butter, White */
+  --primary: #f5c400;
+  --primary-hover: #e0b400;
+  --primary-foreground: #141416;
+  --primary-text: #7a5e00;
+  --butter: #fff3b0;
+  --charcoal: #1a1a1a;
 
-  --secondary: #e8edf5;
-  --secondary-foreground: #0f172a;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #1a1a1a;
 
-  --muted: #e8edf5;
-  --muted-foreground: #526075;
+  --muted: #f5f5f5;
+  --muted-foreground: #666666;
 
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #7a1f3d;
+  --border: #e8e8e8;
+  --border-strong: #d5d5d5;
+  --input: #d5d5d5;
+  --ring: #f5c400;
 
-  /* Controls stay at 10px. Larger surfaces use the scale in @theme. */
-  --radius: 10px;
+  /* Controls use 8px base radius; cards & panels step cleanly through 12/16/20px */
+  --radius: 8px;
 
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-press: 150ms;
-  --duration-hover: 180ms;
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-smooth: 300ms;
+  --duration-emphasis: 450ms;
+  --duration-press: 120ms;
+  --duration-hover: 200ms;
   --duration-enter: 300ms;
 
-  --glow-brand: 0 0 48px color-mix(in srgb, var(--primary) 28%, transparent);
+  --glow-brand: 0 0 36px color-mix(in srgb, var(--primary) 22%, transparent);
 
-  /* Status Colors — clearly distinct from brand burgundy (#7A1F3D) */
+  /* Semantic Status Colors */
   --info: #2563eb;
   --info-foreground: #ffffff;
   --info-surface: #eff6ff;
@@ -53,7 +62,7 @@
   --success-border: #bbf7d0;
 
   --warning: #d97706;
-  --warning-foreground: #ffffff;
+  --warning-foreground: #141416;
   --warning-surface: #fffbeb;
   --warning-border: #fde68a;
 
@@ -62,7 +71,7 @@
   --destructive-surface: #fef2f2;
   --destructive-border: #fecaca;
 
-  /* Sidebar Tokens (crisp white chrome floating over #f4f6fa canvas) */
+  /* Sidebar Tokens */
   --sidebar: #ffffff;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -72,67 +81,66 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  /* Elevation. Borders still define structure. Shadows add depth. */
-  --shadow-floating:
-    0 1px 2px rgba(15, 23, 42, 0.05),
-    0 12px 32px -12px rgba(15, 23, 42, 0.16);
-  --shadow-card:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 10px 24px -16px rgba(15, 23, 42, 0.14);
-  --shadow-card-hover:
-    0 1px 2px rgba(15, 23, 42, 0.05),
-    0 16px 36px -14px rgba(15, 23, 42, 0.18);
+  /* Restrained Elevation Tokens */
+  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-floating: 0 10px 30px rgba(0, 0, 0, 0.1);
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
 .dark {
-  --background: #0b1120;
-  --foreground: #f1f5f9;
+  --background: #141414;
+  --foreground: #ffffff;
 
-  --surface: #111827;
-  --card: #111827;
-  --card-foreground: #f1f5f9;
+  --surface: #1a1a1a;
+  --muted-surface: #222222;
+  --card: #1a1a1a;
+  --card-foreground: #ffffff;
 
-  --popover: #111827;
-  --popover-foreground: #f1f5f9;
+  --popover: #1a1a1a;
+  --popover-foreground: #ffffff;
 
-  /* Calibrated accessible burgundy for dark mode CTAs (5.6:1 with white) + high-contrast rose-burgundy text (8.1:1 on #0b1120) */
-  --primary: #b83a62;
-  --primary-foreground: #ffffff;
-  --primary-text: #e892a8;
+  --primary: #f5c400;
+  --primary-hover: #e0b400;
+  --primary-foreground: #141416;
+  --primary-text: #f5c400;
+  --butter: #332b08;
+  --charcoal: #1a1a1a;
 
-  --secondary: #1e293b;
-  --secondary-foreground: #f1f5f9;
+  --secondary: #222222;
+  --secondary-foreground: #ffffff;
 
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
+  --muted: #222222;
+  --muted-foreground: #b5b5b5;
 
-  --border: #1e293b;
-  --input: #334155;
-  --ring: #b83a62;
+  --border: #383838;
+  --border-strong: #4d4d4d;
+  --input: #383838;
+  --ring: #f5c400;
 
   /* Status Colors in Dark Mode */
-  --info: #3b82f6;
-  --info-foreground: #ffffff;
+  --info: #60a5fa;
+  --info-foreground: #141416;
   --info-surface: #172554;
   --info-border: #1e40af;
 
-  --success: #22c55e;
-  --success-foreground: #ffffff;
+  --success: #4ade80;
+  --success-foreground: #141416;
   --success-surface: #052e16;
   --success-border: #166534;
 
-  --warning: #f59e0b;
-  --warning-foreground: #0b1120;
+  --warning: #fbbf24;
+  --warning-foreground: #141416;
   --warning-surface: #451a03;
   --warning-border: #78350f;
 
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
+  --destructive: #f87171;
+  --destructive-foreground: #141416;
   --destructive-surface: #450a0a;
   --destructive-border: #991b1b;
 
-  /* Sidebar Tokens in Dark Mode (deep navy surface) */
-  --sidebar: #0f172a;
+  /* Sidebar Tokens in Dark Mode */
+  --sidebar: #1a1a1a;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -141,33 +149,33 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  --shadow-floating:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 16px 40px -12px rgba(0, 0, 0, 0.55);
-  --shadow-card:
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 12px 28px -16px rgba(0, 0, 0, 0.45);
-  --shadow-card-hover:
-    0 1px 2px rgba(0, 0, 0, 0.32),
-    0 18px 40px -14px rgba(0, 0, 0, 0.55);
+  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-floating: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-muted-surface: var(--muted-surface);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-text: var(--primary-text);
+  --color-butter: var(--butter);
+  --color-charcoal: var(--charcoal);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
@@ -200,17 +208,17 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Controls stay tight. Cards and panels step up. */
-  --radius-xs: 8px;
-  --radius-sm: 10px;
+  /* Approved Design System v1.0 Radius Scale */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
-  --radius-2xl: 24px;
-  --radius-3xl: 28px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
   --radius: var(--radius);
 
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-xs: var(--shadow-subtle);
   --shadow-sm: var(--shadow-card);
   --shadow-md: var(--shadow-card-hover);
   --shadow: var(--shadow-card);
@@ -302,7 +310,7 @@ body {
   background-color: var(--warning);
 }
 
-/* 4. Information / Default: KORAK burgundy */
+/* 4. Information / Default: KORAK golden yellow */
 [data-sonner-toast][data-type="info"]::after,
 [data-sonner-toast][data-type="default"]::after {
   background-color: var(--primary);
@@ -587,57 +595,38 @@ body {
   animation: auth-ambient-sweep 13s ease-in-out infinite;
 }
 
-/* Luminous burgundy button & input glow scoped to auth forms */
+/* Clean button & input focus transitions scoped to auth forms */
 .auth-form-stage button[type="submit"] {
   transition:
     background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--primary) 45%, transparent);
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-subtle);
 }
 
 .auth-form-stage button[type="submit"]:hover:not(:disabled) {
-  box-shadow: 0 10px 28px -6px color-mix(in srgb, var(--primary) 60%, transparent);
-  transform: translateY(-1px);
+  box-shadow: var(--shadow-card);
 }
 
 .auth-form-stage button[type="submit"]:active:not(:disabled) {
-  transform: translateY(0) scale(0.99);
+  transform: scale(0.99);
 }
 
 .auth-form-stage input:focus-visible {
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent),
-    0 4px 16px -4px color-mix(in srgb, var(--primary) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
-/* App canvas: a quiet burgundy wash, not a second background color. */
+/* App canvas: clean balanced surface (muted-surface in light, deep charcoal in dark). */
 .korak-app-canvas {
-  background-color: var(--background);
-  background-image:
-    radial-gradient(
-      900px 420px at 100% -10%,
-      color-mix(in srgb, var(--primary) 7%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      700px 380px at -10% 110%,
-      color-mix(in srgb, var(--primary) 5%, transparent),
-      transparent 55%
-    );
+  background-color: var(--muted-surface);
 }
 
 .korak-auth-canvas {
-  background-color: var(--background);
+  background-color: var(--muted-surface);
   background-image:
     radial-gradient(
-      640px 420px at 12% 0%,
-      color-mix(in srgb, var(--primary) 10%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      520px 360px at 100% 100%,
-      color-mix(in srgb, var(--primary) 8%, transparent),
+      640px 420px at 14% 0%,
+      color-mix(in srgb, var(--primary) 7%, transparent),
       transparent 60%
     );
 }
@@ -645,15 +634,16 @@ body {
 .korak-auth-panel {
   background:
     radial-gradient(
-      120% 80% at 80% 10%,
-      color-mix(in srgb, white 22%, var(--primary)),
-      transparent 42%
+      90% 70% at 85% 15%,
+      rgba(245, 196, 0, 0.12),
+      transparent 55%
     ),
     radial-gradient(
-      90% 70% at 10% 100%,
-      color-mix(in srgb, black 28%, var(--primary)),
-      var(--primary) 55%
-    );
+      80% 60% at 15% 95%,
+      rgba(255, 243, 176, 0.06),
+      transparent 55%
+    ),
+    var(--charcoal);
 }
 
 @keyframes korak-spin {

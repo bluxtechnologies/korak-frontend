@@ -8,8 +8,8 @@ describe("HeroSection", () => {
     render(<HeroSection />);
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent(/Digital Services\./i);
-    expect(headings[0]).toHaveTextContent(/Simplified\./i);
+    expect(headings[0]).toHaveTextContent(/Make every move/i);
+    expect(headings[0]).toHaveTextContent(/easier\./i);
   });
 
   it("renders the supporting description text", () => {

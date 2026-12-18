@@ -7,8 +7,8 @@ describe("GuestHomePage (Phase 01)", () => {
     render(<GuestHomePage />);
     const h1Headings = screen.getAllByRole("heading", { level: 1 });
     expect(h1Headings).toHaveLength(1);
-    expect(h1Headings[0]).toHaveTextContent(/Digital Services\./i);
-    expect(h1Headings[0]).toHaveTextContent(/Simplified\./i);
+    expect(h1Headings[0]).toHaveTextContent(/Make every move/i);
+    expect(h1Headings[0]).toHaveTextContent(/easier\./i);
   });
 
   it("renders the hero section with aria-labelledby attribute", () => {

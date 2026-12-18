@@ -1,5 +1,4 @@
 import * as React from "react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { GUEST_CONTENT } from "@/config/guest-content";
 import { cn } from "@/lib/utils";
 
@@ -11,47 +10,44 @@ export function HowItWorksSection({ className }: { className?: string }) {
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
       className={cn(
-        "border-b border-border bg-background py-16 sm:py-20",
+        "scroll-mt-20 border-b border-border bg-muted-surface py-14 sm:py-18 lg:py-24",
         className
       )}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="max-w-2xl text-left space-y-2 mb-12">
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-7 lg:px-10">
+        <div className="max-w-2xl space-y-3">
+          <p className="text-xs font-semibold tracking-wider text-primary-text uppercase">
+            Simplicity Through Technology
+          </p>
           <h2
             id="how-it-works-heading"
-            className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+            className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
           >
             {howItWorks.sectionTitle}
           </h2>
-          <p className="text-sm text-muted-foreground sm:text-base leading-relaxed">
+          <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
             {howItWorks.sectionDescription}
           </p>
         </div>
 
-        {/* 3 Steps Grid */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <ol className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
           {howItWorks.steps.map((step) => (
-            <Card
+            <li
               key={step.step}
-              className="relative rounded-2xl border border-border bg-card shadow-sm"
+              className="flex flex-col rounded-[16px] border border-border bg-card p-6 shadow-xs sm:p-7"
             >
-              <CardHeader className="space-y-3 pb-3">
-                <div className="size-9 rounded-md border border-primary/30 bg-primary/10 text-primary font-semibold text-sm flex items-center justify-center">
-                  0{step.step}
-                </div>
-                <CardTitle className="text-lg font-semibold text-foreground">
-                  {step.title}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {step.description}
-                </p>
-              </CardContent>
-            </Card>
+              <div className="flex size-10 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+                0{step.step}
+              </div>
+              <h3 className="mt-5 text-lg font-bold text-foreground">
+                {step.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {step.description}
+              </p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

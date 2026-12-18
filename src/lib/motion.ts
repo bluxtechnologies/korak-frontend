@@ -43,15 +43,39 @@ export const MOTION_SPRINGS = {
 export const FINTECH_EASE = [0.16, 1, 0.3, 1] as const;
 
 export const MOTION_TRANSITIONS = {
-  /** Micro-interaction quick transition (150ms) */
-  quick: {
-    duration: 0.15,
+  /** Fast small feedback transition (120ms) */
+  fast: {
+    duration: 0.12,
     ease: FINTECH_EASE,
   } as Transition,
 
-  /** Standard element entrance transition (180ms) */
+  /** Micro-interaction quick transition (120ms) */
+  quick: {
+    duration: 0.12,
+    ease: FINTECH_EASE,
+  } as Transition,
+
+  /** Hover and color transition (200ms) */
+  normal: {
+    duration: 0.2,
+    ease: FINTECH_EASE,
+  } as Transition,
+
+  /** Standard element entrance transition (200ms) */
   standard: {
-    duration: 0.18,
+    duration: 0.2,
+    ease: FINTECH_EASE,
+  } as Transition,
+
+  /** Smooth panels and surfaces transition (300ms) */
+  smooth: {
+    duration: 0.3,
+    ease: FINTECH_EASE,
+  } as Transition,
+
+  /** Larger transitions for emphasis (450ms) */
+  emphasis: {
+    duration: 0.45,
     ease: FINTECH_EASE,
   } as Transition,
 

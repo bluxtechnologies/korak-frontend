@@ -32,7 +32,7 @@ export function HeroActions({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full sm:w-auto",
+        "flex flex-col sm:flex-row items-center justify-start gap-3.5 sm:gap-4 w-full sm:w-auto",
         className
       )}
     >
@@ -40,11 +40,11 @@ export function HeroActions({
       <Button
         asChild
         size="lg"
-        className="h-12 w-full sm:w-auto px-8 text-sm sm:text-base font-semibold rounded-[10px] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98] transition-all shadow-sm"
+        className="h-12 w-full sm:w-auto px-7 text-sm sm:text-base font-semibold rounded-lg"
       >
         <Link href={primaryHref}>
           <span>{primaryText}</span>
-          <ArrowRight className="ml-2 size-4" aria-hidden="true" />
+          <ArrowRight className="ml-1 size-4" aria-hidden="true" />
         </Link>
       </Button>
 
@@ -53,7 +53,7 @@ export function HeroActions({
         asChild
         variant="outline"
         size="lg"
-        className="h-12 w-full sm:w-auto px-8 text-sm sm:text-base font-semibold rounded-[10px] border-border bg-card/80 text-foreground hover:bg-muted hover:border-border/80 active:scale-[0.98] transition-all"
+        className="h-12 w-full sm:w-auto px-7 text-sm sm:text-base font-semibold rounded-lg border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white"
       >
         <Link href={secondaryHref}>{secondaryText}</Link>
       </Button>

@@ -121,8 +121,8 @@ export interface GuestContent {
 
 export const GUEST_CONTENT: GuestContent = {
   brand: {
-    name: "Korak Digitals",
-    tagline: "[DRAFT] Digital Services & Marketplace",
+    name: "KORAK",
+    tagline: "Make every move easier.",
   },
   navigation: {
     servicesLabel: "Services",
@@ -132,9 +132,9 @@ export const GUEST_CONTENT: GuestContent = {
     registerLabel: "Create account",
   },
   hero: {
-    h1: "Digital Services.\nSimplified.",
+    h1: "Make every move\neasier.",
     support:
-      "Korak Digitals makes accessing essential digital services easier, faster and more convenient. From airtime and data to virtual numbers, gift card trading and VPN subscriptions, everyday digital services come together in one place.",
+      "Your everyday digital services, brought together in one convenient place. Buy airtime and data, get virtual numbers, trade gift cards and subscribe to VPN service with Korak Digitals.",
     ctaPrimary: "Create account",
     ctaSecondary: "Log in",
     photoSlot: {
@@ -147,19 +147,19 @@ export const GUEST_CONTENT: GuestContent = {
   },
   services: {
     sectionTitle: "Our services",
-    sectionDescription: "Four services you can use from one Korak account.",
+    sectionDescription: "Four essential digital services you can access from one KORAK account.",
     items: [
       {
         id: "airtime-data",
         title: "Airtime & Data",
-        description: "Buy airtime and mobile data from your Korak wallet.",
+        description: "Buy mobile airtime and data bundles directly from your KORAK wallet.",
         iconName: "Smartphone",
         href: "/register",
         ctaLabel: "Get started",
       },
       {
         id: "numbers-activation",
-        title: "Numbers Activation",
+        title: "Virtual Numbers",
         description: "Get a virtual number to receive verification codes for supported services.",
         iconName: "MessageSquareText",
         href: "/register",
@@ -168,7 +168,7 @@ export const GUEST_CONTENT: GuestContent = {
       {
         id: "gift-card-trading",
         title: "Gift Card Trading",
-        description: "Trade supported gift cards through Korak.",
+        description: "Trade supported gift cards transparently through KORAK.",
         iconName: "Gift",
         href: "/register",
         ctaLabel: "Get started",
@@ -176,7 +176,7 @@ export const GUEST_CONTENT: GuestContent = {
       {
         id: "vpn",
         title: "VPN Subscriptions",
-        description: "Buy VPN subscriptions through Korak.",
+        description: "Subscribe to supported VPN plans from trusted providers through KORAK.",
         iconName: "Shield",
         href: "/register",
         ctaLabel: "Get started",
@@ -184,74 +184,74 @@ export const GUEST_CONTENT: GuestContent = {
     ],
   },
   howItWorks: {
-    sectionTitle: "[DRAFT] How it works",
+    sectionTitle: "How it works",
     sectionDescription:
-      "[DRAFT] Three simple steps to order and manage digital services.",
+      "Three simple steps to fund your wallet, order a service, and track every transaction.",
     steps: [
       {
         step: 1,
         title: "Create an account",
         description:
-          "[DRAFT] Register with a username or email and establish a strong password.",
+          "Register with your details and set up a strong password in moments.",
       },
       {
         step: 2,
         title: "Add funds to your wallet",
         description:
-          "[DRAFT] Fund your personal account balance before placing service orders.",
+          "Fund your personal KORAK wallet balance before placing service orders.",
       },
       {
         step: 3,
         title: "Choose a service and place your order",
         description:
-          "[DRAFT] Select your desired service, enter delivery details, and monitor status updates.",
+          "Select your desired service, review the details, and monitor status updates in real time.",
       },
     ],
   },
   security: {
-    sectionTitle: "[DRAFT] Security and trust",
+    sectionTitle: "Security and trust",
     sectionDescription:
-      "[DRAFT] Technical protections built directly into the account and order workflow.",
+      "Built-in protections designed to keep your account, wallet, and credentials safe.",
     items: [
       {
         id: "verification-new-devices",
         title: "Verification on new devices",
         description:
-          "[DRAFT] Sign-ins from unrecognised devices or browsers require one-time verification codes sent to your registered email.",
+          "Sign-ins from unrecognised devices or browsers require one-time verification codes sent to your registered email when enabled.",
         iconName: "ShieldCheck",
       },
       {
         id: "repeated-login-protection",
         title: "Protection against repeated login attempts",
         description:
-          "[DRAFT] Account access is safeguarded with automatic rate limits and temporary lockouts after repeated failed attempts.",
+          "Account access is safeguarded with automatic rate limits and temporary lockouts after repeated failed attempts.",
         iconName: "KeyRound",
       },
       {
         id: "sensitive-details-masked",
         title: "Sensitive details hidden by default",
         description:
-          "[DRAFT] Order credentials, vouchers, and VPN connection tokens remain masked until you explicitly reveal them.",
+          "Order credentials, vouchers, and VPN connection tokens remain masked until you explicitly reveal them.",
         iconName: "EyeOff",
       },
     ],
   },
   contact: {
-    title: "Contact us",
-    description: "Questions about a service or your account? Reach the Korak team.",
+    title: "Support & Contact",
+    description: "Questions about a service, wallet funding, or your account? The KORAK team is here to help.",
     email: null,
     whatsapp: null,
   },
   closingCta: {
-    title: "[DRAFT] Ready to place your order?",
+    title: "Ready to make every move easier?",
     description:
-      "[DRAFT] Create an account to get started, or sign in to access your existing wallet balance and active orders.",
+      "Create an account to get started, or sign in to access your existing wallet balance and active orders.",
     ctaPrimary: "Register",
     ctaSecondary: "Log in",
   },
   footer: {
     description:
-      "[DRAFT] Centralised digital services, connectivity packages, and account management.",
+      "KORAK by Korak Digitals — simplicity through technology for your everyday digital services.",
     copyright: "© 2026 Korak Digitals. All rights reserved.",
     links: {
       services: "Services",
