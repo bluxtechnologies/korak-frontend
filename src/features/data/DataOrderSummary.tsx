@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, Clock, Wallet } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Clock, Wallet } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatCurrency } from "@/lib/formatters";
@@ -140,26 +140,27 @@ export function DataOrderSummary({
         {isInsufficient ? (
           <div className="flex items-center justify-between text-xs pt-0.5">
             <div className="flex items-center gap-1.5 text-destructive font-medium">
-              <AlertCircle className="size-3.5 shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+              <AlertCircle className="size-4 shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
               <span>Insufficient balance</span>
             </div>
             <Link
               href={ROUTES.WALLET}
-              className="text-xs font-semibold text-destructive hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-destructive hover:underline"
             >
-              Add Money →
+              <span>Add Money</span>
+              <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
             </Link>
           </div>
         ) : (
           <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium pt-0.5">
-            <CheckCircle2 className="size-3.5 shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+            <CheckCircle2 className="size-4 shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
             <span>Sufficient wallet balance</span>
           </div>
         )}
 
         {/* Delivery Guarantee */}
         <div className="border-t border-border/80 pt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Clock className="size-3.5 text-muted-foreground shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+          <Clock className="size-4 text-muted-foreground shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
           <span>Usually delivered within a few seconds.</span>
         </div>
       </CardContent>

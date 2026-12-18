@@ -4,9 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
-  Menu,
+  LayoutGrid,
   ReceiptText,
-  Wallet,
+  UserRound,
 } from "lucide-react";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
@@ -19,17 +19,16 @@ export interface MobileBottomNavProps {
 
 /**
  * MobileBottomNav Component (F5.5).
- * Persistent mobile bottom navigation bar with 4 app-like tabs:
+ * Persistent mobile bottom navigation bar with 4 app-like destinations:
  * 1. Home (/overview)
- * 2. Wallet (/wallet)
- * 3. Transactions (/transactions)
- * 4. Menu (/menu) — Dedicated app-like menu page replacing modal drawers.
+ * 2. Services (/services)
+ * 3. Activity (/transactions)
+ * 4. Account (/menu) — Dedicated app-like account & menu hub.
  *
- * Design system rules (Doc 05):
- * - Exactly 4 tabs: Home, Wallet, Transactions, Menu.
- * - No pill dots or glow effects.
- * - 1.75 icon stroke width.
- * - WCAG AA contrast.
+ * Design system rules:
+ * - Exactly 4 tabs: Home, Services, Activity, Account.
+ * - 24px (size-6) Lucide icons with consistent 2px stroke width.
+ * - Charcoal on light, white/muted white on dark, golden-yellow highlight for active state.
  */
 export function MobileBottomNav({
   currentPath,
@@ -40,15 +39,27 @@ export function MobileBottomNav({
     currentPath === ROUTES.DASHBOARD ||
     currentPath === "/";
 
-  const isWallet =
-    currentPath.startsWith(ROUTES.WALLET) ||
-    currentPath.startsWith("/user/wallet");
+  const isServices =
+    currentPath.startsWith(ROUTES.SERVICES) ||
+    currentPath.startsWith(ROUTES.AIRTIME) ||
+    currentPath.startsWith(ROUTES.DATA) ||
+    currentPath.startsWith(ROUTES.NUMBERS) ||
+    currentPath.startsWith(ROUTES.VPN) ||
+    currentPath.startsWith("/user/vpn") ||
+    currentPath.startsWith("/social-media");
 
-  const isTransactions = currentPath.startsWith(ROUTES.TRANSACTIONS);
+  const isActivity =
+    currentPath.startsWith(ROUTES.TRANSACTIONS) ||
+    currentPath.startsWith(ROUTES.ORDERS);
 
-  const isMenu =
+  const isAccount =
     currentPath === ROUTES.MENU ||
-    currentPath.startsWith(`${ROUTES.MENU}/`);
+    currentPath.startsWith(`${ROUTES.MENU}/`) ||
+    currentPath.startsWith(ROUTES.PROFILE) ||
+    currentPath.startsWith(ROUTES.SETTINGS) ||
+    currentPath.startsWith(ROUTES.WALLET) ||
+    currentPath.startsWith("/user/wallet") ||
+    currentPath.startsWith(ROUTES.SUPPORT);
 
   const navItems = [
     {
@@ -58,22 +69,22 @@ export function MobileBottomNav({
       isActive: isHome,
     },
     {
-      label: "Wallet",
-      href: ROUTES.WALLET,
-      icon: Wallet,
-      isActive: isWallet,
+      label: "Services",
+      href: ROUTES.SERVICES,
+      icon: LayoutGrid,
+      isActive: isServices,
     },
     {
-      label: "Transactions",
+      label: "Activity",
       href: ROUTES.TRANSACTIONS,
       icon: ReceiptText,
-      isActive: isTransactions,
+      isActive: isActivity,
     },
     {
-      label: "Menu",
+      label: "Account",
       href: ROUTES.MENU,
-      icon: Menu,
-      isActive: isMenu,
+      icon: UserRound,
+      isActive: isAccount,
     },
   ];
 
@@ -97,7 +108,7 @@ export function MobileBottomNav({
               href={item.href}
               aria-current={item.isActive ? "page" : undefined}
               className={cn(
-                "relative focus-visible:ring-ring flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                "relative focus-visible:ring-ring flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none",
                 item.isActive
                   ? "text-charcoal font-semibold dark:text-primary"
                   : "text-muted-foreground hover:text-foreground"
@@ -111,8 +122,8 @@ export function MobileBottomNav({
                 />
               )}
               <Icon
-                className="size-5 shrink-0"
-                strokeWidth={item.isActive ? 2 : NAV_ICON_STROKE_WIDTH}
+                className="size-6 shrink-0"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
                 aria-hidden="true"
               />
               <span className="truncate">{item.label}</span>

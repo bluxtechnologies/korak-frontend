@@ -39,21 +39,21 @@ describe("AppShell & Responsive Mobile Navigation (F5.5)", () => {
     });
     expect(mobileNav).toBeInTheDocument();
 
-    // Verify 4 tabs in mobile navigation
+    // Verify 4 tabs in mobile navigation: Home, Services, Activity, Account
     const homeTab = within(mobileNav).getByRole("link", { name: /^home$/i });
     expect(homeTab).toHaveAttribute("href", ROUTES.OVERVIEW);
     expect(homeTab).toHaveAttribute("aria-current", "page");
 
-    const walletTab = within(mobileNav).getByRole("link", { name: /^wallet$/i });
-    expect(walletTab).toHaveAttribute("href", ROUTES.WALLET);
+    const servicesTab = within(mobileNav).getByRole("link", { name: /^services$/i });
+    expect(servicesTab).toHaveAttribute("href", ROUTES.SERVICES);
 
-    const transactionsTab = within(mobileNav).getByRole("link", {
-      name: /^transactions$/i,
+    const activityTab = within(mobileNav).getByRole("link", {
+      name: /^activity$/i,
     });
-    expect(transactionsTab).toHaveAttribute("href", ROUTES.TRANSACTIONS);
+    expect(activityTab).toHaveAttribute("href", ROUTES.TRANSACTIONS);
 
-    const menuTab = within(mobileNav).getByRole("link", { name: /^menu$/i });
-    expect(menuTab).toHaveAttribute("href", ROUTES.MENU);
+    const accountTab = within(mobileNav).getByRole("link", { name: /^account$/i });
+    expect(accountTab).toHaveAttribute("href", ROUTES.MENU);
 
     // Verify NO modal drawer / dialog is mounted
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

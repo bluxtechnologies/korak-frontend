@@ -46,6 +46,6 @@ describe("DataOrderSummary", () => {
     );
 
     expect(screen.getByText(/Insufficient balance/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Add Money →/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Add Money/i })).toBeInTheDocument();
   });
 });

@@ -56,7 +56,7 @@ export function NeedHelpCard({ className }: NeedHelpCardProps) {
           >
             <Link href={ROUTES.SUPPORT} className="flex items-center gap-1">
               <span>Contact Support</span>
-              <ArrowRight className="size-3" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
+              <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
             </Link>
           </Button>
         </div>
@@ -73,7 +73,7 @@ export function NeedHelpCard({ className }: NeedHelpCardProps) {
             className="flex items-center justify-center gap-1.5"
           >
             <span>Contact Support</span>
-            <ArrowRight className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
+            <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
           </Link>
         </Button>
 

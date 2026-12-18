@@ -17,6 +17,7 @@ import {
   Printer,
   Lock,
   Clock,
+  ArrowRight,
 } from "lucide-react";
 import {
   Form,
@@ -640,7 +641,8 @@ export function AirtimePurchaseForm({
               disabled={!isBalanceSufficient || !isFormValid}
               className="mt-6 h-12 w-full rounded-lg bg-primary text-primary-foreground font-semibold text-xs sm:text-sm shadow-none hover:bg-primary-hover transition-colors disabled:opacity-50"
             >
-              <span>Continue to Review →</span>
+              <span>Continue to Review</span>
+              <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
             </Button>
           </form>
         </Form>
@@ -762,9 +764,10 @@ export function AirtimePurchaseForm({
               </div>
               <Link
                 href={ROUTES.WALLET}
-                className="text-xs font-bold text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-bold text-primary-text hover:underline"
               >
-                Add Money →
+                <span>Add Money</span>
+                <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
               </Link>
             </div>
           ) : (

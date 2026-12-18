@@ -5,9 +5,9 @@ import Link from "next/link";
 import {
   ArrowRight,
   ChevronRight,
-  Phone,
-  Wifi,
   Smartphone,
+  MessageSquareText,
+  Wifi,
   LayoutGrid,
   type LucideIcon,
 } from "lucide-react";
@@ -31,7 +31,7 @@ const DEFAULT_POPULAR_SERVICES: PopularServiceItem[] = [
     title: "Airtime",
     description: "Recharge across all major networks",
     href: ROUTES.AIRTIME,
-    icon: Phone,
+    icon: Smartphone,
   },
   {
     id: "data",
@@ -45,7 +45,7 @@ const DEFAULT_POPULAR_SERVICES: PopularServiceItem[] = [
     title: "Activation",
     description: "Virtual numbers & OTP verifications",
     href: ROUTES.NUMBERS_OTP,
-    icon: Smartphone,
+    icon: MessageSquareText,
   },
   {
     id: "more",
@@ -98,7 +98,7 @@ export function QuickServiceShortcuts({
           className="text-foreground hover:text-primary-text flex shrink-0 items-center gap-1 text-xs font-semibold transition-colors hover:underline"
         >
           <span>See all</span>
-          <ArrowRight className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
+          <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
         </Link>
       </div>
 

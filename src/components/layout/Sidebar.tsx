@@ -359,7 +359,7 @@ function SidebarInner({
                 className="size-6 text-muted-foreground hover:bg-sidebar-accent hover:text-foreground rounded-[5px]"
               >
                 <PanelLeftOpen
-                  className="size-3.5"
+                  className="size-4"
                   strokeWidth={NAV_ICON_STROKE_WIDTH}
                   aria-hidden="true"
                 />
