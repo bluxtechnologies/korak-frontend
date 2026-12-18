@@ -81,7 +81,7 @@ export function SubpageHeader({
       </div>
 
       {description && (
-        <p className="text-muted-foreground mx-auto max-w-xl text-center text-xs leading-relaxed sm:text-sm">
+        <p className="text-muted-foreground mx-auto hidden max-w-xl text-center text-xs leading-relaxed sm:block sm:text-sm">
           {description}
         </p>
       )}
