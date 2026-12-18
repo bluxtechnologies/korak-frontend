@@ -220,7 +220,7 @@ function DashboardShellInner({
       notificationsSlot={props.notificationsSlot ?? <NotificationBellDropdown />}
       {...props}
     >
-      <div className="mx-auto w-full max-w-7xl px-4 pt-3 empty:hidden sm:px-6">
+      <div className="mx-auto w-full max-w-[960px] px-4 pt-3 empty:hidden sm:px-6 lg:px-8">
         <PwaInstallBanner />
       </div>
       {children}

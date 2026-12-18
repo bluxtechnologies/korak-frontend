@@ -2,9 +2,9 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const MAX_WIDTH_CLASSES = {
-  narrow: "max-w-3xl",
-  default: "max-w-7xl",
-  wide: "max-w-screen-2xl",
+  narrow: "max-w-2xl",
+  default: "max-w-[960px]",
+  wide: "max-w-[1120px]",
   full: "max-w-full",
 } as const;
 

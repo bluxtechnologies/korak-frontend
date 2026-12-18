@@ -11,7 +11,7 @@ describe("RecentTransactionsCard (F12.3)", () => {
       />
     );
 
-    expect(screen.getByText("Recent Transactions")).toBeInTheDocument();
+    expect(screen.getByText("Recent Activity")).toBeInTheDocument();
     expect(screen.getByText("TXN-2026-0199")).toBeInTheDocument();
     expect(
       screen.getAllByText("Wallet Funding via Card (Paystack)")[0]

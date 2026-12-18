@@ -7,8 +7,8 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/overview",
 }));
 
-describe("AppShell & Responsive Mobile Navigation (F5.5)", () => {
-  it("renders persistent desktop sidebar, topbar, and main children", () => {
+describe("AppShell & Unified 4-Item App Navigation", () => {
+  it("renders centered app shell, topbar, main children, and no desktop sidebar", () => {
     render(
       <AppShell
         user={{ name: "Collins Okeke", email: "collins@example.com" }}
@@ -20,14 +20,14 @@ describe("AppShell & Responsive Mobile Navigation (F5.5)", () => {
     );
 
     expect(screen.getByRole("main")).toHaveTextContent("Dashboard Body");
-    expect(screen.getByLabelText("Sidebar navigation")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Sidebar navigation")).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /notifications \(3 unread\)/i })
     ).toBeInTheDocument();
     expect(screen.getAllByText("CO")[0]).toBeInTheDocument();
   }, 15000);
 
-  it("renders mobile navigation bar linking directly to /menu without modal drawer", () => {
+  it("renders persistent 4-destination bottom navigation (Home, Wallet, Transactions, Menu) without modal drawer", () => {
     render(
       <AppShell pathname={ROUTES.OVERVIEW}>
         <div>Content</div>
@@ -39,23 +39,21 @@ describe("AppShell & Responsive Mobile Navigation (F5.5)", () => {
     });
     expect(mobileNav).toBeInTheDocument();
 
-    // Verify 4 tabs in mobile navigation: Home, Services, Activity, Account
     const homeTab = within(mobileNav).getByRole("link", { name: /^home$/i });
     expect(homeTab).toHaveAttribute("href", ROUTES.OVERVIEW);
     expect(homeTab).toHaveAttribute("aria-current", "page");
 
-    const servicesTab = within(mobileNav).getByRole("link", { name: /^services$/i });
-    expect(servicesTab).toHaveAttribute("href", ROUTES.SERVICES);
+    const walletTab = within(mobileNav).getByRole("link", { name: /^wallet$/i });
+    expect(walletTab).toHaveAttribute("href", ROUTES.WALLET);
 
-    const activityTab = within(mobileNav).getByRole("link", {
-      name: /^activity$/i,
+    const transactionsTab = within(mobileNav).getByRole("link", {
+      name: /^transactions$/i,
     });
-    expect(activityTab).toHaveAttribute("href", ROUTES.TRANSACTIONS);
+    expect(transactionsTab).toHaveAttribute("href", ROUTES.TRANSACTIONS);
 
-    const accountTab = within(mobileNav).getByRole("link", { name: /^account$/i });
-    expect(accountTab).toHaveAttribute("href", ROUTES.MENU);
+    const menuTab = within(mobileNav).getByRole("link", { name: /^menu$/i });
+    expect(menuTab).toHaveAttribute("href", ROUTES.MENU);
 
-    // Verify NO modal drawer / dialog is mounted
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

@@ -105,8 +105,8 @@ export function RecentTransactionsCard({
     >
       <CardHeader className="border-border flex flex-row items-center justify-between space-y-0 border-b px-5 py-4 sm:px-6">
         <div>
-          <CardTitle className="text-foreground text-base font-semibold sm:text-lg">
-            Recent Transactions
+          <CardTitle className="text-foreground text-base font-bold tracking-tight sm:text-lg">
+            Recent Activity
           </CardTitle>
           <CardDescription className="text-muted-foreground mt-0.5 text-xs sm:text-sm">
             Your latest purchases and wallet activities.
@@ -121,7 +121,7 @@ export function RecentTransactionsCard({
         >
           <Link href={ROUTES.TRANSACTIONS}>
             <span>View all</span>
-            <ArrowRight className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
+            <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
           </Link>
         </Button>
       </CardHeader>
@@ -175,7 +175,7 @@ export function RecentTransactionsCard({
                     <div className="ml-3 flex shrink-0 flex-col items-end gap-1">
                       <span
                         className={cn(
-                          "text-xs font-semibold",
+                          "text-xs font-semibold tabular-nums",
                           isCredit
                             ? "text-success"
                             : "text-foreground"

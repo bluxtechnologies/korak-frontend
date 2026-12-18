@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { LayoutGrid, Menu } from "lucide-react";
 import {
   type NavItem,
   type NavSection,
@@ -13,9 +13,7 @@ import {
   USER_MENU_ITEMS,
 } from "@/config/navigation";
 import { Button } from "@/components/ui/button";
-import { BrandLogoIcon } from "@/components/shared/BrandLogo";
 import { cn } from "@/lib/utils";
-import { Sidebar } from "./Sidebar";
 import { Topbar, type TopbarUser } from "./Topbar";
 import { MobileBottomNav } from "./MobileBottomNav";
 
@@ -33,7 +31,7 @@ export interface AppShellProps {
   walletBalance?: string;
   /** Additional content placed beside mobile menu trigger in Topbar left slot */
   topbarLeftSlot?: React.ReactNode;
-  /** Sidebar navigation sections override */
+  /** Sidebar navigation sections override (retained for API compatibility) */
   sections?: NavSection[];
   /** Granted user abilities for permission-aware navigation */
   abilities?: readonly string[];
@@ -45,19 +43,15 @@ export interface AppShellProps {
   onLogout?: () => void | Promise<void>;
   /** Pending state while logout request executes */
   isLoggingOut?: boolean;
-  /** Initial desktop sidebar collapsed state */
+  /** Initial desktop sidebar collapsed state (retained for API compatibility) */
   defaultSidebarCollapsed?: boolean;
   className?: string;
 }
 
 /**
- * AppShell Component (F5).
- * Primary application shell wrapping customer dashboard views.
- *
- * Responsive behavior (F5.5):
- * - Desktop (>= md): Persistent collapsible desktop sidebar (F5.2) + Topbar (F5.3).
- * - Mobile (< md): Topbar + Persistent bottom navigation (MobileBottomNav) with
- *   an app-like Menu page (/menu) rather than modal bottom sheets/drawers.
+ * Unified AppShell (Mobile-First PWA + Centered Desktop App Experience).
+ * Preserves the exact 4-destination app navigation (Home, Wallet, Transactions, Menu)
+ * across mobile, tablet, and desktop without a desktop enterprise sidebar.
  */
 export function AppShell({
   children,
@@ -73,7 +67,7 @@ export function AppShell({
   pathname: pathnameProp,
   onLogout,
   isLoggingOut = false,
-  defaultSidebarCollapsed = false,
+  defaultSidebarCollapsed: _defaultSidebarCollapsed = false,
   className,
 }: AppShellProps) {
   const routerPathname = usePathname();
@@ -81,14 +75,14 @@ export function AppShell({
 
   const isMenuPage = currentPath === ROUTES.MENU;
 
-  const mobileTopbarLeft = (
+  const appTopbarLeft = (
     <div className="flex items-center gap-2.5">
       <Button
         asChild
         variant="ghost"
         size="icon"
         aria-label={isMenuPage ? "Back to Dashboard" : "Open Menu Page"}
-        className="text-muted-foreground hover:text-foreground h-9 w-9 rounded-md md:hidden"
+        className="text-muted-foreground hover:text-foreground h-9 w-9 rounded-lg md:hidden"
       >
         <Link href={isMenuPage ? ROUTES.OVERVIEW : ROUTES.MENU}>
           <Menu className="size-5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
@@ -97,13 +91,13 @@ export function AppShell({
 
       <Link
         href={ROUTES.OVERVIEW}
-        aria-label="Korak Digitals Home"
-        className="focus-visible:ring-ring flex items-center gap-2 rounded-md focus-visible:ring-1 focus-visible:outline-none md:hidden"
+        aria-label="KORAK Home"
+        className="focus-visible:ring-ring hidden items-center gap-2 rounded-lg px-1.5 py-1 text-sm font-semibold text-foreground transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:outline-none md:inline-flex"
       >
-        <BrandLogoIcon className="h-9 w-9 shrink-0" />
-        <span className="text-foreground text-sm font-semibold tracking-tight">
-          Korak Digitals
+        <span className="flex size-7 items-center justify-center rounded-md bg-charcoal text-primary dark:bg-primary/15">
+          <LayoutGrid className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
         </span>
+        <span className="tracking-tight">Overview</span>
       </Link>
 
       {topbarLeftSlot}
@@ -113,42 +107,26 @@ export function AppShell({
   return (
     <div
       className={cn(
-        "korak-app-canvas text-foreground flex min-h-screen w-full",
+        "korak-app-canvas text-foreground flex min-h-screen w-full flex-col",
         className
       )}
     >
-      {/* Persistent collapsible desktop sidebar (>= md) */}
-      <div className="hidden shrink-0 md:block">
-        <div className="sticky top-0 h-screen">
-          <Sidebar
-            className="h-full"
-            defaultCollapsed={defaultSidebarCollapsed}
-            user={user ? { name: user.name, email: user.email ?? "" } : null}
-            onLogout={onLogout}
-            pathname={currentPath}
-          />
-        </div>
-      </div>
+      <Topbar
+        user={user}
+        unreadCount={unreadCount}
+        notificationsSlot={notificationsSlot}
+        walletSlot={walletSlot}
+        walletBalance={walletBalance}
+        menuItems={menuItems}
+        onLogout={onLogout}
+        isLoggingOut={isLoggingOut}
+        leftSlot={appTopbarLeft}
+        className="sticky top-0 z-30"
+      />
 
-      {/* Main application column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar
-          user={user}
-          unreadCount={unreadCount}
-          notificationsSlot={notificationsSlot}
-          walletSlot={walletSlot}
-          walletBalance={walletBalance}
-          menuItems={menuItems}
-          onLogout={onLogout}
-          isLoggingOut={isLoggingOut}
-          leftSlot={mobileTopbarLeft}
-          className="sticky top-0 z-30"
-        />
+      <main className="flex-1 pb-24">{children}</main>
 
-        <main className="flex-1 pb-20 md:pb-0">{children}</main>
-      </div>
-
-      {/* Mobile Bottom Navigation (< md) linking directly to /menu */}
+      {/* Persistent 4-item app navigation across mobile, tablet, and desktop */}
       <MobileBottomNav currentPath={currentPath} />
     </div>
   );

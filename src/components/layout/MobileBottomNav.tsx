@@ -3,10 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  LayoutDashboard,
-  LayoutGrid,
+  Home,
+  Menu,
   ReceiptText,
-  UserRound,
+  Wallet,
 } from "lucide-react";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
@@ -18,17 +18,11 @@ export interface MobileBottomNavProps {
 }
 
 /**
- * MobileBottomNav Component (F5.5).
- * Persistent mobile bottom navigation bar with 4 app-like destinations:
+ * Unified 4-Destination Bottom Navigation Bar (Mobile, Tablet & Desktop).
  * 1. Home (/overview)
- * 2. Services (/services)
- * 3. Activity (/transactions)
- * 4. Account (/menu) — Dedicated app-like account & menu hub.
- *
- * Design system rules:
- * - Exactly 4 tabs: Home, Services, Activity, Account.
- * - 24px (size-6) Lucide icons with consistent 2px stroke width.
- * - Charcoal on light, white/muted white on dark, golden-yellow highlight for active state.
+ * 2. Wallet (/wallet)
+ * 3. Transactions (/transactions)
+ * 4. Menu (/menu)
  */
 export function MobileBottomNav({
   currentPath,
@@ -39,7 +33,20 @@ export function MobileBottomNav({
     currentPath === ROUTES.DASHBOARD ||
     currentPath === "/";
 
-  const isServices =
+  const isWallet =
+    currentPath.startsWith(ROUTES.WALLET) ||
+    currentPath.startsWith("/user/wallet");
+
+  const isTransactions =
+    currentPath.startsWith(ROUTES.TRANSACTIONS) ||
+    currentPath.startsWith(ROUTES.ORDERS);
+
+  const isMenu =
+    currentPath === ROUTES.MENU ||
+    currentPath.startsWith(`${ROUTES.MENU}/`) ||
+    currentPath.startsWith(ROUTES.PROFILE) ||
+    currentPath.startsWith(ROUTES.SETTINGS) ||
+    currentPath.startsWith(ROUTES.SUPPORT) ||
     currentPath.startsWith(ROUTES.SERVICES) ||
     currentPath.startsWith(ROUTES.AIRTIME) ||
     currentPath.startsWith(ROUTES.DATA) ||
@@ -48,43 +55,30 @@ export function MobileBottomNav({
     currentPath.startsWith("/user/vpn") ||
     currentPath.startsWith("/social-media");
 
-  const isActivity =
-    currentPath.startsWith(ROUTES.TRANSACTIONS) ||
-    currentPath.startsWith(ROUTES.ORDERS);
-
-  const isAccount =
-    currentPath === ROUTES.MENU ||
-    currentPath.startsWith(`${ROUTES.MENU}/`) ||
-    currentPath.startsWith(ROUTES.PROFILE) ||
-    currentPath.startsWith(ROUTES.SETTINGS) ||
-    currentPath.startsWith(ROUTES.WALLET) ||
-    currentPath.startsWith("/user/wallet") ||
-    currentPath.startsWith(ROUTES.SUPPORT);
-
   const navItems = [
     {
       label: "Home",
       href: ROUTES.OVERVIEW,
-      icon: LayoutDashboard,
+      icon: Home,
       isActive: isHome,
     },
     {
-      label: "Services",
-      href: ROUTES.SERVICES,
-      icon: LayoutGrid,
-      isActive: isServices,
+      label: "Wallet",
+      href: ROUTES.WALLET,
+      icon: Wallet,
+      isActive: isWallet,
     },
     {
-      label: "Activity",
+      label: "Transactions",
       href: ROUTES.TRANSACTIONS,
       icon: ReceiptText,
-      isActive: isActivity,
+      isActive: isTransactions,
     },
     {
-      label: "Account",
+      label: "Menu",
       href: ROUTES.MENU,
-      icon: UserRound,
-      isActive: isAccount,
+      icon: Menu,
+      isActive: isMenu,
     },
   ];
 
@@ -92,45 +86,50 @@ export function MobileBottomNav({
     <nav
       aria-label="Mobile Navigation"
       className={cn(
-        "border-border bg-card/95 pb-safe fixed right-0 bottom-0 left-0 z-40 flex h-16 items-center justify-around border-t px-2 shadow-[0_-10px_30px_-24px_rgba(15,23,42,0.45)] backdrop-blur-md md:hidden",
+        "border-border bg-card/95 pb-safe fixed right-0 bottom-0 left-0 z-40 border-t backdrop-blur-md shadow-[0_-6px_24px_-18px_rgba(0,0,0,0.18)]",
         className
       )}
     >
-      {navItems.map((item) => {
-        const Icon = item.icon;
-        return (
-          <motion.div
-            key={item.label}
-            className="flex-1"
-            whileTap={{ scale: 0.94 }}
-          >
-            <Link
-              href={item.href}
-              aria-current={item.isActive ? "page" : undefined}
-              className={cn(
-                "relative focus-visible:ring-ring flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none",
-                item.isActive
-                  ? "text-charcoal font-semibold dark:text-primary"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
+      <div className="mx-auto flex h-16 max-w-[960px] items-center justify-around px-2 sm:px-6">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <motion.div
+              key={item.label}
+              className="flex-1 max-w-[140px]"
+              whileTap={{ scale: 0.96 }}
             >
-              {item.isActive && (
-                <motion.span
-                  layoutId="mobileNavActivePill"
-                  className="bg-butter dark:bg-primary/15 absolute inset-0 -top-0.5 -z-10 rounded-lg"
-                  transition={{ type: "spring", stiffness: 450, damping: 35 }}
+              <Link
+                href={item.href}
+                aria-current={item.isActive ? "page" : undefined}
+                className={cn(
+                  "relative focus-visible:ring-ring flex flex-col items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none",
+                  item.isActive
+                    ? "text-charcoal font-semibold dark:text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {item.isActive && (
+                  <motion.span
+                    layoutId="mobileNavActivePill"
+                    className="bg-butter dark:bg-primary/15 absolute inset-x-2 inset-y-0.5 -z-10 rounded-lg"
+                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                  />
+                )}
+                <Icon
+                  className={cn(
+                    "size-5 shrink-0 transition-transform duration-200",
+                    item.isActive && "scale-105"
+                  )}
+                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+                  aria-hidden="true"
                 />
-              )}
-              <Icon
-                className="size-6 shrink-0"
-                strokeWidth={NAV_ICON_STROKE_WIDTH}
-                aria-hidden="true"
-              />
-              <span className="truncate">{item.label}</span>
-            </Link>
-          </motion.div>
-        );
-      })}
+                <span className="truncate">{item.label}</span>
+              </Link>
+            </motion.div>
+          );
+        })}
+      </div>
     </nav>
   );
 }

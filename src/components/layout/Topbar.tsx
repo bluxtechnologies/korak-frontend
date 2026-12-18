@@ -106,30 +106,31 @@ export function Topbar({
   return (
     <header
       className={cn(
-        "border-border bg-card text-foreground sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b px-4 shadow-xs sm:px-6",
+        "border-border bg-card text-foreground sticky top-0 z-30 flex h-16 shrink-0 items-center border-b px-4 shadow-xs sm:px-6",
         className
       )}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        {leftSlot}
+      <div className="mx-auto flex w-full max-w-[960px] items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          {leftSlot}
 
-        {/* Global Search Input */}
-        <div className="border-border bg-muted/40 text-muted-foreground hover:border-border/80 focus-within:border-ring focus-within:ring-ring hidden h-9 w-60 items-center gap-2 rounded-lg border px-3 text-xs transition-colors focus-within:ring-1 sm:flex md:w-72 lg:w-80">
-          <Search
-            className="text-muted-foreground size-4 shrink-0"
-            strokeWidth={NAV_ICON_STROKE_WIDTH}
-            aria-hidden="true"
-          />
-          <input
-            type="text"
-            placeholder="Search for services..."
-            aria-label="Search for services"
-            className="text-foreground placeholder:text-muted-foreground w-full bg-transparent text-sm focus:outline-none"
-          />
+          {/* Global Search Input */}
+          <div className="border-border bg-muted/40 text-muted-foreground hover:border-border/80 focus-within:border-ring focus-within:ring-ring hidden h-9 w-56 items-center gap-2 rounded-lg border px-3 text-xs transition-colors focus-within:ring-1 sm:flex md:w-64">
+            <Search
+              className="text-muted-foreground size-4 shrink-0"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              placeholder="Search for services..."
+              aria-label="Search for services"
+              className="text-foreground placeholder:text-muted-foreground w-full bg-transparent text-sm focus:outline-none"
+            />
+          </div>
         </div>
-      </div>
 
-      <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
         {/* Live Wallet Balance */}
         {walletSlot !== undefined ? (
           walletSlot
@@ -408,6 +409,7 @@ export function Topbar({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        </div>
       </div>
     </header>
   );
