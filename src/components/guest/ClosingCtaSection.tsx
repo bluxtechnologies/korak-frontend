@@ -15,7 +15,7 @@ export function ClosingCtaSection({ className }: { className?: string }) {
       className={cn("bg-background py-16 sm:py-24", className)}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Card className="rounded-md border border-border bg-surface/50 shadow-none p-8 sm:p-12 lg:p-16 text-center">
+        <Card className="rounded-2xl border border-border bg-card p-8 text-center shadow-sm sm:p-12 lg:p-16">
           <CardContent className="p-0 max-w-2xl mx-auto space-y-6">
             <h2
               id="cta-heading"

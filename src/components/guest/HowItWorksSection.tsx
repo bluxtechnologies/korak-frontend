@@ -34,7 +34,7 @@ export function HowItWorksSection({ className }: { className?: string }) {
           {howItWorks.steps.map((step) => (
             <Card
               key={step.step}
-              className="relative rounded-md border border-border bg-surface/40 shadow-none"
+              className="relative rounded-2xl border border-border bg-card shadow-sm"
             >
               <CardHeader className="space-y-3 pb-3">
                 <div className="size-9 rounded-md border border-primary/30 bg-primary/10 text-primary font-semibold text-sm flex items-center justify-center">

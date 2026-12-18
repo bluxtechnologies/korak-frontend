@@ -78,7 +78,7 @@ export function LandingNavbar({
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 w-full border-b border-border/80 bg-card/90 backdrop-blur-md transition-colors",
+        "sticky top-0 z-40 w-full border-b border-border/80 bg-card/85 shadow-sm backdrop-blur-md transition-[background-color,box-shadow]",
         className
       )}
     >

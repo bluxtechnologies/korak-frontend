@@ -15,7 +15,7 @@ export default function GuestLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-screen flex-col text-foreground">
       <Suspense fallback={<GuestNavbar />}>
         <AuthenticatedGuestNavbar />
       </Suspense>

@@ -14,7 +14,9 @@ export interface ServiceItem {
   id: string;
   title: string;
   description: string;
-  iconName: "Phone" | "Wifi" | "Shield" | "Users" | "TrendingUp";
+  iconName: "Smartphone" | "MessageSquareText" | "Gift" | "Shield";
+  href: string;
+  ctaLabel: string;
 }
 
 export interface HowItWorksStep {
@@ -83,6 +85,12 @@ export interface GuestContent {
     sectionDescription: string;
     items: SecurityProtection[];
   };
+  contact: {
+    title: string;
+    description: string;
+    email: string | null;
+    whatsapp: string | null;
+  };
   closingCta: {
     title: string;
     description: string;
@@ -124,9 +132,9 @@ export const GUEST_CONTENT: GuestContent = {
     registerLabel: "Create account",
   },
   hero: {
-    h1: "[DRAFT] Digital telecom services, encrypted bandwidth, and social account growth.",
+    h1: "Digital Services.\nSimplified.",
     support:
-      "[DRAFT] Manage mobile connectivity bundles, private VPN tokens, and social profile services through a unified account balance.",
+      "Korak Digitals makes accessing essential digital services easier, faster and more convenient. From airtime and data to virtual numbers, gift card trading and VPN subscriptions, everyday digital services come together in one place.",
     ctaPrimary: "Create account",
     ctaSecondary: "Log in",
     photoSlot: {
@@ -138,44 +146,40 @@ export const GUEST_CONTENT: GuestContent = {
     },
   },
   services: {
-    sectionTitle: "[DRAFT] Services",
-    sectionDescription:
-      "[DRAFT] Five essential digital services provided through a single verified platform.",
+    sectionTitle: "Our services",
+    sectionDescription: "Four services you can use from one Korak account.",
     items: [
       {
-        id: "airtime",
-        title: "Airtime",
-        description:
-          "[DRAFT] Mobile airtime top-ups available across supported telecommunications carriers.",
-        iconName: "Phone",
+        id: "airtime-data",
+        title: "Airtime & Data",
+        description: "Buy airtime and mobile data from your Korak wallet.",
+        iconName: "Smartphone",
+        href: "/register",
+        ctaLabel: "Get started",
       },
       {
-        id: "data",
-        title: "Data",
-        description:
-          "[DRAFT] Cellular data packages for personal and business mobile devices.",
-        iconName: "Wifi",
+        id: "numbers-activation",
+        title: "Numbers Activation",
+        description: "Get a virtual number to receive verification codes for supported services.",
+        iconName: "MessageSquareText",
+        href: "/register",
+        ctaLabel: "Get started",
+      },
+      {
+        id: "gift-card-trading",
+        title: "Gift Card Trading",
+        description: "Trade supported gift cards through Korak.",
+        iconName: "Gift",
+        href: "/register",
+        ctaLabel: "Get started",
       },
       {
         id: "vpn",
-        title: "VPN",
-        description:
-          "[DRAFT] Encrypted virtual private network connections with masked credentials.",
+        title: "VPN Subscriptions",
+        description: "Buy VPN subscriptions through Korak.",
         iconName: "Shield",
-      },
-      {
-        id: "buy-social",
-        title: "Buy social media accounts",
-        description:
-          "[DRAFT] Established social media account profiles delivered through secure credential transfer.",
-        iconName: "Users",
-      },
-      {
-        id: "boost-social",
-        title: "Boost social media accounts",
-        description:
-          "[DRAFT] Audience growth and visibility enhancements across major social platforms.",
-        iconName: "TrendingUp",
+        href: "/register",
+        ctaLabel: "Get started",
       },
     ],
   },
@@ -232,6 +236,12 @@ export const GUEST_CONTENT: GuestContent = {
       },
     ],
   },
+  contact: {
+    title: "Contact us",
+    description: "Questions about a service or your account? Reach the Korak team.",
+    email: null,
+    whatsapp: null,
+  },
   closingCta: {
     title: "[DRAFT] Ready to place your order?",
     description:
@@ -286,7 +296,7 @@ export const GUEST_CONTENT: GuestContent = {
         title: "3. Order and Transaction Records",
         paragraphs: [
           "[DRAFT] We maintain records of all customer transactions, including wallet balance funding, service order references, transaction amounts, timestamps, and order lifecycle states.",
-          "[DRAFT] For fulfilled orders (such as airtime recharges, data packages, VPN bandwidth allocations, and social media account services), we record service-specific delivery metadata in an immutable ledger.",
+          "[DRAFT] For fulfilled orders (such as airtime recharges, data packages, virtual numbers, gift card trades, and VPN subscriptions), we record service-specific delivery metadata in an immutable ledger.",
         ],
       },
       {
@@ -363,7 +373,7 @@ export const GUEST_CONTENT: GuestContent = {
         title: "5. Service Availability",
         paragraphs: [
           "[DRAFT] We endeavor to provide reliable service operation, but services may be subject to interruptions, delays, or outages originating from telecommunications carriers, network providers, or scheduled system maintenance.",
-          "[DRAFT] We do not warrant uninterrupted or error-free transmission across third-party cellular or social platform networks.",
+          "[DRAFT] We do not warrant uninterrupted or error-free transmission across third-party cellular or third-party networks.",
         ],
       },
       {

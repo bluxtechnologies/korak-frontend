@@ -16,10 +16,33 @@ describe("GuestFooter", () => {
 
   it("renders navigation and auth links", () => {
     render(<GuestFooter />);
-    expect(screen.getByRole("link", { name: "Services" })).toHaveAttribute("href", "#services");
-    expect(screen.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "#how-it-works");
-    expect(screen.getByRole("link", { name: "Security & Trust" })).toHaveAttribute("href", "#security");
-    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
-    expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/register");
+    expect(screen.getByRole("link", { name: "Airtime & Data" })).toHaveAttribute(
+      "href",
+      "#services"
+    );
+    expect(screen.getByRole("link", { name: "Numbers Activation" })).toHaveAttribute(
+      "href",
+      "#services"
+    );
+    expect(screen.getByRole("link", { name: "Gift Card Trading" })).toHaveAttribute(
+      "href",
+      "#services"
+    );
+    expect(screen.getByRole("link", { name: "VPN Subscriptions" })).toHaveAttribute(
+      "href",
+      "#services"
+    );
+    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute(
+      "href",
+      "#contact"
+    );
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute(
+      "href",
+      "/login"
+    );
+    expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute(
+      "href",
+      "/register"
+    );
   });
 });

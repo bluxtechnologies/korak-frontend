@@ -43,7 +43,7 @@ export function SecurityTrustSection({ className }: { className?: string }) {
             return (
               <Card
                 key={item.id}
-                className="rounded-md border border-border bg-surface/40 shadow-none hover:border-primary/40 transition-colors"
+                className="rounded-2xl border border-border bg-card shadow-sm transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md"
               >
                 <CardHeader className="space-y-3 pb-3">
                   <div className="size-10 rounded-md border border-border bg-background flex items-center justify-center text-primary">

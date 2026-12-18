@@ -4,103 +4,53 @@ import { BrandLogo } from "@/components/shared/BrandLogo";
 import { GUEST_CONTENT } from "@/config/guest-content";
 import { cn } from "@/lib/utils";
 
+const CURRENT_YEAR = new Date().getFullYear();
+const linkClass = "text-muted-foreground transition-colors hover:text-foreground";
+
 export function GuestFooter({ className }: { className?: string }) {
-  const footer = GUEST_CONTENT.footer;
+  const { footer, services } = GUEST_CONTENT;
 
   return (
-    <footer className={cn("border-t border-border bg-background", className)}>
+    <footer className={cn("border-t border-border bg-card", className)}>
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          {/* Brand info */}
-          <div className="md:col-span-2 space-y-3">
+          <div className="space-y-3">
             <BrandLogo href="/" />
-            <p className="max-w-sm text-xs text-muted-foreground leading-relaxed">
-              {footer.description}
-            </p>
+            <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">{footer.description}</p>
           </div>
 
-          {/* Platform Navigation */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-              Platform
-            </h3>
+          <nav aria-label="Services" className="space-y-3">
+            <h3 className="text-xs font-semibold text-foreground">Services</h3>
             <ul className="space-y-2 text-xs">
-              <li>
-                <a
-                  href="#services"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {footer.links.services}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#how-it-works"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {footer.links.howItWorks}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#security"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {footer.links.security}
-                </a>
-              </li>
+              {services.items.map((item) => (
+                <li key={item.id}>
+                  <a href="#services" className={linkClass}>{item.title}</a>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* Legal & Account */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-              Legal & Account
-            </h3>
+          <nav aria-label="Company" className="space-y-3">
+            <h3 className="text-xs font-semibold text-foreground">Company</h3>
             <ul className="space-y-2 text-xs">
-              <li>
-                <Link
-                  href="/terms"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {footer.links.terms}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/privacy"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {footer.links.privacy}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/login"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {footer.links.login}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/register"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {footer.links.register}
-                </Link>
-              </li>
+              <li><a href="#contact" className={linkClass}>Contact</a></li>
+              <li><Link href="/login" className={linkClass}>{footer.links.login}</Link></li>
+              <li><Link href="/register" className={linkClass}>{footer.links.register}</Link></li>
             </ul>
-          </div>
+          </nav>
+
+          <nav aria-label="Legal" className="space-y-3">
+            <h3 className="text-xs font-semibold text-foreground">Legal</h3>
+            <ul className="space-y-2 text-xs">
+              <li><Link href="/terms" className={linkClass}>{footer.links.terms}</Link></li>
+              <li><Link href="/privacy" className={linkClass}>{footer.links.privacy}</Link></li>
+            </ul>
+          </nav>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-8 border-t border-border pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>{footer.copyright}</p>
-          <p className="text-[11px] text-muted-foreground/80">
-            Fintech Architecture · Strict Security Standards
-          </p>
-        </div>
+        <p className="mt-8 border-t border-border pt-6 text-xs text-muted-foreground">
+          © {CURRENT_YEAR} Korak Digitals. All rights reserved.
+        </p>
       </div>
     </footer>
   );

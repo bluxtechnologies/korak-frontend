@@ -61,7 +61,7 @@ export function LegalPageView({ document, className }: { document: LegalDocument
         aria-label="Table of contents"
         className="mb-10 print:hidden"
       >
-        <Card className="rounded-md border border-border bg-surface/40 shadow-none">
+        <Card className="rounded-2xl border border-border bg-card shadow-sm">
           <CardHeader className="py-3 px-4 border-b border-border/50">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Contents

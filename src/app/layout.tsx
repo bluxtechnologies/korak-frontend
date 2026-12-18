@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     default: "Korak Digitals — Digital Services & Marketplace",
   },
   description:
-    "Customer marketplace for mobile airtime, data bundles, secure VPN bandwidth, and social media account services.",
+    "Buy airtime and data, get virtual numbers, trade gift cards and subscribe to VPN service with Korak Digitals.",
   icons: {
     icon: [
       {
@@ -64,7 +64,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body
-        className="flex min-h-full flex-col font-sans"
+        className="korak-app-canvas flex min-h-full flex-col font-sans"
         suppressHydrationWarning
       >
         <ThemeProvider

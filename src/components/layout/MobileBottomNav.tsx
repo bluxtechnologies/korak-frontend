@@ -81,7 +81,7 @@ export function MobileBottomNav({
     <nav
       aria-label="Mobile Navigation"
       className={cn(
-        "border-border bg-card pb-safe fixed right-0 bottom-0 left-0 z-40 flex h-16 items-center justify-around border-t px-2 md:hidden",
+        "border-border bg-card/95 pb-safe fixed right-0 bottom-0 left-0 z-40 flex h-16 items-center justify-around border-t px-2 shadow-[0_-10px_30px_-24px_rgba(15,23,42,0.45)] backdrop-blur-md md:hidden",
         className
       )}
     >

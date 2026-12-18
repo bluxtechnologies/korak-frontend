@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { GUEST_CONTENT, type GuestContent } from "./guest-content";
 
 describe("guest-content dictionary", () => {
-  it("marks all prose copy as DRAFT", () => {
-    expect(GUEST_CONTENT.hero.h1).toContain("[DRAFT]");
-    expect(GUEST_CONTENT.hero.support).toContain("[DRAFT]");
-    expect(GUEST_CONTENT.services.sectionTitle).toContain("[DRAFT]");
-    expect(GUEST_CONTENT.services.sectionDescription).toContain("[DRAFT]");
+  it("marks remaining draft prose copy as DRAFT and keeps finalized hero and services copy clean", () => {
+    expect(GUEST_CONTENT.hero.h1).not.toContain("[DRAFT]");
+    expect(GUEST_CONTENT.hero.support).not.toContain("[DRAFT]");
+    expect(GUEST_CONTENT.services.sectionTitle).not.toContain("[DRAFT]");
+    expect(GUEST_CONTENT.services.sectionDescription).not.toContain("[DRAFT]");
     expect(GUEST_CONTENT.howItWorks.sectionTitle).toContain("[DRAFT]");
     expect(GUEST_CONTENT.howItWorks.sectionDescription).toContain("[DRAFT]");
     expect(GUEST_CONTENT.security.sectionTitle).toContain("[DRAFT]");
@@ -15,7 +15,8 @@ describe("guest-content dictionary", () => {
     expect(GUEST_CONTENT.closingCta.description).toContain("[DRAFT]");
 
     GUEST_CONTENT.services.items.forEach((item) => {
-      expect(item.description).toContain("[DRAFT]");
+      expect(item.description.length).toBeGreaterThan(0);
+      expect(item.description).not.toContain("[DRAFT]");
     });
 
     GUEST_CONTENT.howItWorks.steps.forEach((step) => {
@@ -46,16 +47,19 @@ describe("guest-content dictionary", () => {
     expect(serialized).not.toContain("flutterwave");
   });
 
-  it("defines exactly five services with required titles", () => {
-    expect(GUEST_CONTENT.services.items).toHaveLength(5);
+  it("defines four services with required titles and registration CTAs", () => {
+    expect(GUEST_CONTENT.services.items).toHaveLength(4);
     const titles = GUEST_CONTENT.services.items.map((s) => s.title);
     expect(titles).toEqual([
-      "Airtime",
-      "Data",
-      "VPN",
-      "Buy social media accounts",
-      "Boost social media accounts",
+      "Airtime & Data",
+      "Numbers Activation",
+      "Gift Card Trading",
+      "VPN Subscriptions",
     ]);
+    GUEST_CONTENT.services.items.forEach((item) => {
+      expect(item.href).toBe("/register");
+      expect(item.ctaLabel).toBe("Get started");
+    });
   });
 
   it("defines exactly three how-it-works steps in sequence", () => {

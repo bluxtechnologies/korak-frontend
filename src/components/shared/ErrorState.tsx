@@ -38,7 +38,7 @@ export function ErrorState({
       role="alert"
       className={cn(
         "flex flex-col items-center justify-center px-6 py-12 text-center",
-        bordered && "border-border bg-card rounded-md border shadow-none",
+        bordered && "border-border bg-card rounded-2xl border shadow-sm",
         className
       )}
       {...props}

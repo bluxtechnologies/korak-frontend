@@ -189,7 +189,7 @@ export function ConnectionLostView({
 
   return (
     <div
-      className="bg-background text-foreground relative flex min-h-screen flex-col justify-between p-6 sm:p-10"
+      className="text-foreground relative flex min-h-screen flex-col justify-between p-6 sm:p-10"
       data-testid="connection-lost-view"
     >
       {/* Top header with Brand Logo & Theme Toggle */}
@@ -200,7 +200,7 @@ export function ConnectionLostView({
 
       {/* Main Centered Recovery Card */}
       <main className="mx-auto my-auto w-full max-w-md py-10">
-        <div className="border-border bg-card space-y-6 rounded-[10px] border p-6 text-center sm:p-8">
+        <div className="border-border bg-card space-y-6 rounded-2xl border p-6 text-center shadow-sm sm:p-8">
           {/* Status Icon + Text-only Badge (Doc 05: no dots inside badges) */}
           <div className="flex flex-col items-center gap-3">
             <div

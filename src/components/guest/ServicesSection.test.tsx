@@ -13,14 +13,13 @@ describe("ServicesSection", () => {
     expect(heading).toBeInTheDocument();
   });
 
-  it("renders exactly five service cards with required titles", () => {
+  it("renders all four service cards with required titles", () => {
     render(<ServicesSection />);
     const expectedTitles = [
-      "Airtime",
-      "Data",
-      "VPN",
-      "Buy social media accounts",
-      "Boost social media accounts",
+      "Airtime & Data",
+      "Numbers Activation",
+      "Gift Card Trading",
+      "VPN Subscriptions",
     ];
 
     expectedTitles.forEach((title) => {
