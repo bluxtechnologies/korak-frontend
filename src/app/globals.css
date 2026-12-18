@@ -758,6 +758,21 @@ body {
   animation: korak-button-ripple 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes korak-nav-ripple {
+  0% {
+    transform: scale(0);
+    opacity: 0.24;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.korak-nav-ripple {
+  animation: korak-nav-ripple 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
