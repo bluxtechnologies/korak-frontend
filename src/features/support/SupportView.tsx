@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -201,32 +202,33 @@ export function SupportView({ initialTickets, className }: SupportViewProps) {
 
   return (
     <div className={cn("space-y-6", className)} data-testid="support-view">
-      {/* ── Header ── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Support
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+      {/* ── Standardised Subpage Header ── */}
+      <SubpageHeader
+        title="Support"
+        description={
+          <>
             Raise a ticket and track admin replies for all your service issues.
             {unreadCount > 0 && (
               <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[11px] font-bold text-primary">
                 {unreadCount} unread {unreadCount === 1 ? "reply" : "replies"}
               </span>
             )}
-          </p>
-        </div>
-
-        <Button
-          type="button"
-          onClick={() => setShowNewTicket(true)}
-          className="h-9 gap-1.5 rounded-[8px] bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:bg-primary/95 self-start sm:self-auto"
-          data-testid="new-ticket-btn"
-        >
-          <Plus className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-          New Ticket
-        </Button>
-      </div>
+          </>
+        }
+        fallbackHref={ROUTES.MENU}
+        backLabel="Back to Menu"
+        actions={
+          <Button
+            type="button"
+            onClick={() => setShowNewTicket(true)}
+            className="h-9 gap-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:bg-primary/95"
+            data-testid="new-ticket-btn"
+          >
+            <Plus className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+            New Ticket
+          </Button>
+        }
+      />
 
       {/* ── New Ticket Form (inline card) ── */}
       {showNewTicket && (

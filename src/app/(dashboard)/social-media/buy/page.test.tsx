@@ -10,8 +10,8 @@ describe("BuyAccountPage", () => {
       screen.getByRole("heading", { level: 1, name: "Buy Verified Accounts" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("navigation", { name: "Breadcrumb" })
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Back to Services" })
+    ).toHaveAttribute("href", "/services");
     expect(screen.getByTestId("buy-account-view")).toBeInTheDocument();
   });
 });

@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { ArrowLeft, Smartphone } from "lucide-react";
-import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { AirtimePurchaseForm } from "./AirtimePurchaseForm";
 import type { AirtimeOrderResult } from "./api";
@@ -35,30 +34,13 @@ export function AirtimeView({ className }: AirtimeViewProps) {
 
   return (
     <div className={cn("space-y-6 sm:space-y-8", className)} data-testid="airtime-view">
-      {/* 1. Page Introduction (Doc Requirements §4) */}
-      <div className="space-y-3">
-        <Link
-          href={ROUTES.SERVICES}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-          <span>Back to Services</span>
-        </Link>
-
-        <div className="flex items-center gap-3.5">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-[12px] border border-primary/30 bg-butter text-charcoal dark:bg-primary/15 dark:text-primary">
-            <Smartphone className="size-5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              Airtime
-            </h1>
-            <p className="text-xs text-muted-foreground sm:text-sm">
-              Buy airtime for any supported network.
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* 1. Standardised Subpage Header */}
+      <SubpageHeader
+        title="Airtime"
+        description="Buy airtime for any supported network."
+        fallbackHref={ROUTES.SERVICES}
+        backLabel="Back to Services"
+      />
 
       {/* 2. Main 2-Column Content Area */}
       <AirtimePurchaseForm

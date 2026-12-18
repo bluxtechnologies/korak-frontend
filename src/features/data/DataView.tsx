@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { ArrowLeft, Wifi } from "lucide-react";
-import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import { DataPurchaseForm } from "./DataPurchaseForm";
@@ -55,30 +54,13 @@ export function DataView({ className }: DataViewProps) {
 
   return (
     <div className={cn("space-y-6 sm:space-y-8", className)} data-testid="data-view">
-      {/* 1. Page Introduction (Matching Airtime header style) */}
-      <div className="space-y-3">
-        <Link
-          href={ROUTES.SERVICES}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-          <span>Back to Services</span>
-        </Link>
-
-        <div className="flex items-center gap-3.5">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-[12px] border border-primary/30 bg-butter text-charcoal dark:bg-primary/15 dark:text-primary">
-            <Wifi className="size-5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              Mobile Data
-            </h1>
-            <p className="text-xs text-muted-foreground sm:text-sm">
-              Choose a data bundle for your recipient.
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* 1. Standardised Subpage Header */}
+      <SubpageHeader
+        title="Mobile Data"
+        description="Choose a data bundle for your recipient."
+        fallbackHref={ROUTES.SERVICES}
+        backLabel="Back to Services"
+      />
 
       {/* Main 2-Column Interface (Reference 1) */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">

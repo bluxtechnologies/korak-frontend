@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FilterPanel, type FilterDefinition, type FilterValues } from "@/components/shared/FilterPanel";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { ROUTES } from "@/config/navigation";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -422,21 +422,23 @@ export function TransactionsView({
   if (showHeader) {
     return (
       <PageContainer>
-        <PageHeader
+        <SubpageHeader
           title="Transaction History"
           description="Track your wallet activity, payments and financial history."
-          action={
+          fallbackHref={ROUTES.OVERVIEW}
+          backLabel="Back to Home"
+          rightAction={
             <Button
               variant="outline"
-              size="sm"
+              size="icon"
               onClick={handleRetry}
               disabled={isLoading}
-              className="h-8 gap-1.5 text-xs"
+              aria-label="Refresh transactions"
+              className="size-10 rounded-lg"
             >
               <RefreshCw
-                className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`}
+                className={`size-4 ${isLoading ? "animate-spin" : ""}`}
               />
-              Refresh
             </Button>
           }
         />

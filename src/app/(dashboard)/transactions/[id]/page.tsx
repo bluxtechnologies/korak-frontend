@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { PageHeader } from "@/components/layout/PageHeader";
-import { getBreadcrumbs, ROUTES } from "@/config/navigation";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { ROUTES } from "@/config/navigation";
 import {
   getTransactionById,
   TransactionDetailCard,
@@ -38,28 +38,17 @@ export default async function TransactionDetailPage({
     notFound();
   }
 
-  const breadcrumbs = [
-    ...getBreadcrumbs(ROUTES.TRANSACTIONS).map((b) => ({
-      ...b,
-      isCurrent: false,
-    })),
-    {
-      label: transaction.reference,
-      href: `/transactions/${encodeURIComponent(id)}`,
-      isCurrent: true,
-    },
-  ];
-
   return (
     <PageContainer>
-      <PageHeader
+      <SubpageHeader
         title="Transaction Details"
         description="Immutable append-only ledger transaction record."
-        breadcrumbs={breadcrumbs}
+        fallbackHref={ROUTES.TRANSACTIONS}
+        backLabel="Back to Transactions"
       />
 
       <div className="mt-6">
-        <TransactionDetailCard transaction={transaction} showBackLink />
+        <TransactionDetailCard transaction={transaction} className="mx-auto" />
       </div>
     </PageContainer>
   );

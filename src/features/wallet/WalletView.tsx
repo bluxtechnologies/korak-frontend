@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   ChevronRight,
   Eye,
   EyeOff,
@@ -18,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { ROUTES, NAV_ICON_STROKE_WIDTH } from "@/config/navigation";
 import { formatCurrency, maskCurrency, formatDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -244,25 +244,13 @@ export function WalletView({ initialData, className }: WalletViewProps) {
 
   return (
     <div className={cn("space-y-6", className)} data-testid="wallet-view">
-      {/* 1. Page Introduction */}
-      <div>
-        <Link
-          href={ROUTES.SERVICES}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-          <span>Back to Services</span>
-        </Link>
-
-        <div className="mt-2.5">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Wallet
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-            Manage your wallet balance, check live converted rates, and review past transaction receipts.
-          </p>
-        </div>
-      </div>
+      {/* 1. Standardised Subpage Header */}
+      <SubpageHeader
+        title="Wallet"
+        description="Manage your wallet balance, check live converted rates, and review past transaction receipts."
+        fallbackHref={ROUTES.OVERVIEW}
+        backLabel="Back to Home"
+      />
 
       {/* 2. Main 2-Column Layout (Responsive ordering: on small/medium screens (< lg), Account Details card appears right after Balance card) */}
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-12 w-full items-stretch lg:items-start">

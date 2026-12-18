@@ -13,10 +13,10 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ROUTES, getBreadcrumbs } from "@/config/navigation";
+import { ROUTES } from "@/config/navigation";
 
 export const metadata: Metadata = {
   title: "All Digital Services | Korak Digitals",
@@ -108,14 +108,13 @@ const ALL_SERVICES: ServiceCatalogItem[] = [
 ];
 
 export default function ServicesCatalogPage() {
-  const breadcrumbs = getBreadcrumbs(ROUTES.SERVICES);
-
   return (
     <PageContainer>
-      <PageHeader
+      <SubpageHeader
         title="Services Catalog"
         description="Comprehensive directory of telecom, privacy, verification, and digital social services."
-        breadcrumbs={breadcrumbs}
+        fallbackHref={ROUTES.OVERVIEW}
+        backLabel="Back to Home"
       />
 
       <div className="mt-6 space-y-6">

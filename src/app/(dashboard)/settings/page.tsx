@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { ROUTES, getBreadcrumbs } from "@/config/navigation";
+import { ROUTES } from "@/config/navigation";
 import { SettingsView } from "@/features/settings";
 
 export const metadata: Metadata = {
@@ -11,14 +11,13 @@ export const metadata: Metadata = {
 };
 
 export default function SettingsPage() {
-  const breadcrumbs = getBreadcrumbs(ROUTES.SETTINGS);
-
   return (
     <PageContainer>
-      <PageHeader
+      <SubpageHeader
         title="Settings & Security"
         description="Manage your account profile, password, active sessions, and remembered devices."
-        breadcrumbs={breadcrumbs}
+        fallbackHref={ROUTES.MENU}
+        backLabel="Back to Menu"
       />
 
       <div className="mt-6">

@@ -11,8 +11,8 @@ describe("ServicesCatalogPage", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("navigation", { name: "Breadcrumb" })
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Back to Home" })
+    ).toHaveAttribute("href", "/overview");
 
     expect(screen.getByText("Airtime Recharge")).toBeInTheDocument();
     expect(screen.getByText("Data Bundles")).toBeInTheDocument();

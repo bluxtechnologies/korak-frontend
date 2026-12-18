@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { ROUTES, getBreadcrumbs } from "@/config/navigation";
+import { ROUTES } from "@/config/navigation";
 import { SettingsView } from "@/features/settings";
 
 export const metadata: Metadata = {
@@ -11,16 +11,13 @@ export const metadata: Metadata = {
 };
 
 export default function SecuritySettingsPage() {
-  const breadcrumbs = getBreadcrumbs("/settings/security", {
-    detailLabel: "Security",
-  });
-
   return (
     <PageContainer>
-      <PageHeader
+      <SubpageHeader
         title="Password & Security"
         description="Configure two-factor email OTP device verification, update your password, and monitor security activity."
-        breadcrumbs={breadcrumbs}
+        fallbackHref={ROUTES.SETTINGS}
+        backLabel="Back to Settings"
       />
 
       <div className="mt-6">

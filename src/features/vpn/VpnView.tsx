@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { ROUTES } from "@/config/navigation";
 import { getSafeErrorMessage } from "@/lib/api/errors";
 import {
   type VpnServerNode,
@@ -85,21 +87,18 @@ export function VpnView({
   }, [initialNodes.length, initialSubscription, loadData]);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-4">
-        <div>
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
-            <ShieldCheck className="size-6 text-brand" />
-            Dedicated VPN Service
-          </h1>
-          <p className="text-xs md:text-sm text-text-secondary mt-1">
-            Provision dedicated 10 Gbps WireGuard & OpenVPN tunnels with static residential egress IPs.
-          </p>
-        </div>
+    <div className="space-y-6">
+      {/* Standardised Subpage Header */}
+      <SubpageHeader
+        title="Dedicated VPN Service"
+        description="Provision dedicated 10 Gbps WireGuard & OpenVPN tunnels with static residential egress IPs."
+        fallbackHref={ROUTES.SERVICES}
+        backLabel="Back to Services"
+      />
 
-        {/* Tab Switcher with Spring Sliding Pill Indicator */}
-        <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 rounded-md border border-border-subtle shrink-0">
+      {/* Tab Switcher with Spring Sliding Pill Indicator */}
+      <div className="flex justify-center">
+        <div className="inline-flex items-center p-1 bg-muted rounded-lg border border-border shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab("manager")}

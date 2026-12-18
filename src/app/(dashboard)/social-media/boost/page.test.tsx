@@ -10,8 +10,8 @@ describe("BoostAccountPage", () => {
       screen.getByRole("heading", { level: 1, name: "Social Media Growth & Boosting" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("navigation", { name: "Breadcrumb" })
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Back to Services" })
+    ).toHaveAttribute("href", "/services");
     expect(screen.getByTestId("boost-account-view")).toBeInTheDocument();
   });
 });

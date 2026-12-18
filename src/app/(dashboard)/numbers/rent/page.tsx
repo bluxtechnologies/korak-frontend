@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { PageContainer } from "@/components/layout/PageContainer";
 import { getRentalNumbers } from "@/features/numbers/api";
 import { NumbersView } from "@/features/numbers";
 
@@ -14,8 +15,8 @@ export default async function NumbersRentPage() {
   const rentals = await getRentalNumbers();
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <PageContainer>
       <NumbersView initialMode="rental" initialRentals={rentals} />
-    </div>
+    </PageContainer>
   );
 }

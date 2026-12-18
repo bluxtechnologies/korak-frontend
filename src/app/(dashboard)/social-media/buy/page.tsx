@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Sparkles, History } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { Button } from "@/components/ui/button";
-import { ROUTES, getBreadcrumbs } from "@/config/navigation";
+import { ROUTES } from "@/config/navigation";
 import { BuyAccountView } from "@/features/social-media";
 
 export const metadata: Metadata = {
@@ -14,16 +14,15 @@ export const metadata: Metadata = {
 };
 
 export default function BuyAccountPage() {
-  const breadcrumbs = getBreadcrumbs(ROUTES.SOCIAL_MEDIA_BUY);
-
   return (
     <PageContainer>
-      <PageHeader
+      <SubpageHeader
         title="Buy Verified Accounts"
         description="Acquire established, organic social media accounts with secure escrow and audited credential handover."
-        breadcrumbs={breadcrumbs}
-        action={
-          <div className="flex items-center gap-2">
+        fallbackHref={ROUTES.SERVICES}
+        backLabel="Back to Services"
+        actions={
+          <>
             <Button asChild variant="outline" size="sm" className="gap-1.5 h-9 text-xs">
               <Link href={ROUTES.SOCIAL_MEDIA_BOOST}>
                 <Sparkles className="size-3.5" />
@@ -36,7 +35,7 @@ export default function BuyAccountPage() {
                 <span>Order History</span>
               </Link>
             </Button>
-          </div>
+          </>
         }
       />
 

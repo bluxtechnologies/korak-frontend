@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { LiveWaitingTerminal } from "./LiveWaitingTerminal";
 import { NumbersSelectorCard } from "./NumbersSelectorCard";
@@ -68,22 +70,20 @@ export function NumbersView({
 
   return (
     <div className={cn("space-y-6", className)} data-testid="numbers-view">
-      {/* 1. Header & Mode Switcher */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Virtual Numbers & SMS OTP
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-            Instant private temporary & rental phone lines for global app verification.
-          </p>
-        </div>
+      {/* 1. Standardised Subpage Header & Mode Switcher */}
+      <SubpageHeader
+        title="Virtual Numbers & SMS OTP"
+        description="Instant private temporary & rental phone lines for global app verification."
+        fallbackHref={ROUTES.SERVICES}
+        backLabel="Back to Services"
+      />
 
+      <div className="flex justify-center">
         {/* 2-Mode Switcher */}
         <div
           role="tablist"
           aria-label="Numbers service mode"
-          className="flex items-center rounded-xl border border-border/80 bg-card p-1 shadow-sm"
+          className="inline-flex items-center rounded-xl border border-border/80 bg-card p-1 shadow-xs"
         >
           <button
             type="button"

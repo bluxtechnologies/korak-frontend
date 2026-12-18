@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { ROUTES, getBreadcrumbs } from "@/config/navigation";
+import { ROUTES } from "@/config/navigation";
 import { NotificationsView } from "@/features/notifications";
 
 export const metadata: Metadata = {
@@ -11,14 +11,13 @@ export const metadata: Metadata = {
 };
 
 export default function NotificationsPage() {
-  const breadcrumbs = getBreadcrumbs(ROUTES.NOTIFICATIONS);
-
   return (
     <PageContainer>
-      <PageHeader
+      <SubpageHeader
         title="Notifications"
         description="Stay informed about your orders, wallet activity, and account security."
-        breadcrumbs={breadcrumbs}
+        fallbackHref={ROUTES.OVERVIEW}
+        backLabel="Back to Home"
       />
 
       <div className="mt-6">

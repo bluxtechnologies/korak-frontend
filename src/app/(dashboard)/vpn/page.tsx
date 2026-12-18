@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { PageContainer } from "@/components/layout/PageContainer";
 import {
   getVpnNodes,
   getActiveVpnSubscription,
@@ -25,13 +26,13 @@ export default async function VpnPage() {
   const logs = logsRes.status === "fulfilled" ? logsRes.value : [];
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <PageContainer>
       <VpnView
         initialTab="manager"
         initialNodes={nodes}
         initialSubscription={subscription}
         initialLogs={logs}
       />
-    </div>
+    </PageContainer>
   );
 }

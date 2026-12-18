@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   UserRound,
   Headphones,
   Send,
@@ -15,6 +14,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { ErrorState } from "@/components/shared/ErrorState";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -233,16 +233,13 @@ export function TicketThreadView({
 
   return (
     <div className={cn("space-y-6", className)} data-testid="ticket-thread-view">
-      {/* Back link */}
-      <div>
-        <Link
-          href={ROUTES.SUPPORT}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-          Back to Support
-        </Link>
-      </div>
+      {/* Standardised Subpage Header */}
+      <SubpageHeader
+        title={ticket ? ticket.subject : "Support Ticket"}
+        description={ticket ? `Ticket #${ticket.reference ?? ticket.id}` : undefined}
+        fallbackHref={ROUTES.SUPPORT}
+        backLabel="Back to Support"
+      />
 
       {/* Loading skeleton */}
       {isLoading && (

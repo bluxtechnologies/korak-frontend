@@ -23,6 +23,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { ROUTES } from "@/config/navigation";
 import { formatCurrency, formatDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -186,52 +187,49 @@ export function OrdersView({ initialOrders = [], className }: OrdersViewProps) {
 
   return (
     <div className={cn("space-y-6", className)} data-testid="orders-view">
-      {/* 1. Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Orders
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-            View and manage your digital service purchases.
-          </p>
-        </div>
+      {/* 1. Standardised Subpage Header */}
+      <SubpageHeader
+        title="Orders"
+        description="View and manage your digital service purchases."
+        fallbackHref={ROUTES.TRANSACTIONS}
+        backLabel="Back to Transactions"
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => exportData("csv")}
+              className="h-9 gap-1.5 rounded-lg border-border/80 text-xs font-semibold shadow-none"
+            >
+              <Download className="size-3.5 text-muted-foreground" />
+              <span>Export CSV</span>
+            </Button>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => exportData("csv")}
-            className="h-9 gap-1.5 rounded-xl border-border/80 text-xs font-semibold shadow-none"
-          >
-            <Download className="size-3.5 text-muted-foreground" />
-            <span>Export CSV</span>
-          </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => exportData("txt")}
+              className="h-9 gap-1.5 rounded-lg border-border/80 text-xs font-semibold shadow-none"
+            >
+              <FileText className="size-3.5 text-muted-foreground" />
+              <span>Export TXT</span>
+            </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => exportData("txt")}
-            className="h-9 gap-1.5 rounded-xl border-border/80 text-xs font-semibold shadow-none"
-          >
-            <FileText className="size-3.5 text-muted-foreground" />
-            <span>Export TXT</span>
-          </Button>
-
-          <Button
-            asChild
-            size="sm"
-            className="h-9 gap-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:bg-primary/90"
-          >
-            <Link href={ROUTES.SERVICES}>
-              <Plus className="size-3.5" />
-              <span>+ New Purchase</span>
-            </Link>
-          </Button>
-        </div>
-      </div>
+            <Button
+              asChild
+              size="sm"
+              className="h-9 gap-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:bg-primary/90"
+            >
+              <Link href={ROUTES.SERVICES}>
+                <Plus className="size-3.5" />
+                <span>+ New Purchase</span>
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       {/* 2. Compact Order Statistics */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Users, History } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { SubpageHeader } from "@/components/layout/SubpageHeader";
 import { Button } from "@/components/ui/button";
-import { ROUTES, getBreadcrumbs } from "@/config/navigation";
+import { ROUTES } from "@/config/navigation";
 import { BoostAccountView } from "@/features/social-media";
 
 export const metadata: Metadata = {
@@ -14,16 +14,15 @@ export const metadata: Metadata = {
 };
 
 export default function BoostAccountPage() {
-  const breadcrumbs = getBreadcrumbs(ROUTES.SOCIAL_MEDIA_BOOST);
-
   return (
     <PageContainer>
-      <PageHeader
+      <SubpageHeader
         title="Social Media Growth & Boosting"
         description="Accelerate engagement, followers, views, and interactions across Instagram, TikTok, X, and YouTube."
-        breadcrumbs={breadcrumbs}
-        action={
-          <div className="flex items-center gap-2">
+        fallbackHref={ROUTES.SERVICES}
+        backLabel="Back to Services"
+        actions={
+          <>
             <Button asChild variant="outline" size="sm" className="gap-1.5 h-9 text-xs">
               <Link href={ROUTES.SOCIAL_MEDIA_BUY}>
                 <Users className="size-3.5" />
@@ -36,7 +35,7 @@ export default function BoostAccountPage() {
                 <span>Order History</span>
               </Link>
             </Button>
-          </div>
+          </>
         }
       />
 
