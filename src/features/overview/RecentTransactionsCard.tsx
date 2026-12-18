@@ -12,13 +12,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Table,
   TableBody,
   TableCell,
@@ -96,37 +89,30 @@ export function RecentTransactionsCard({
   );
 
   return (
-    <Card
-      className={cn(
-        "border-border bg-card rounded-2xl border p-0 shadow-sm",
-        className
-      )}
+    <section
+      className={cn("space-y-3.5", className)}
       data-testid="recent-transactions-card"
     >
-      <CardHeader className="border-border flex flex-row items-center justify-between space-y-0 border-b px-5 py-4 sm:px-6">
+      <div className="flex items-center justify-between gap-2">
         <div>
-          <CardTitle className="text-foreground text-base font-bold tracking-tight sm:text-lg">
+          <h2 className="text-foreground text-base font-bold tracking-tight sm:text-lg">
             Recent Activity
-          </CardTitle>
-          <CardDescription className="text-muted-foreground mt-0.5 text-xs sm:text-sm">
+          </h2>
+          <p className="text-muted-foreground mt-0.5 text-xs sm:text-sm">
             Your latest purchases and wallet activities.
-          </CardDescription>
+          </p>
         </div>
 
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          className="text-foreground hover:bg-muted hover:text-primary-text h-8 shrink-0 gap-1 px-2.5 text-xs font-semibold"
+        <Link
+          href={ROUTES.TRANSACTIONS}
+          className="text-foreground hover:text-primary-text flex shrink-0 items-center gap-1 text-xs font-semibold transition-colors hover:underline sm:text-sm"
         >
-          <Link href={ROUTES.TRANSACTIONS}>
-            <span>View all</span>
-            <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
-          </Link>
-        </Button>
-      </CardHeader>
+          <span>View all</span>
+          <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
+        </Link>
+      </div>
 
-      <CardContent className="p-0">
+      <div>
         {displayTransactions.length === 0 ? (
           <EmptyState
             icon={Receipt}
@@ -134,7 +120,7 @@ export function RecentTransactionsCard({
             title="No transactions yet"
             description="Your append-only ledger will record all wallet funding deposits, service debits, and automatic refunds."
             bordered={false}
-            className="py-10"
+            className="py-8"
             action={
               <Button asChild size="sm" className="mt-2 text-xs">
                 <Link href={ROUTES.WALLET}>Fund Wallet</Link>
@@ -144,11 +130,12 @@ export function RecentTransactionsCard({
         ) : (
           <div>
             {/* 1. Mobile Activity List (< sm) */}
-            <div className="divide-border divide-y sm:hidden">
+            <div className="divide-border/70 divide-y sm:hidden">
               {displayTransactions.map((tx) => {
                 const isCredit = tx.direction === "credit";
                 const formattedAmount = formatCurrency(tx.amount, tx.currency);
-                const { label, Icon } = resolveTransactionIconAndLabel(tx);
+                const { label, Icon, containerClass } =
+                  resolveTransactionIconAndLabel(tx);
                 const activityTitle =
                   label === "Funding" ? "Wallet Funding" : `${label} Purchase`;
 
@@ -156,10 +143,15 @@ export function RecentTransactionsCard({
                   <Link
                     key={tx.id}
                     href={`${ROUTES.TRANSACTIONS}/${tx.id}`}
-                    className="hover:bg-muted/30 flex items-center justify-between px-4 py-3.5 transition-colors"
+                    className="hover:bg-muted/40 flex items-center justify-between rounded-lg px-1 py-3 transition-colors"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+                      <div
+                        className={cn(
+                          "flex size-10 shrink-0 items-center justify-center rounded-xl",
+                          containerClass
+                        )}
+                      >
                         <Icon className="size-4.5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
                       </div>
                       <div className="flex min-w-0 flex-col">
@@ -199,7 +191,7 @@ export function RecentTransactionsCard({
               <Table>
                 <TableHeader>
                   <TableRow className="border-border hover:bg-transparent">
-                    <TableHead className="text-muted-foreground px-6 text-[11px] font-semibold tracking-wider uppercase">
+                    <TableHead className="text-muted-foreground px-2 text-[11px] font-semibold tracking-wider uppercase">
                       Type
                     </TableHead>
                     <TableHead className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
@@ -214,7 +206,7 @@ export function RecentTransactionsCard({
                     <TableHead className="text-muted-foreground hidden text-[11px] font-semibold tracking-wider uppercase md:table-cell">
                       Date
                     </TableHead>
-                    <TableHead className="w-10 px-6"></TableHead>
+                    <TableHead className="w-10 px-2"></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -230,10 +222,10 @@ export function RecentTransactionsCard({
                     return (
                       <TableRow
                         key={tx.id}
-                        className="border-border hover:bg-muted/40 text-xs transition-colors"
+                        className="border-border/70 hover:bg-muted/40 text-xs transition-colors"
                       >
                         {/* TYPE column with square icon box */}
-                        <TableCell className="px-6 py-3.5 font-medium">
+                        <TableCell className="px-2 py-3.5 font-medium">
                           <div className="flex items-center gap-2.5">
                             <div
                               className={cn(
@@ -297,7 +289,7 @@ export function RecentTransactionsCard({
                         </TableCell>
 
                         {/* Action Chevron */}
-                        <TableCell className="px-6 py-3.5 text-right">
+                        <TableCell className="px-2 py-3.5 text-right">
                           <Link
                             href={`${ROUTES.TRANSACTIONS}/${tx.id}`}
                             aria-label={`View details for transaction ${tx.reference}`}
@@ -318,7 +310,7 @@ export function RecentTransactionsCard({
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

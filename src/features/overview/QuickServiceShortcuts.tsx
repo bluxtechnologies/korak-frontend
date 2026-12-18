@@ -99,9 +99,9 @@ export function QuickServiceShortcuts({
             >
               <Link
                 href={item.href}
-                className="group border-border bg-card hover:border-border-strong hover:bg-muted/30 focus-visible:ring-ring flex h-full flex-col items-center justify-center gap-2.5 rounded-2xl border px-2 py-4 text-center shadow-xs transition-[border-color,background-color,box-shadow] duration-200 hover:shadow-sm focus-visible:ring-2 focus-visible:outline-none sm:py-5"
+                className="group focus-visible:ring-ring flex flex-col items-center justify-start gap-2 rounded-2xl py-1 text-center transition-colors focus-visible:ring-2 focus-visible:outline-none"
               >
-                <div className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex size-10 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 sm:size-11">
+                <div className="bg-butter text-charcoal group-hover:bg-primary/25 dark:bg-primary/15 dark:text-primary dark:group-hover:bg-primary/25 flex size-12 items-center justify-center rounded-2xl transition-all duration-200 group-hover:scale-105 sm:size-14">
                   <Icon
                     className="size-5 sm:size-6"
                     strokeWidth={NAV_ICON_STROKE_WIDTH}
