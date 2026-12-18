@@ -29,24 +29,24 @@ export function BrandPageLoader({
   const isFullscreen = size === "fullscreen";
 
   const sizeClasses = {
-    sm: "w-8 h-8",
-    md: "w-[46px] h-[46px]",
-    lg: "w-16 h-16",
-    fullscreen: "w-[46px] h-[46px]",
+    sm: "w-14 h-14",
+    md: "w-24 h-24",
+    lg: "w-28 h-28",
+    fullscreen: "w-24 h-24",
   };
 
   const imageDimensions = {
-    sm: { width: 32, height: 32 },
-    md: { width: 46, height: 46 },
-    lg: { width: 64, height: 64 },
-    fullscreen: { width: 46, height: 46 },
+    sm: { width: 56, height: 56 },
+    md: { width: 96, height: 96 },
+    lg: { width: 112, height: 112 },
+    fullscreen: { width: 96, height: 96 },
   };
 
   const shadowSizes = {
-    sm: "w-6 h-1",
-    md: "w-9 h-1.5",
-    lg: "w-12 h-2",
-    fullscreen: "w-9 h-1.5",
+    sm: "w-10 h-1.5",
+    md: "w-16 h-2",
+    lg: "w-20 h-2.5",
+    fullscreen: "w-16 h-2",
   };
 
   const { width, height } = imageDimensions[size];
@@ -68,23 +68,14 @@ export function BrandPageLoader({
       {/* Floating Favicon & Synchronized Floor Shadow */}
       <div className="relative flex flex-col items-center justify-center">
         <div className={cn("relative flex items-center justify-center", sizeClasses[size])}>
-          {/* Light Theme Favicon */}
+          {/* KORAK Geometric Mark (korak-7) */}
           <Image
-            src="/logos/favicon-primary.png"
+            src="/logos/korak-7.png"
             alt="Korak Digitals"
             width={width}
             height={height}
             priority
-            className="loader-favicon h-full w-full object-contain dark:hidden"
-          />
-          {/* Dark Theme Favicon */}
-          <Image
-            src="/logos/favicon-light.png"
-            alt="Korak Digitals"
-            width={width}
-            height={height}
-            priority
-            className="loader-favicon hidden h-full w-full object-contain dark:block"
+            className="loader-favicon h-full w-full object-contain"
           />
         </div>
 

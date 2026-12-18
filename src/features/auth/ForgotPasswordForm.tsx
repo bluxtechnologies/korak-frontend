@@ -65,8 +65,8 @@ export function ForgotPasswordForm() {
   if (isSubmitted) {
     return (
       <div className="space-y-5" role="status" aria-live="polite">
-        <Alert variant="info" className="flex items-start gap-2 border-primary/20 bg-primary/5">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+        <Alert variant="info" className="flex items-start gap-2 border-primary/30 bg-butter/40 dark:bg-primary/10">
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-charcoal dark:text-primary" aria-hidden />
           <div className="text-sm">
             <p className="font-medium text-foreground">Check your email</p>
             <p className="text-muted-foreground mt-1 text-xs leading-relaxed">

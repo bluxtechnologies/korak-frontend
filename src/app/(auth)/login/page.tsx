@@ -16,7 +16,7 @@ export default function LoginPage() {
     <AuthGuestGuard>
       {/* Page heading */}
       <div className="mb-6 space-y-1.5 text-left">
-        <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl text-balance">
+        <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-[28px] text-balance">
           Welcome back
         </h1>
         <p className="text-muted-foreground text-sm text-pretty">

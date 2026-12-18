@@ -188,7 +188,7 @@ export function LoginForm() {
         </div>
 
         <SubmitButton
-          className="h-11 w-full font-medium"
+          className="h-12 w-full rounded-lg text-sm font-semibold sm:text-base"
           loadingText="Signing in…"
         >
           <span>Sign in</span>
@@ -201,7 +201,7 @@ export function LoginForm() {
             <div className="border-border w-full border-t" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">
+            <span className="bg-background md:bg-card px-3 text-muted-foreground">
               Or continue with
             </span>
           </div>
@@ -213,14 +213,14 @@ export function LoginForm() {
         <p className="text-muted-foreground mt-6 text-center text-xs leading-relaxed">
           By signing in, you agree to our{" "}
           <Link
-            href="#"
+            href={ROUTES.TERMS}
             className="hover:text-foreground underline underline-offset-4"
           >
             Terms of Service
           </Link>{" "}
           and{" "}
           <Link
-            href="#"
+            href={ROUTES.PRIVACY}
             className="hover:text-foreground underline underline-offset-4"
           >
             Privacy Policy
