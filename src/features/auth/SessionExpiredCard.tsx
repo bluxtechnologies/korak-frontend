@@ -4,7 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ROUTES } from "@/config/navigation";
-import { Clock } from "lucide-react";
+import { SessionExpiredIllustration } from "@/components/shared/KorakIllustrations";
+import { Button } from "@/components/ui/button";
 import { getSafeRedirectPath } from "./LoginForm";
 
 export interface SessionExpiredCardProps {
@@ -23,9 +24,13 @@ export function SessionExpiredCard({ initialIntended }: SessionExpiredCardProps)
 
   return (
     <div className="space-y-6 text-center" role="region" aria-label="Session expired notification">
-      {/* Icon badge */}
-      <div className="bg-muted text-muted-foreground mx-auto flex size-12 items-center justify-center rounded-full">
-        <Clock className="size-6 text-primary" aria-hidden />
+      {/* Custom SVG illustration */}
+      <div className="relative mx-auto flex w-fit items-center justify-center">
+        <div
+          aria-hidden="true"
+          className="korak-glow-breathe absolute inset-2 rounded-full bg-primary/20 blur-xl"
+        />
+        <SessionExpiredIllustration className="korak-float relative w-32" />
       </div>
 
       <div className="space-y-2">
@@ -47,12 +52,9 @@ export function SessionExpiredCard({ initialIntended }: SessionExpiredCardProps)
       )}
 
       <div className="space-y-3 pt-2">
-        <Link
-          href={loginHref}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring block w-full rounded-md py-2.5 text-center text-sm font-medium transition-colors focus-visible:ring-1 focus-visible:outline-none"
-        >
-          Sign in again
-        </Link>
+        <Button asChild className="w-full">
+          <Link href={loginHref}>Sign in again</Link>
+        </Button>
 
         <Link
           href="/"

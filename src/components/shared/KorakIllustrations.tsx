@@ -198,3 +198,150 @@ export function SecurityShieldIllustration({ className }: IllustrationProps) {
     </svg>
   );
 }
+
+export function ConnectionLostIllustration({ className }: IllustrationProps) {
+  return (
+    <svg
+      viewBox="0 0 220 148"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={cn("h-auto w-44", className)}
+      aria-hidden="true"
+    >
+      <path
+        d="M34 94C28 58 58 24 114 24C170 24 196 58 188 94C180 126 144 134 108 134C72 134 40 126 34 94Z"
+        fill="var(--butter)"
+      />
+      {/* Signal arcs */}
+      <path
+        d="M74 56C94 40 126 40 146 56"
+        stroke="#F5C400"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M88 70C100 60 120 60 132 70"
+        stroke="#F5C400"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      {/* Disconnected node */}
+      <rect
+        x="74"
+        y="80"
+        width="72"
+        height="42"
+        rx="12"
+        fill="#1A1A1A"
+        stroke="#383838"
+        strokeWidth="2"
+      />
+      <circle cx="110" cy="101" r="10" fill="#F5C400" />
+      <path
+        d="M106 97L114 105M114 97L106 105"
+        stroke="#141416"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      {/* Disconnected cable slash */}
+      <path
+        d="M66 44L154 122"
+        stroke="#EF4444"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function SessionExpiredIllustration({ className }: IllustrationProps) {
+  return (
+    <svg
+      viewBox="0 0 180 140"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={cn("h-auto w-36", className)}
+      aria-hidden="true"
+    >
+      <circle cx="90" cy="70" r="54" fill="var(--butter)" />
+      <circle
+        cx="90"
+        cy="70"
+        r="36"
+        fill="#1A1A1A"
+        stroke="#F5C400"
+        strokeWidth="3"
+      />
+      <path
+        d="M90 50V72L104 80"
+        stroke="#F5C400"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="90" cy="72" r="4" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+export function ForbiddenIllustration({ className }: IllustrationProps) {
+  return (
+    <svg
+      viewBox="0 0 180 140"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={cn("h-auto w-36", className)}
+      aria-hidden="true"
+    >
+      <circle cx="90" cy="70" r="54" fill="var(--butter)" />
+      <rect
+        x="58"
+        y="62"
+        width="64"
+        height="50"
+        rx="12"
+        fill="#1A1A1A"
+        stroke="#F5C400"
+        strokeWidth="3"
+      />
+      <path
+        d="M72 62V48C72 38.059 80.059 30 90 30C99.941 30 108 38.059 108 48V62"
+        stroke="#1A1A1A"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
+      <circle cx="90" cy="87" r="8" fill="#F5C400" />
+    </svg>
+  );
+}
+
+export function ErrorStateIllustration({ className }: IllustrationProps) {
+  return (
+    <svg
+      viewBox="0 0 180 132"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={cn("h-auto w-36", className)}
+      aria-hidden="true"
+    >
+      <path
+        d="M32 70C32 42 56 22 90 22C124 22 148 42 148 70C148 98 124 114 90 114C56 114 32 98 32 70Z"
+        fill="var(--butter)"
+      />
+      <path
+        d="M90 30L132 102H48L90 30Z"
+        fill="#1A1A1A"
+        stroke="#F5C400"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M90 56V76"
+        stroke="#F5C400"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <circle cx="90" cy="87" r="3" fill="#F5C400" />
+    </svg>
+  );
+}

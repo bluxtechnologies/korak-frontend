@@ -1,5 +1,6 @@
 import * as React from "react";
 import { AlertCircle } from "lucide-react";
+import { ErrorStateIllustration } from "@/components/shared/KorakIllustrations";
 import { Button } from "@/components/ui/button";
 import { getSafeErrorMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,8 @@ export interface ErrorStateProps extends React.HTMLAttributes<HTMLDivElement> {
   isRetrying?: boolean;
   /** Renders a 1px neutral card border around the error panel */
   bordered?: boolean;
+  /** Optional custom illustration (defaults to ErrorStateIllustration when bordered) */
+  illustration?: React.ReactNode;
 }
 
 export function ErrorState({
@@ -27,6 +30,7 @@ export function ErrorState({
   retryLabel = "Try again",
   isRetrying = false,
   bordered = true,
+  illustration,
   className,
   ...props
 }: ErrorStateProps) {
@@ -43,12 +47,25 @@ export function ErrorState({
       )}
       {...props}
     >
-      <div
-        aria-hidden="true"
-        className="border-destructive-border bg-destructive-surface text-destructive mb-4 flex h-12 w-12 items-center justify-center rounded-lg border"
-      >
-        <AlertCircle className="h-5 w-5" strokeWidth={2} />
-      </div>
+      {illustration !== undefined ? (
+        illustration && (
+          <div aria-hidden="true" className="mb-4">
+            {illustration}
+          </div>
+        )
+      ) : bordered ? (
+        <div aria-hidden="true" className="relative mb-4 flex items-center justify-center">
+          <div className="korak-glow-breathe absolute inset-2 rounded-full bg-primary/15 blur-xl" />
+          <ErrorStateIllustration className="relative w-32" />
+        </div>
+      ) : (
+        <div
+          aria-hidden="true"
+          className="border-destructive-border bg-destructive-surface text-destructive mb-4 flex h-12 w-12 items-center justify-center rounded-lg border"
+        >
+          <AlertCircle className="h-5 w-5" strokeWidth={2} />
+        </div>
+      )}
 
       <h3 className="text-foreground text-base font-semibold">{title}</h3>
 

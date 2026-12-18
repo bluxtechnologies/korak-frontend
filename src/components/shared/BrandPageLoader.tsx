@@ -21,32 +21,32 @@ export interface BrandPageLoaderProps
  */
 export function BrandPageLoader({
   size = "md",
-  message = "Loading your workspace…",
-  showWordmark = true,
+  message: _message,
+  showWordmark: _showWordmark = false,
   className,
   ...props
 }: BrandPageLoaderProps) {
   const isFullscreen = size === "fullscreen";
 
   const sizeClasses = {
-    sm: "w-14 h-14",
-    md: "w-24 h-24",
-    lg: "w-28 h-28",
-    fullscreen: "w-24 h-24",
+    sm: "w-10 h-10",
+    md: "w-16 h-16",
+    lg: "w-20 h-20",
+    fullscreen: "w-16 h-16",
   };
 
   const imageDimensions = {
-    sm: { width: 56, height: 56 },
-    md: { width: 96, height: 96 },
-    lg: { width: 112, height: 112 },
-    fullscreen: { width: 96, height: 96 },
+    sm: { width: 40, height: 40 },
+    md: { width: 64, height: 64 },
+    lg: { width: 80, height: 80 },
+    fullscreen: { width: 64, height: 64 },
   };
 
   const shadowSizes = {
-    sm: "w-10 h-1.5",
-    md: "w-16 h-2",
-    lg: "w-20 h-2.5",
-    fullscreen: "w-16 h-2",
+    sm: "w-8 h-1",
+    md: "w-12 h-1.5",
+    lg: "w-14 h-2",
+    fullscreen: "w-12 h-1.5",
   };
 
   const { width, height } = imageDimensions[size];
@@ -87,22 +87,6 @@ export function BrandPageLoader({
             shadowSizes[size]
           )}
         />
-      </div>
-
-      {/* Brand Wordmark & Dynamic Status Message */}
-      <div className="mt-5 space-y-1 text-center">
-        {showWordmark && (
-          <div className="flex items-center justify-center gap-2">
-            <span className="font-bold text-sm tracking-widest uppercase text-foreground">
-              Korak Digitals
-            </span>
-          </div>
-        )}
-        {message && (
-          <p className="text-muted-foreground text-xs font-medium tracking-wide">
-            {message}
-          </p>
-        )}
       </div>
 
       {/* Keyframe Styles for Floating Bounce & Ground Shadow */}

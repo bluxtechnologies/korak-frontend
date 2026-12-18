@@ -318,7 +318,7 @@ function SidebarInner({
               aria-label="Korak Digitals Overview"
               className="flex items-center gap-2.5 rounded-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2"
             >
-              <BrandLogoImage className="h-8 w-auto max-w-[150px]" priority alt="Korak Digitals" />
+              <BrandLogoImage className="h-10 w-auto max-w-[170px]" priority alt="Korak Digitals" />
               <span className="sr-only">Korak Digitals</span>
             </Link>
             {showCollapseToggle && (
@@ -346,7 +346,7 @@ function SidebarInner({
               aria-label="Korak Digitals Overview"
               className="rounded-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2"
             >
-              <BrandLogoIcon className="size-8" priority alt="Korak Digitals" />
+              <BrandLogoIcon className="size-9" priority alt="Korak Digitals" />
               <span className="sr-only">Korak Digitals</span>
             </Link>
             {showCollapseToggle && (

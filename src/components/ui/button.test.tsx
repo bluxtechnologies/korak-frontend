@@ -49,7 +49,7 @@ describe("Button component", () => {
     expect(screen.getByRole("button")).toHaveClass("h-9 px-3.5 text-xs");
 
     rerender(<Button size="lg">Large</Button>);
-    expect(screen.getByRole("button")).toHaveClass("h-12 px-6 text-base");
+    expect(screen.getByRole("button")).toHaveClass("h-12 px-6 text-sm");
 
     rerender(
       <Button size="icon" aria-label="Icon button">

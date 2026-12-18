@@ -3,27 +3,22 @@ import { render, screen } from "@testing-library/react";
 import { BrandPageLoader } from "./BrandPageLoader";
 
 describe("BrandPageLoader", () => {
-  it("renders with default status role and accessible label", () => {
+  it("renders with default status role, accessible label, and no visible text", () => {
     render(<BrandPageLoader />);
 
     const loader = screen.getByRole("status", {
       name: "Loading Korak Digitals",
     });
     expect(loader).toBeInTheDocument();
-    expect(screen.getByText("Korak Digitals")).toBeInTheDocument();
-    expect(screen.getByText("Loading your workspace…")).toBeInTheDocument();
-  });
-
-  it("renders custom message when provided", () => {
-    render(<BrandPageLoader message="Authenticating session…" />);
-
-    expect(screen.getByText("Authenticating session…")).toBeInTheDocument();
-  });
-
-  it("renders without wordmark when showWordmark is false", () => {
-    render(<BrandPageLoader showWordmark={false} />);
-
     expect(screen.queryByText("Korak Digitals")).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading your workspace…")).not.toBeInTheDocument();
+  });
+
+  it("renders the korak-7 logo image", () => {
+    render(<BrandPageLoader />);
+
+    const img = screen.getByAltText("Korak Digitals");
+    expect(img).toBeInTheDocument();
   });
 
   it("applies fullscreen styling when size is fullscreen", () => {

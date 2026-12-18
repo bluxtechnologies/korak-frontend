@@ -93,6 +93,7 @@ describe("ConnectionLostView", () => {
     const user = userEvent.setup();
     mockParams = { reason: "slow", from: "/overview" };
     vi.mocked(checkBackendHealth).mockRejectedValueOnce(new Error("timeout"));
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("offline"));
 
     renderView(<ConnectionLostView />);
 
@@ -100,6 +101,7 @@ describe("ConnectionLostView", () => {
 
     expect(await screen.findByTestId("connection-retry-alert")).toBeInTheDocument();
     expect(mockReplace).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
   });
 
   it("blocks open redirect in ?from and falls back to /overview", async () => {

@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ShieldAlert, ArrowLeft, Home } from "lucide-react";
+import { ArrowLeft, Home } from "lucide-react";
+import { ForbiddenIllustration } from "@/components/shared/KorakIllustrations";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/navigation";
 
@@ -27,8 +28,12 @@ export function ForbiddenCard({
       aria-label="Access denied notice"
       className={`mx-auto flex max-w-md flex-col items-center justify-center p-8 text-center ${className ?? ""}`}
     >
-      <div className="bg-destructive/10 text-destructive mb-4 flex size-14 items-center justify-center rounded-full">
-        <ShieldAlert className="size-7" aria-hidden="true" />
+      <div className="relative mb-4 flex items-center justify-center">
+        <div
+          aria-hidden="true"
+          className="korak-glow-breathe absolute inset-2 rounded-full bg-primary/20 blur-xl"
+        />
+        <ForbiddenIllustration className="korak-float relative w-32" />
       </div>
 
       <h1 className="text-foreground text-2xl font-bold tracking-tight">

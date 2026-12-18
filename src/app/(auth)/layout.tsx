@@ -74,7 +74,7 @@ export default function AuthLayout({
                 aria-label="Korak Digitals home"
               >
                 <BrandLogoImage
-                  className="h-8 w-auto sm:h-9"
+                  className="h-10 w-auto sm:h-12"
                   priority
                   alt="Korak Digitals"
                 />

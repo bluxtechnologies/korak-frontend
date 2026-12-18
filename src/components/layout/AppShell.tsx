@@ -100,7 +100,7 @@ export function AppShell({
         aria-label="Korak Digitals Home"
         className="focus-visible:ring-ring flex items-center gap-2 rounded-md focus-visible:ring-1 focus-visible:outline-none md:hidden"
       >
-        <BrandLogoIcon className="h-7 w-7 shrink-0" />
+        <BrandLogoIcon className="h-9 w-9 shrink-0" />
         <span className="text-foreground text-sm font-semibold tracking-tight">
           Korak Digitals
         </span>

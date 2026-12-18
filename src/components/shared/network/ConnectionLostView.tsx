@@ -6,13 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
-  CheckCircle2,
   Loader2,
   RefreshCw,
-  WifiLow,
-  WifiOff,
 } from "lucide-react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
+import {
+  ConnectionLostIllustration,
+  SecurityShieldIllustration,
+} from "@/components/shared/KorakIllustrations";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { showToast } from "@/components/ui/sonner";
@@ -189,58 +190,67 @@ export function ConnectionLostView({
 
   return (
     <div
-      className="text-foreground relative flex min-h-screen flex-col justify-between p-6 sm:p-10"
+      className="bg-muted-surface text-foreground relative flex min-h-screen flex-col justify-between overflow-hidden p-6 sm:p-10"
       data-testid="connection-lost-view"
     >
+      {/* Ambient golden-yellow & butter radial glows + subtle geometric dot pattern */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="animate-auth-orb-pulse absolute -top-28 right-1/4 size-96 rounded-full bg-primary/15 blur-3xl dark:bg-primary/10" />
+        <div className="animate-auth-orb-drift absolute -bottom-32 left-1/4 size-96 rounded-full bg-butter/70 blur-3xl dark:bg-primary/10" />
+        <svg
+          className="absolute inset-0 h-full w-full opacity-[0.045] dark:opacity-[0.05]"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <pattern
+              id="korak-connection-lost-dots"
+              width="24"
+              height="24"
+              patternUnits="userSpaceOnUse"
+            >
+              <circle cx="2" cy="2" r="1.25" fill="currentColor" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#korak-connection-lost-dots)" />
+        </svg>
+      </div>
+
       {/* Top header with Brand Logo & Theme Toggle */}
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between">
         <BrandLogo href={ROUTES.HOME} variant="full" size="sm" />
-        <ThemeToggle className="border-border/70 bg-background hover:bg-muted/70 size-9 rounded-[10px] border" />
+        <ThemeToggle className="border-border bg-card hover:bg-muted size-9 rounded-lg border shadow-xs transition-colors" />
       </header>
 
       {/* Main Centered Recovery Card */}
-      <main className="mx-auto my-auto w-full max-w-md py-10">
-        <div className="border-border bg-card space-y-6 rounded-2xl border p-6 text-center shadow-sm sm:p-8">
-          {/* Status Icon + Text-only Badge (Doc 05: no dots inside badges) */}
-          <div className="flex flex-col items-center gap-3">
-            <div
-              className={
-                isRestored
-                  ? "flex size-12 items-center justify-center rounded-[10px] border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                  : isSlowContext
-                    ? "flex size-12 items-center justify-center rounded-[10px] border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                    : "bg-destructive/10 text-destructive border-destructive/20 flex size-12 items-center justify-center rounded-[10px] border"
-              }
-            >
-              {isRestored ? (
-                <CheckCircle2
-                  className="size-6"
-                  strokeWidth={NAV_ICON_STROKE_WIDTH}
-                  aria-hidden="true"
-                />
-              ) : isSlowContext ? (
-                <WifiLow
-                  className="size-6"
-                  strokeWidth={NAV_ICON_STROKE_WIDTH}
-                  aria-hidden="true"
-                />
-              ) : (
-                <WifiOff
-                  className="size-6"
-                  strokeWidth={NAV_ICON_STROKE_WIDTH}
-                  aria-hidden="true"
-                />
-              )}
+      <main className="hero-animate-headline relative z-10 mx-auto my-auto w-full max-w-md py-8">
+        <div className="border-border bg-card space-y-6 rounded-[20px] border p-6 text-center shadow-lg sm:p-8">
+          {/* Status SVG Illustration + Badge */}
+          <div className="relative flex flex-col items-center gap-3">
+            <div className="relative flex items-center justify-center">
+              <div
+                aria-hidden="true"
+                className="korak-glow-breathe absolute inset-2 rounded-full bg-primary/20 blur-xl"
+              />
+              <div className="korak-float relative">
+                {isRestored ? (
+                  <SecurityShieldIllustration className="w-32" />
+                ) : (
+                  <ConnectionLostIllustration className="w-40" />
+                )}
+              </div>
             </div>
 
             <span
               data-testid="connection-status-badge"
               className={
                 isRestored
-                  ? "rounded-[10px] border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400"
+                  ? "rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400"
                   : isSlowContext
-                    ? "rounded-[10px] border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300"
-                    : "border-destructive/30 bg-destructive/10 text-destructive rounded-[10px] border px-2.5 py-0.5 text-xs font-semibold"
+                    ? "rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300"
+                    : "border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-2.5 py-0.5 text-xs font-semibold"
               }
             >
               {statusLabel}
@@ -274,18 +284,6 @@ export function ConnectionLostView({
               <span>{retryFeedback}</span>
             </div>
           )}
-
-          {/* Quick Troubleshooting Context */}
-          <div className="border-border bg-muted/40 space-y-2 rounded-[10px] border p-4 text-left">
-            <p className="text-foreground text-xs font-semibold">
-              Things to check
-            </p>
-            <ul className="text-muted-foreground space-y-1.5 text-xs leading-relaxed">
-              <li>• Confirm mobile data or Wi-Fi is turned on and has signal.</li>
-              <li>• Try switching between Wi-Fi and mobile data if congested.</li>
-              <li>• Pause any unstable VPN or proxy and tap Try again.</li>
-            </ul>
-          </div>
 
           {/* Recovery Actions */}
           <div className="space-y-2.5 pt-1">
@@ -344,7 +342,7 @@ export function ConnectionLostView({
       </main>
 
       {/* Footer */}
-      <footer className="text-muted-foreground text-center text-xs">
+      <footer className="text-muted-foreground relative z-10 text-center text-xs">
         &copy; 2026 Korak Digitals. All rights reserved.
       </footer>
     </div>

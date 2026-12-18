@@ -17,11 +17,14 @@ describe("AppPageLoader", () => {
     vi.useRealTimers();
   });
 
-  it("renders on initial mount with the brand page loader and Korak Digitals wordmark", () => {
+  it("renders on initial mount with the brand page loader", () => {
     render(<AppPageLoader initialDurationMs={300} />);
     const loader = screen.getByTestId("app-page-loader");
     expect(loader).toBeInTheDocument();
-    expect(loader).toHaveTextContent(/korak digitals/i);
+    expect(
+      screen.getByRole("status", { name: "Loading Korak Digitals" })
+    ).toBeInTheDocument();
+    expect(screen.getByAltText("Korak Digitals")).toBeInTheDocument();
   });
 
   it("fades out and unmounts after initialDurationMs has elapsed", () => {
