@@ -3,10 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { showToast } from "@/components/ui/sonner";
 import { BrandPageLoader } from "@/components/shared/BrandPageLoader";
+import { ErrorStateIllustration } from "@/components/shared/KorakIllustrations";
 import { ROUTES } from "@/config/navigation";
 import { AppShell, type AppShellProps } from "./AppShell";
 import type { AuthUser } from "@/features/auth/api";
@@ -82,36 +83,46 @@ export function DashboardShell({
   const verifyClientSession = React.useCallback(async () => {
     setVerifyError(null);
     setIsVerifying(true);
-    try {
-      const verified = await getMe();
-      if (!verified || !verified.id) {
-        throw new ApiClientError(
-          "Unable to verify your session.",
-          502,
-          "invalid_api_response"
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const verified = await getMe();
+        if (!verified || !verified.id) {
+          throw new ApiClientError(
+            "Unable to verify your session.",
+            502,
+            "invalid_api_response"
+          );
+        }
+        setClientUser(verified);
+        setIsVerifying(false);
+        return;
+      } catch (err: unknown) {
+        if (err instanceof ApiClientError) {
+          if (err.status === 401) {
+            const intended = encodeURIComponent(pathname || ROUTES.OVERVIEW);
+            router.replace(`${ROUTES.SESSION_EXPIRED}?intended=${intended}`);
+            return;
+          }
+          if (err.status === 423) {
+            router.replace(ROUTES.LOGIN);
+            return;
+          }
+          if (err.status === 429 && attempt === 0) {
+            const waitSec = Math.min(Math.max(err.retryAfter ?? 1.5, 1), 3);
+            await new Promise((resolve) => setTimeout(resolve, waitSec * 1000));
+            continue;
+          }
+        }
+        setVerifyError(
+          getSafeErrorMessage(
+            err,
+            "Unable to verify your session right now. Please check your connection and try again."
+          )
         );
+        setIsVerifying(false);
+        return;
       }
-      setClientUser(verified);
-      setIsVerifying(false);
-    } catch (err: unknown) {
-      if (err instanceof ApiClientError) {
-        if (err.status === 401) {
-          const intended = encodeURIComponent(pathname || ROUTES.OVERVIEW);
-          router.replace(`${ROUTES.SESSION_EXPIRED}?intended=${intended}`);
-          return;
-        }
-        if (err.status === 423) {
-          router.replace(ROUTES.LOGIN);
-          return;
-        }
-      }
-      setVerifyError(
-        getSafeErrorMessage(
-          err,
-          "Unable to verify your session right now. Please check your connection and try again."
-        )
-      );
-      setIsVerifying(false);
     }
   }, [pathname, router]);
 
@@ -127,30 +138,45 @@ export function DashboardShell({
     if (verifyError && !isVerifying) {
       return (
         <div
-          className="flex min-h-screen flex-col items-center justify-center p-6 text-center"
+          className="bg-muted-surface relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-6 text-center"
           data-testid="session-verify-error"
         >
-          <div className="bg-destructive/10 text-destructive mx-auto mb-4 flex size-12 items-center justify-center rounded-full">
-            <AlertCircle className="size-6" aria-hidden="true" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            <div className="animate-auth-orb-pulse absolute -top-28 right-1/4 size-80 rounded-full bg-primary/15 blur-3xl dark:bg-primary/10" />
+            <div className="animate-auth-orb-drift absolute -bottom-28 left-1/4 size-80 rounded-full bg-butter/70 blur-3xl dark:bg-primary/10" />
           </div>
-          <h1 className="text-foreground text-xl font-semibold tracking-tight">
-            Unable to load your workspace
-          </h1>
-          <p className="text-muted-foreground mt-2 max-w-md text-sm">
-            {verifyError}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Button
-              type="button"
-              onClick={() => void verifyClientSession()}
-              className="inline-flex items-center gap-2"
-            >
-              <RefreshCw className="size-4" aria-hidden="true" />
-              <span>Try Again</span>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href={ROUTES.LOGIN}>Back to Sign In</Link>
-            </Button>
+
+          <div className="hero-animate-headline relative z-10 w-full max-w-md rounded-[20px] border border-border bg-card p-6 shadow-lg sm:p-8">
+            <div className="relative mx-auto mb-5 flex w-fit items-center justify-center">
+              <div
+                aria-hidden="true"
+                className="korak-glow-breathe absolute inset-2 rounded-full bg-primary/20 blur-xl"
+              />
+              <ErrorStateIllustration className="korak-float relative w-32" />
+            </div>
+
+            <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
+              Unable to load your workspace
+            </h1>
+            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+              {verifyError}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Button
+                type="button"
+                onClick={() => void verifyClientSession()}
+                className="inline-flex items-center gap-2"
+              >
+                <RefreshCw className="size-4" aria-hidden="true" />
+                <span>Try Again</span>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href={ROUTES.LOGIN}>Back to Sign In</Link>
+              </Button>
+            </div>
           </div>
         </div>
       );
