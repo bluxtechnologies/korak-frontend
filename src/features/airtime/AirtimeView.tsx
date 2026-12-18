@@ -46,7 +46,7 @@ export function AirtimeView({ className }: AirtimeViewProps) {
         </Link>
 
         <div className="flex items-center gap-3.5">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-[12px] border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-[12px] border border-primary/30 bg-butter text-charcoal dark:bg-primary/15 dark:text-primary">
             <Smartphone className="size-5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
           </div>
           <div>

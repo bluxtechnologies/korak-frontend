@@ -314,7 +314,7 @@ export function MenuView({
               className="hover:bg-muted/50 focus-visible:ring-ring flex w-full items-center justify-between gap-3 p-3.5 text-left transition-colors focus-visible:ring-1 focus-visible:outline-none cursor-pointer"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <div className="border-border bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-md border">
+                <div className="border-primary/30 bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex size-9 shrink-0 items-center justify-center rounded-lg border">
                   <Download
                     className="size-4.5 shrink-0"
                     strokeWidth={NAV_ICON_STROKE_WIDTH}

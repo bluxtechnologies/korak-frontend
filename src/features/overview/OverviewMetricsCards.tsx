@@ -19,7 +19,7 @@ export function OverviewMetricsCards({ metrics }: OverviewMetricsCardsProps) {
       <Card className="rounded-2xl border-border/80 p-5 shadow-xs flex flex-col justify-between hover:border-border transition-all">
         <CardContent className="p-0 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-butter text-charcoal dark:bg-primary/15 dark:text-primary">
               <Hash className="size-4.5" />
             </div>
             <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
@@ -53,7 +53,7 @@ export function OverviewMetricsCards({ metrics }: OverviewMetricsCardsProps) {
       <Card className="rounded-2xl border-border/80 p-5 shadow-xs flex flex-col justify-between hover:border-border transition-all">
         <CardContent className="p-0 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-butter text-charcoal dark:bg-primary/15 dark:text-primary">
               <PackageCheck className="size-4.5" />
             </div>
             <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">

@@ -9,17 +9,26 @@ export interface BrandLogoProps {
   size?: "sm" | "md" | "lg" | "xl";
   href?: string;
   variant?: "inline" | "full";
+  tone?: "auto" | "light" | "dark" | "gold";
   priority?: boolean;
 }
+
+const ICON_SRC = {
+  gold: "/logos/korak-7.png",
+  charcoal: "/logos/korak-8.png",
+  white: "/logos/korak-9.png",
+} as const;
 
 export function BrandLogoIcon({
   className,
   priority = false,
   alt = "Korak Digitals icon",
+  tone = "gold",
 }: {
   className?: string;
   priority?: boolean;
   alt?: string;
+  tone?: keyof typeof ICON_SRC;
 }) {
   return (
     <span
@@ -29,20 +38,12 @@ export function BrandLogoIcon({
       )}
     >
       <Image
-        src="/logos/favicon-primary.png"
+        src={ICON_SRC[tone]}
         alt={alt}
         width={48}
-        height={32}
+        height={48}
         priority={priority}
-        className="h-full w-full object-contain dark:hidden"
-      />
-      <Image
-        src="/logos/favicon-light.png"
-        alt={alt}
-        width={48}
-        height={32}
-        priority={priority}
-        className="hidden h-full w-full object-contain dark:block"
+        className="h-full w-full object-contain"
       />
     </span>
   );
@@ -52,10 +53,12 @@ export function BrandLogoImage({
   className,
   priority = false,
   alt = "Korak Digitals",
+  tone = "auto",
 }: {
   className?: string;
   priority?: boolean;
   alt?: string;
+  tone?: "auto" | "light" | "dark" | "gold";
 }) {
   return (
     <span
@@ -64,22 +67,41 @@ export function BrandLogoImage({
         className ?? "aspect-[3/1] h-8 w-auto"
       )}
     >
-      <Image
-        src="/logos/logo-primary.png"
-        alt={alt}
-        width={216}
-        height={72}
-        priority={priority}
-        className="h-full w-auto object-contain dark:hidden"
-      />
-      <Image
-        src="/logos/logo-light.png"
-        alt={alt}
-        width={216}
-        height={72}
-        priority={priority}
-        className="hidden h-full w-auto object-contain dark:block"
-      />
+      {tone === "auto" ? (
+        <>
+          <Image
+            src="/logos/korak-1.png"
+            alt={alt}
+            width={216}
+            height={72}
+            priority={priority}
+            className="h-full w-auto object-contain dark:hidden"
+          />
+          <Image
+            src="/logos/korak-5.png"
+            alt={alt}
+            width={216}
+            height={72}
+            priority={priority}
+            className="hidden h-full w-auto object-contain dark:block"
+          />
+        </>
+      ) : (
+        <Image
+          src={
+            tone === "dark"
+              ? "/logos/korak-5.png"
+              : tone === "gold"
+                ? "/logos/korak-3.png"
+                : "/logos/korak-1.png"
+          }
+          alt={alt}
+          width={216}
+          height={72}
+          priority={priority}
+          className="h-full w-auto object-contain"
+        />
+      )}
     </span>
   );
 }
@@ -90,6 +112,7 @@ export function BrandLogo({
   size = "md",
   href = "/",
   variant = "inline",
+  tone = "auto",
   priority = false,
 }: BrandLogoProps) {
   const sizeClasses = {
@@ -116,7 +139,7 @@ export function BrandLogo({
   const content =
     variant === "full" ? (
       <div className={cn("inline-flex items-center", className)}>
-        <BrandLogoImage className={fullLogoSizes[size]} priority={priority} />
+        <BrandLogoImage className={fullLogoSizes[size]} priority={priority} tone={tone} />
         <span className="sr-only">Korak Digitals</span>
       </div>
     ) : (

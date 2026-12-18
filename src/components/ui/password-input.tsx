@@ -33,7 +33,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           type={showPassword ? "text" : "password"}
           disabled={disabled}
           className={cn(
-            "border-input text-foreground placeholder:text-muted-foreground aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/20 flex h-11 w-full rounded-md border bg-transparent py-2.5 pr-11 pl-4 text-base sm:text-sm shadow-none transition-[border-color,box-shadow,color] duration-150 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+            "border-input bg-card text-foreground placeholder:text-muted-foreground aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/20 flex h-11 w-full rounded-md border py-2.5 pr-11 pl-4 text-base sm:text-sm shadow-xs transition-[border-color,box-shadow,color] duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-primary/20 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           {...props}

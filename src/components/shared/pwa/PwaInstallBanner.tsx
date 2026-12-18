@@ -36,7 +36,7 @@ export function PwaInstallBanner({ className }: PwaInstallBannerProps) {
       )}
     >
       <div className="flex min-w-0 items-start gap-3 sm:items-center">
-        <div className="bg-primary/10 text-primary border-primary/20 flex size-9 shrink-0 items-center justify-center rounded-[10px] border">
+        <div className="bg-butter text-charcoal border-primary/30 dark:bg-primary/15 dark:text-primary flex size-9 shrink-0 items-center justify-center rounded-[10px] border">
           <Smartphone
             className="size-4.5"
             strokeWidth={NAV_ICON_STROKE_WIDTH}

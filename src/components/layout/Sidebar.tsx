@@ -273,9 +273,9 @@ function SidebarInner({
           isActive={active}
           tooltip={item.label}
           className={cn(
-            "h-10 rounded-[5px] text-sm font-medium transition-colors",
+            "h-10 rounded-lg text-sm font-medium transition-colors duration-200",
             active
-              ? "bg-primary/10 text-primary font-semibold hover:bg-primary/15"
+              ? "bg-primary text-primary-foreground font-semibold hover:bg-primary-hover"
               : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground font-normal"
           )}
         >
@@ -288,7 +288,7 @@ function SidebarInner({
             <Icon
               className={cn(
                 "size-5 shrink-0",
-                active ? "text-primary" : "text-muted-foreground"
+                active ? "text-primary-foreground" : "text-muted-foreground"
               )}
               strokeWidth={NAV_ICON_STROKE_WIDTH}
               aria-hidden="true"

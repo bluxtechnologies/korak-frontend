@@ -97,16 +97,16 @@ export function MobileBottomNav({
               href={item.href}
               aria-current={item.isActive ? "page" : undefined}
               className={cn(
-                "relative focus-visible:ring-ring flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium transition-colors focus-visible:ring-1 focus-visible:outline-none",
+                "relative focus-visible:ring-ring flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
                 item.isActive
-                  ? "text-primary font-semibold"
+                  ? "text-charcoal font-semibold dark:text-primary"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
               {item.isActive && (
                 <motion.span
                   layoutId="mobileNavActivePill"
-                  className="absolute inset-0 -top-0.5 rounded-lg bg-primary/10 -z-10"
+                  className="bg-butter dark:bg-primary/15 absolute inset-0 -top-0.5 -z-10 rounded-lg"
                   transition={{ type: "spring", stiffness: 450, damping: 35 }}
                 />
               )}

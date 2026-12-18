@@ -82,9 +82,9 @@ describe("Sidebar Component (F5.1 & F5.2)", () => {
 
     expect(walletLink).toHaveAttribute("aria-current", "page");
     expect(walletLink).toHaveAttribute("data-active", "true");
-    expect(walletLink.className).toContain("text-primary");
+    expect(walletLink.className).toContain("text-primary-foreground");
     expect(walletLink.className).toContain("font-semibold");
-    expect(walletLink.className).toContain("bg-primary/10");
+    expect(walletLink.className).toContain("bg-primary");
 
     expect(overviewLink).not.toHaveAttribute("aria-current");
     expect(overviewLink).toHaveAttribute("data-active", "false");

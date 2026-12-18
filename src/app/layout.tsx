@@ -27,15 +27,15 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/logos/favicon-primary.png",
+        url: "/logos/korak-8.png",
         media: "(prefers-color-scheme: light)",
       },
       {
-        url: "/logos/favicon-light.png",
+        url: "/logos/korak-7.png",
         media: "(prefers-color-scheme: dark)",
       },
     ],
-    shortcut: "/logos/favicon-primary.png",
+    shortcut: "/logos/korak-7.png",
     apple: "/icons/apple-touch-icon.png",
   },
   appleWebApp: {

@@ -33,7 +33,7 @@ export function IosInstallGuideModal({
         data-testid="ios-install-guide-modal"
       >
         <DialogHeader className="space-y-2 text-left">
-          <div className="bg-primary/10 text-primary border-primary/20 flex size-10 items-center justify-center rounded-[10px] border">
+          <div className="bg-butter text-charcoal border-primary/30 dark:bg-primary/15 dark:text-primary flex size-10 items-center justify-center rounded-[10px] border">
             <Smartphone
               className="size-5"
               strokeWidth={NAV_ICON_STROKE_WIDTH}

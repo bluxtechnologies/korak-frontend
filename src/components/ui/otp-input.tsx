@@ -141,12 +141,12 @@ export function OtpInput({
           onPaste={handlePaste}
           onFocus={(e) => e.target.select()}
           className={cn(
-            "size-11 sm:size-12 rounded-md border text-center font-mono text-lg font-semibold tracking-normal shadow-none transition-colors",
-            "bg-background text-foreground",
-            "focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none",
+            "size-11 sm:size-12 rounded-lg border text-center font-mono text-lg font-bold tracking-normal shadow-xs transition-[border-color,box-shadow,color] duration-200",
+            "bg-card text-foreground",
+            "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-primary/20 focus-visible:outline-none",
             "disabled:cursor-not-allowed disabled:opacity-50",
             hasError
-              ? "border-destructive text-destructive focus-visible:border-destructive focus-visible:ring-destructive"
+              ? "border-destructive text-destructive focus-visible:border-destructive focus-visible:ring-destructive/20"
               : "border-input"
           )}
         />

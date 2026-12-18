@@ -58,7 +58,7 @@ describe("Form Controls UI Components", () => {
       render(<Textarea placeholder="Enter details" />);
       const textarea = screen.getByPlaceholderText("Enter details");
       expect(textarea).toBeInTheDocument();
-      expect(textarea).toHaveClass("min-h-[80px] rounded-md");
+      expect(textarea).toHaveClass("min-h-[96px] rounded-md");
 
       await user.type(textarea, "Line 1\nLine 2");
       expect(textarea).toHaveValue("Line 1\nLine 2");

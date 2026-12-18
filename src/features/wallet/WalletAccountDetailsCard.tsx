@@ -148,7 +148,7 @@ export function WalletAccountDetailsCard({
       >
         {/* Header */}
         <div className="flex items-center gap-2.5 pb-4 border-b border-border/50">
-          <div className="flex size-7 items-center justify-center rounded-[6px] bg-primary/10 text-primary">
+          <div className="flex size-7 items-center justify-center rounded-[6px] bg-butter text-charcoal dark:bg-primary/15 dark:text-primary">
             <CreditCard className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
           </div>
           <h3 className="text-sm font-bold text-foreground">

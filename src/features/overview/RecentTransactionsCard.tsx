@@ -159,7 +159,7 @@ export function RecentTransactionsCard({
                     className="hover:bg-muted/30 flex items-center justify-between px-4 py-3.5 transition-colors"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-md">
+                      <div className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
                         <Icon className="size-4.5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
                       </div>
                       <div className="flex min-w-0 flex-col">

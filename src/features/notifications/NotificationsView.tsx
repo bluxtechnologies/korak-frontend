@@ -80,14 +80,14 @@ function getNotificationTheme(notif: AppNotification): NotificationTheme {
   ) {
     return {
       icon: Smartphone,
-      badgeClass: "border-primary/20 bg-primary/10 text-primary",
+      badgeClass: "border-primary/30 bg-butter text-charcoal dark:bg-primary/15 dark:text-primary",
     };
   }
 
   if (category === "commerce" || type.includes("order")) {
     return {
       icon: ShoppingBag,
-      badgeClass: "border-primary/20 bg-primary/10 text-primary",
+      badgeClass: "border-primary/30 bg-butter text-charcoal dark:bg-primary/15 dark:text-primary",
     };
   }
 

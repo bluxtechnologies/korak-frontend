@@ -169,7 +169,7 @@ export function NumbersView({
             </CardHeader>
             <CardContent className="space-y-4 p-4 text-xs">
               <div className="flex items-start gap-3">
-                <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-[10px]">
+                <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-butter text-charcoal dark:bg-primary/20 dark:text-primary font-bold text-[10px]">
                   1
                 </div>
                 <div>
@@ -181,7 +181,7 @@ export function NumbersView({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-[10px]">
+                <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-butter text-charcoal dark:bg-primary/20 dark:text-primary font-bold text-[10px]">
                   2
                 </div>
                 <div>
@@ -193,7 +193,7 @@ export function NumbersView({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-[10px]">
+                <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-butter text-charcoal dark:bg-primary/20 dark:text-primary font-bold text-[10px]">
                   3
                 </div>
                 <div>
