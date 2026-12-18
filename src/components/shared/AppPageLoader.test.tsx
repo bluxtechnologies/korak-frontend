@@ -24,7 +24,7 @@ describe("AppPageLoader", () => {
     expect(
       screen.getByRole("status", { name: "Loading Korak Digitals" })
     ).toBeInTheDocument();
-    expect(screen.getByAltText("Korak Digitals")).toBeInTheDocument();
+    expect(screen.getAllByAltText("Korak Digitals")).toHaveLength(2);
   });
 
   it("fades out and unmounts after initialDurationMs has elapsed", () => {

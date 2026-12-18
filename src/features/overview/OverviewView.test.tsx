@@ -111,8 +111,9 @@ describe("OverviewView (F12)", () => {
 
     render(<OverviewView initialData={dataWithUser} />);
 
-    // Verify real name is displayed, and raw username is not displayed in the greeting
-    expect(screen.getByText(/Obaseki Collins/)).toBeInTheDocument();
+    // Verify first name only is displayed, and raw username is not displayed in the greeting
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/, Obaseki$/);
+    expect(screen.queryByText(/Obaseki Collins/)).not.toBeInTheDocument();
     expect(screen.queryByText(/victoriousking35/)).not.toBeInTheDocument();
   });
 
@@ -134,7 +135,7 @@ describe("OverviewView (F12)", () => {
     render(<OverviewView initialData={overviewApi.MOCK_EMPTY_OVERVIEW_DATA} />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Obaseki Collins/)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/, Obaseki$/);
     });
     expect(screen.queryByText(/victoriousking35/)).not.toBeInTheDocument();
   });

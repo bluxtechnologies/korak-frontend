@@ -87,7 +87,7 @@ describe("DashboardShell (F11.2 & F11.3)", () => {
     expect(screen.getAllByText("Amara Nwosu").length).toBeGreaterThanOrEqual(1);
   });
 
-  it("renders live dynamic wallet balance in the Topbar and provides useWallet context", () => {
+  it("renders live dynamic wallet balance through useWallet context", () => {
     render(
       <DashboardShell user={mockUser} initialWallet={mockWallet}>
         <TestConsumer />
@@ -95,11 +95,6 @@ describe("DashboardShell (F11.2 & F11.3)", () => {
     );
 
     expect(screen.getByTestId("consumer-wallet-balance")).toHaveTextContent("₦100.00");
-    const walletLinks = screen.getAllByRole("link", {
-      name: /wallet balance: ₦100\.00/i,
-    });
-    expect(walletLinks.length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("₦100.00").length).toBeGreaterThanOrEqual(1);
   });
 
   it("throws error when useAuthUser is rendered outside DashboardShell", () => {
@@ -111,62 +106,18 @@ describe("DashboardShell (F11.2 & F11.3)", () => {
     spy.mockRestore();
   });
 
-  it("executes logout flow when user clicks sign out", async () => {
-    const user = userEvent.setup();
-    mockLogout.mockResolvedValueOnce({ message: "Signed out" });
-
+  it("renders 4-destination bottom navigation inside DashboardShell", () => {
     render(
       <DashboardShell user={mockUser}>
         <div>Dashboard Content</div>
       </DashboardShell>
     );
 
-    // Open Topbar user menu
-    const menuTrigger = screen.getByRole("button", { name: /user menu/i });
-    await user.click(menuTrigger);
-
-    // Click Sign out
-    const logoutBtn = screen.getByRole("menuitem", { name: /sign out|log out/i });
-    await user.click(logoutBtn);
-
-    await waitFor(() => {
-      expect(mockLogout).toHaveBeenCalledTimes(1);
-      expect(toast.success).toHaveBeenCalledWith(
-        "Signed Out",
-        expect.objectContaining({
-          description: "You have been successfully signed out of your account.",
-        })
-      );
-      expect(mockPush).toHaveBeenCalledWith("/login");
-    });
-  }, 15000);
-
-  it("handles logout failure gracefully and still redirects to /login", async () => {
-    const user = userEvent.setup();
-    mockLogout.mockRejectedValueOnce(new Error("Network disconnect"));
-
-    render(
-      <DashboardShell user={mockUser}>
-        <div>Dashboard Content</div>
-      </DashboardShell>
-    );
-
-    const menuTrigger = screen.getByRole("button", { name: /user menu/i });
-    await user.click(menuTrigger);
-
-    const logoutBtn = screen.getByRole("menuitem", { name: /sign out|log out/i });
-    await user.click(logoutBtn);
-
-    await waitFor(() => {
-      expect(mockLogout).toHaveBeenCalledTimes(1);
-      expect(toast.error).toHaveBeenCalledWith(
-        "Session Ended",
-        expect.objectContaining({
-          description: "Your session has ended. Please sign in again to continue.",
-        })
-      );
-      expect(mockPush).toHaveBeenCalledWith("/login");
-    });
+    expect(screen.getByRole("navigation", { name: /mobile navigation/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^home$/i })).toHaveAttribute("href", "/overview");
+    expect(screen.getByRole("link", { name: /^wallet$/i })).toHaveAttribute("href", "/wallet");
+    expect(screen.getByRole("link", { name: /^transactions$/i })).toHaveAttribute("href", "/transactions");
+    expect(screen.getByRole("link", { name: /^menu$/i })).toHaveAttribute("href", "/menu");
   });
 
   it("gates protected children when SSR user is null and renders children once client getMe() verifies session", async () => {

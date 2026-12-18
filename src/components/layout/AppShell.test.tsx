@@ -8,8 +8,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("AppShell & Unified 4-Item App Navigation", () => {
-  it("renders centered app shell, topbar, main children, and no desktop sidebar", () => {
-    render(
+  it("renders centered app shell, main children, and no redundant header or desktop sidebar", () => {
+    const { container } = render(
       <AppShell
         user={{ name: "Collins Okeke", email: "collins@example.com" }}
         unreadCount={3}
@@ -21,10 +21,7 @@ describe("AppShell & Unified 4-Item App Navigation", () => {
 
     expect(screen.getByRole("main")).toHaveTextContent("Dashboard Body");
     expect(screen.queryByLabelText("Sidebar navigation")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /notifications \(3 unread\)/i })
-    ).toBeInTheDocument();
-    expect(screen.getAllByText("CO")[0]).toBeInTheDocument();
+    expect(container.querySelector("header")).not.toBeInTheDocument();
   }, 15000);
 
   it("renders persistent 4-destination bottom navigation (Home, Wallet, Transactions, Menu) without modal drawer", () => {
@@ -55,31 +52,5 @@ describe("AppShell & Unified 4-Item App Navigation", () => {
     expect(menuTab).toHaveAttribute("href", ROUTES.MENU);
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("mobile topbar trigger links directly to /menu instead of opening a drawer", () => {
-    render(
-      <AppShell pathname={ROUTES.OVERVIEW}>
-        <div>Content</div>
-      </AppShell>
-    );
-
-    const mobileMenuTrigger = screen.getByRole("link", {
-      name: /open menu page/i,
-    });
-    expect(mobileMenuTrigger).toHaveAttribute("href", ROUTES.MENU);
-  });
-
-  it("mobile topbar trigger links back to overview when already on /menu", () => {
-    render(
-      <AppShell pathname={ROUTES.MENU}>
-        <div>Menu Content</div>
-      </AppShell>
-    );
-
-    const backTrigger = screen.getByRole("link", {
-      name: /back to dashboard/i,
-    });
-    expect(backTrigger).toHaveAttribute("href", ROUTES.OVERVIEW);
   });
 });

@@ -14,11 +14,11 @@ describe("BrandPageLoader", () => {
     expect(screen.queryByText("Loading your workspace…")).not.toBeInTheDocument();
   });
 
-  it("renders the korak-7 logo image", () => {
+  it("renders the full KORAK logo images for light and dark modes", () => {
     render(<BrandPageLoader />);
 
-    const img = screen.getByAltText("Korak Digitals");
-    expect(img).toBeInTheDocument();
+    const imgs = screen.getAllByAltText("Korak Digitals");
+    expect(imgs).toHaveLength(2);
   });
 
   it("applies fullscreen styling when size is fullscreen", () => {

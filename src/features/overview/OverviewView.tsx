@@ -220,8 +220,9 @@ export function OverviewView({
     return null;
   }
 
-  const displayName = customerName.trim() || "there";
-  const initials = getInitials(displayName);
+  const fullDisplayName = customerName.trim() || "there";
+  const firstName = fullDisplayName.split(/\s+/)[0] || "there";
+  const initials = getInitials(fullDisplayName);
 
   return (
     <div
@@ -229,7 +230,7 @@ export function OverviewView({
       data-testid="overview-view"
     >
       {/* Section 1 — Greeting and notification bar (no corporate logo) */}
-      <header className="flex items-center justify-between gap-3">
+      <header className="mt-1 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div
             aria-hidden="true"
@@ -239,7 +240,7 @@ export function OverviewView({
           </div>
           <div className="min-w-0">
             <h1 className="text-foreground truncate text-lg font-bold tracking-tight sm:text-2xl">
-              {greeting}, {displayName}
+              {greeting}, {firstName}
             </h1>
             <p className="text-muted-foreground truncate text-xs sm:text-sm">
               Your digital services, all in one place.
