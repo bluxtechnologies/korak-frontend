@@ -170,6 +170,59 @@ export function getEarlyCancelRetrySeconds(error: unknown): number | null {
 // ---------------------------------------------------------------------------
 
 /**
+ * Normalizes operator responses into SmsOperator[] regardless of whether the
+ * backend returns an array, a string array, a { operators: [...] } wrapper,
+ * or a key-value map such as { any: "Any Operator", telkomsel: "Telkomsel" }.
+ */
+export function normalizeOperatorsResponse(raw: unknown): SmsOperator[] {
+  if (!raw) return [];
+
+  if (Array.isArray(raw)) {
+    return raw
+      .map((item): SmsOperator | null => {
+        if (typeof item === "string") {
+          const trimmed = item.trim();
+          return trimmed ? { code: trimmed, name: trimmed } : null;
+        }
+        if (item && typeof item === "object") {
+          return item as SmsOperator;
+        }
+        return null;
+      })
+      .filter((item): item is SmsOperator => item !== null);
+  }
+
+  if (typeof raw === "object") {
+    const obj = raw as Record<string, unknown>;
+    if (Array.isArray(obj.operators)) {
+      return normalizeOperatorsResponse(obj.operators);
+    }
+    if (Array.isArray(obj.items)) {
+      return normalizeOperatorsResponse(obj.items);
+    }
+
+    return Object.entries(obj)
+      .map(([key, val]): SmsOperator | null => {
+        if (typeof val === "string") {
+          return { code: key, name: val };
+        }
+        if (val && typeof val === "object") {
+          const entry = val as SmsOperator;
+          return {
+            ...entry,
+            code: entry.code ?? key,
+            name: entry.name ?? String(entry.code ?? key),
+          };
+        }
+        return null;
+      })
+      .filter((item): item is SmsOperator => item !== null);
+  }
+
+  return [];
+}
+
+/**
  * 4.1. Get Supported Countries
  * GET /api/v1/sms/countries
  */
@@ -178,7 +231,8 @@ export async function getSmsCountries(): Promise<SmsCountry[]> {
     "/api/v1/sms/countries",
     { skipSessionEvent: true }
   );
-  return unwrapApiResponse(res);
+  const data = unwrapApiResponse(res);
+  return Array.isArray(data) ? data : [];
 }
 
 /**
@@ -193,7 +247,8 @@ export async function getSmsServices(countryId?: number): Promise<SmsService[]> 
       skipSessionEvent: true,
     }
   );
-  return unwrapApiResponse(res);
+  const data = unwrapApiResponse(res);
+  return Array.isArray(data) ? data : [];
 }
 
 /**
@@ -221,7 +276,8 @@ export async function getSmsOffers(params: {
       skipSessionEvent: true,
     }
   );
-  return unwrapApiResponse(res);
+  const data = unwrapApiResponse(res);
+  return data && typeof data === "object" && !Array.isArray(data) ? data : {};
 }
 
 /**
@@ -232,7 +288,7 @@ export async function getSmsOperators(params: {
   service_code: string;
   country_id: number;
 }): Promise<SmsOperator[]> {
-  const res = await api.get<ApiSuccessResponse<SmsOperator[]>>(
+  const res = await api.get<ApiSuccessResponse<unknown>>(
     "/api/v1/sms/operators",
     {
       params: {
@@ -242,7 +298,7 @@ export async function getSmsOperators(params: {
       skipSessionEvent: true,
     }
   );
-  return unwrapApiResponse(res);
+  return normalizeOperatorsResponse(unwrapApiResponse(res));
 }
 
 /**

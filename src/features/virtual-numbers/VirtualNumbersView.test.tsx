@@ -127,4 +127,42 @@ describe("VirtualNumbersView", () => {
       /virtual numbers is temporarily disabled for provider maintenance/i
     );
   });
+
+  it("handles non-array operators response gracefully without crashing", async () => {
+    const user = userEvent.setup();
+    vi.mocked(smsApi.getSmsServices).mockResolvedValueOnce([
+      { code: "wa", name: "WhatsApp" },
+    ]);
+    vi.mocked(smsApi.getSmsCountries).mockResolvedValueOnce([
+      { id: 6, name: "Indonesia", visible: true, retry: true },
+    ]);
+    vi.mocked(smsApi.getSmsOffers).mockResolvedValueOnce({
+      wa: {
+        "6": {
+          service_code: "wa",
+          country_id: 6,
+          available_count: 50,
+          amount_kobo: 46500,
+          amount_ngn: 465,
+          formatted_price: "₦465.00",
+          currency: "NGN",
+          pricing_meta: { fx_rate: 1429, markup_percent: 30 },
+        },
+      },
+    });
+    // Simulate unexpected non-array return from operators
+    vi.mocked(smsApi.getSmsOperators).mockResolvedValueOnce(
+      { any: "Any Operator" } as unknown as smsApi.SmsOperator[]
+    );
+
+    render(<VirtualNumbersView />);
+
+    await user.click(await screen.findByRole("option", { name: /whatsapp/i }));
+    await user.click(await screen.findByRole("option", { name: /indonesia/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("summary-price")).toHaveTextContent("₦465.00");
+    });
+    expect(screen.getByLabelText(/preferred operator/i)).toBeInTheDocument();
+  });
 });

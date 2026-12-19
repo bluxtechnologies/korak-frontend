@@ -113,6 +113,17 @@ describe("virtual-numbers api", () => {
     });
     const operators = await getSmsOperators({ service_code: "wa", country_id: 6 });
     expect(operators[0].code).toBe("any");
+
+    // Handles key-value map object returned by backend without crashing
+    vi.mocked(api.get).mockResolvedValueOnce({
+      data: { any: "Any Operator", telkomsel: "Telkomsel" },
+      meta: {},
+    });
+    const mappedOperators = await getSmsOperators({ service_code: "wa", country_id: 6 });
+    expect(mappedOperators).toEqual([
+      { code: "any", name: "Any Operator" },
+      { code: "telkomsel", name: "Telkomsel" },
+    ]);
   });
 
   it("purchases activation with Idempotency-Key and default operator", async () => {

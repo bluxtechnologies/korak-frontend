@@ -17,6 +17,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { ServiceUnavailable } from "@/components/shared/ServiceUnavailable";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -31,6 +32,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { showToast } from "@/components/ui/sonner";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { useOptionalWallet } from "@/features/wallet/context";
+import { useServiceAvailability } from "@/features/services";
 import { getSafeErrorMessage } from "@/lib/api/errors";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -74,6 +76,17 @@ export function VirtualNumbersView({
   const searchParams = useSearchParams();
   const refParam = searchParams?.get("ref");
   const walletContext = useOptionalWallet();
+  const {
+    isUnavailable,
+    isRetrying: isRetryingAvailability,
+    unavailableInfo,
+    checkAvailability,
+    handleApiError,
+  } = useServiceAvailability("sms", {
+    headline: "SMS Verification Service Unavailable",
+    message:
+      "Instant SMS number activation is currently undergoing maintenance. Please check back shortly.",
+  });
 
   const [services, setServices] = React.useState<SmsService[]>(initialServices ?? []);
   const [countries, setCountries] = React.useState<SmsCountry[]>(
@@ -119,6 +132,7 @@ export function VirtualNumbersView({
       setCountries(countryList.filter((c) => c.visible !== false));
     } catch (err) {
       if (isServiceUnavailableError(err)) {
+        handleApiError(err);
         setMaintenanceMessage(
           getServiceUnavailableMessage(
             err,
@@ -255,7 +269,7 @@ export function VirtualNumbersView({
     })
       .then((ops) => {
         if (!ignore) {
-          setOperators(ops);
+          setOperators(Array.isArray(ops) ? ops : []);
         }
       })
       .catch(() => {
@@ -310,6 +324,7 @@ export function VirtualNumbersView({
       );
     } catch (err) {
       if (isServiceUnavailableError(err)) {
+        handleApiError(err);
         setMaintenanceMessage(
           getServiceUnavailableMessage(
             err,
@@ -329,6 +344,23 @@ export function VirtualNumbersView({
       setIsPurchasing(false);
     }
   };
+
+  if (isUnavailable || maintenanceMessage) {
+    return (
+      <div className={cn("space-y-6", className)} data-testid="virtual-numbers-view">
+        <ServiceUnavailable
+          testId="sms-maintenance-card"
+          headline={unavailableInfo?.headline ?? "Virtual Numbers Temporarily Unavailable"}
+          message={maintenanceMessage ?? unavailableInfo?.message}
+          onRetry={() => {
+            void checkAvailability();
+            void loadCatalog();
+          }}
+          isRetrying={isRetryingAvailability || isLoadingCatalog}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={cn("space-y-6", className)} data-testid="virtual-numbers-view">
@@ -353,38 +385,6 @@ export function VirtualNumbersView({
           </Button>
         }
       />
-
-      {/* 503 Maintenance / Unavailable State */}
-      {maintenanceMessage && (
-        <Card
-          className="border-warning-border bg-warning-surface rounded-[10px] border shadow-none"
-          data-testid="sms-maintenance-card"
-        >
-          <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
-            <div className="bg-warning/15 text-warning flex size-12 items-center justify-center rounded-[10px]">
-              <Wrench className="size-6" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
-            </div>
-            <div className="space-y-1 max-w-md">
-              <h2 className="text-foreground text-base font-bold">
-                Virtual Numbers Temporarily Unavailable
-              </h2>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {maintenanceMessage}
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => void loadCatalog()}
-              className="border-border bg-card mt-1 h-9 gap-1.5 rounded-[10px] text-xs font-semibold"
-            >
-              <RefreshCw className="size-3.5" aria-hidden="true" />
-              <span>Check Again</span>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Loading Referenced Activation */}
       {isLoadingRef && (
@@ -654,8 +654,8 @@ export function VirtualNumbersView({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="any">Any Operator</SelectItem>
-                        {operators
-                          .filter((op) => (op.code || op.name) && op.code !== "any")
+                        {(Array.isArray(operators) ? operators : [])
+                          .filter((op) => op && (op.code || op.name) && op.code !== "any")
                           .map((op) => {
                             const val = String(op.code ?? op.id ?? op.name);
                             return (
