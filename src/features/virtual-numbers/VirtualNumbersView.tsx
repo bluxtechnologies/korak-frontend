@@ -7,20 +7,16 @@ import {
   AlertCircle,
   ArrowRight,
   Globe,
-  History,
   Loader2,
   MessageSquareText,
   RefreshCw,
-  Search,
   ShieldAlert,
   Wallet,
   Wrench,
 } from "lucide-react";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
-import { ServiceUnavailable } from "@/components/shared/ServiceUnavailable";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -32,11 +28,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { showToast } from "@/components/ui/sonner";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { useOptionalWallet } from "@/features/wallet/context";
-import { useServiceAvailability } from "@/features/services";
 import { getSafeErrorMessage } from "@/lib/api/errors";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { ActiveSmsTerminal } from "./ActiveSmsTerminal";
+import { SearchableSelect, type SearchableSelectOption } from "./SearchableSelect";
 import {
   getServiceUnavailableMessage,
   getSmsActivation,
@@ -44,8 +40,12 @@ import {
   getSmsOffers,
   getSmsOperators,
   getSmsServices,
+  isPopularCountry,
+  isPopularService,
   isServiceUnavailableError,
   purchaseSmsActivation,
+  sortCountriesByPopularity,
+  sortServicesByPopularity,
   type SmsActivation,
   type SmsCountry,
   type SmsOffer,
@@ -62,10 +62,12 @@ export interface VirtualNumbersViewProps {
 }
 
 /**
- * Main Virtual Numbers Purchase & Live OTP Console (/virtual-numbers).
- * - Step 1: Select Platform / Service
- * - Step 2: Select Country (with live NGN price & stock), optional Operator ("any" default)
- * - Step 3: Purchase Confirmation & Live Active Number Card
+ * App-like Virtual Numbers Purchase & Live OTP Console (/virtual-numbers).
+ * - Clean single-card flow:
+ *   1. Platform / Service (Searchable select ranked by popularity)
+ *   2. Country (Searchable select ranked by popularity with live NGN price & stock)
+ *   3. Optional Operator ("any" default)
+ *   4. Compact summary & primary purchase CTA
  */
 export function VirtualNumbersView({
   initialServices,
@@ -76,30 +78,23 @@ export function VirtualNumbersView({
   const searchParams = useSearchParams();
   const refParam = searchParams?.get("ref");
   const walletContext = useOptionalWallet();
-  const {
-    isUnavailable,
-    isRetrying: isRetryingAvailability,
-    unavailableInfo,
-    checkAvailability,
-    handleApiError,
-  } = useServiceAvailability("sms", {
-    headline: "SMS Verification Service Unavailable",
-    message:
-      "Instant SMS number activation is currently undergoing maintenance. Please check back shortly.",
-  });
 
-  const [services, setServices] = React.useState<SmsService[]>(initialServices ?? []);
-  const [countries, setCountries] = React.useState<SmsCountry[]>(
-    (initialCountries ?? []).filter((c) => c.visible !== false)
+  const [services, setServices] = React.useState<SmsService[]>(() =>
+    sortServicesByPopularity(Array.isArray(initialServices) ? initialServices : [])
+  );
+  const [countries, setCountries] = React.useState<SmsCountry[]>(() =>
+    sortCountriesByPopularity(
+      (Array.isArray(initialCountries) ? initialCountries : []).filter(
+        (c) => c && c.visible !== false
+      )
+    )
   );
   const [offersMap, setOffersMap] = React.useState<SmsOffersMap>({});
   const [operators, setOperators] = React.useState<SmsOperator[]>([]);
 
-  const [serviceSearch, setServiceSearch] = React.useState("");
-  const [countrySearch, setCountrySearch] = React.useState("");
-
-  const [selectedService, setSelectedService] = React.useState<SmsService | null>(null);
-  const [selectedCountry, setSelectedCountry] = React.useState<SmsCountry | null>(null);
+  const [countrySearchQuery, setCountrySearchQuery] = React.useState("");
+  const [selectedServiceCode, setSelectedServiceCode] = React.useState<string | null>(null);
+  const [selectedCountryId, setSelectedCountryId] = React.useState<number | null>(null);
   const [selectedOperator, setSelectedOperator] = React.useState<string>("any");
 
   const [activeActivation, setActiveActivation] = React.useState<SmsActivation | null>(
@@ -128,11 +123,17 @@ export function VirtualNumbersView({
         getSmsServices(),
         getSmsCountries(),
       ]);
-      setServices(svcList);
-      setCountries(countryList.filter((c) => c.visible !== false));
+      const safeSvcs = Array.isArray(svcList) ? svcList : [];
+      const safeCountries = Array.isArray(countryList) ? countryList : [];
+
+      setServices(sortServicesByPopularity(safeSvcs));
+      setCountries(
+        sortCountriesByPopularity(
+          safeCountries.filter((c) => c && c.visible !== false)
+        )
+      );
     } catch (err) {
       if (isServiceUnavailableError(err)) {
-        handleApiError(err);
         setMaintenanceMessage(
           getServiceUnavailableMessage(
             err,
@@ -189,29 +190,33 @@ export function VirtualNumbersView({
     };
   }, [refParam, activeActivation?.reference]);
 
-  const filteredServices = React.useMemo(() => {
-    const q = serviceSearch.trim().toLowerCase();
-    if (!q) return services;
-    return services.filter(
-      (s) =>
-        s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)
-    );
-  }, [services, serviceSearch]);
+  const selectedService = React.useMemo(
+    () => services.find((s) => s.code === selectedServiceCode) ?? null,
+    [services, selectedServiceCode]
+  );
 
-  const filteredCountries = React.useMemo(() => {
-    const q = countrySearch.trim().toLowerCase();
-    if (!q) return countries;
-    return countries.filter((c) => c.name.toLowerCase().includes(q));
-  }, [countries, countrySearch]);
+  const selectedCountry = React.useMemo(
+    () => countries.find((c) => c.id === selectedCountryId) ?? null,
+    [countries, selectedCountryId]
+  );
 
-  // Fetch live NGN offers for selected service across top visible filtered countries
+  // Determine top 20 country IDs (popular + currently searched) that don't yet have cached offers
   const visibleCountryIdsKey = React.useMemo(() => {
-    return filteredCountries
+    const q = countrySearchQuery.trim().toLowerCase();
+    const matching = q
+      ? countries.filter((c) => (c.name || "").toLowerCase().includes(q))
+      : countries;
+    const svcOffers = selectedService
+      ? offersMap[selectedService.code] ?? {}
+      : {};
+    return matching
       .slice(0, 20)
+      .filter((c) => !svcOffers[String(c.id)])
       .map((c) => c.id)
       .join(",");
-  }, [filteredCountries]);
+  }, [countries, countrySearchQuery, selectedService, offersMap]);
 
+  // Fetch live NGN offers whenever platform or searched countries change
   React.useEffect(() => {
     if (!selectedService || !visibleCountryIdsKey) return;
 
@@ -223,7 +228,7 @@ export function VirtualNumbersView({
       countries: visibleCountryIdsKey,
     })
       .then((map) => {
-        if (ignore) return;
+        if (ignore || !map || typeof map !== "object") return;
         setOffersMap((prev) => ({
           ...prev,
           [selectedService.code]: {
@@ -250,6 +255,37 @@ export function VirtualNumbersView({
       ignore = true;
     };
   }, [selectedService, visibleCountryIdsKey]);
+
+  // Ensure selected country's offer is fetched if it wasn't in the first 20
+  React.useEffect(() => {
+    if (!selectedService || !selectedCountry) return;
+    const alreadyFetched =
+      offersMap[selectedService.code]?.[String(selectedCountry.id)];
+    if (alreadyFetched) return;
+
+    let ignore = false;
+    getSmsOffers({
+      services: selectedService.code,
+      countries: String(selectedCountry.id),
+    })
+      .then((map) => {
+        if (ignore || !map || typeof map !== "object") return;
+        setOffersMap((prev) => ({
+          ...prev,
+          [selectedService.code]: {
+            ...(prev[selectedService.code] ?? {}),
+            ...(map[selectedService.code] ?? {}),
+          },
+        }));
+      })
+      .catch(() => {
+        // Non-blocking
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [selectedService, selectedCountry, offersMap]);
 
   // Fetch operators when both service and country are selected
   React.useEffect(() => {
@@ -285,6 +321,39 @@ export function VirtualNumbersView({
       ignore = true;
     };
   }, [selectedService, selectedCountry]);
+
+  const serviceOptions: SearchableSelectOption[] = React.useMemo(
+    () =>
+      (Array.isArray(services) ? services : []).map((svc) => ({
+        value: svc.code,
+        label: svc.name,
+        popular: isPopularService(svc),
+        keywords: svc.code,
+      })),
+    [services]
+  );
+
+  const countryOptions: SearchableSelectOption[] = React.useMemo(() => {
+    const svcOffers = selectedService
+      ? offersMap[selectedService.code] ?? {}
+      : {};
+    return (Array.isArray(countries) ? countries : []).map((country) => {
+      const offer = svcOffers[String(country.id)];
+      const outOfStock = Boolean(offer && offer.available_count <= 0);
+      return {
+        value: String(country.id),
+        label: country.name,
+        sublabel: offer
+          ? `${offer.available_count.toLocaleString()} available`
+          : isLoadingOffers
+            ? "Checking stock..."
+            : undefined,
+        rightText: offer ? offer.formatted_price : undefined,
+        popular: isPopularCountry(country),
+        disabled: outOfStock,
+      };
+    });
+  }, [countries, selectedService, offersMap, isLoadingOffers]);
 
   const currentOffer: SmsOffer | null =
     selectedService && selectedCountry
@@ -324,7 +393,6 @@ export function VirtualNumbersView({
       );
     } catch (err) {
       if (isServiceUnavailableError(err)) {
-        handleApiError(err);
         setMaintenanceMessage(
           getServiceUnavailableMessage(
             err,
@@ -345,46 +413,54 @@ export function VirtualNumbersView({
     }
   };
 
-  if (isUnavailable || maintenanceMessage) {
-    return (
-      <div className={cn("space-y-6", className)} data-testid="virtual-numbers-view">
-        <ServiceUnavailable
-          testId="sms-maintenance-card"
-          headline={unavailableInfo?.headline ?? "Virtual Numbers Temporarily Unavailable"}
-          message={maintenanceMessage ?? unavailableInfo?.message}
-          onRetry={() => {
-            void checkAvailability();
-            void loadCatalog();
-          }}
-          isRetrying={isRetryingAvailability || isLoadingCatalog}
-        />
-      </div>
-    );
-  }
-
   return (
-    <div className={cn("space-y-6", className)} data-testid="virtual-numbers-view">
-      {/* Header with Activation History Link */}
+    <div
+      className={cn("mx-auto w-full max-w-xl space-y-5", className)}
+      data-testid="virtual-numbers-view"
+    >
+      {/* Clean App-Style Header (No top Activations button) */}
       <SubpageHeader
         title="Virtual Numbers"
-        description="Instant temporary phone numbers for SMS OTP verification across global platforms."
+        description="Pick a platform and country to get an instant SMS verification number."
         fallbackHref={ROUTES.SERVICES}
         backLabel="Back to Services"
-        actions={
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="border-border bg-card h-9 gap-1.5 rounded-[10px] px-3.5 text-xs font-semibold"
-          >
-            <Link href={ROUTES.VIRTUAL_NUMBERS_HISTORY}>
-              <History className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
-              <span>Activation History</span>
-              <ArrowRight className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
-            </Link>
-          </Button>
-        }
       />
+
+      {/* 503 Maintenance / Unavailable State */}
+      {maintenanceMessage && (
+        <Card
+          className="border-warning-border bg-warning-surface rounded-[10px] border shadow-none"
+          data-testid="sms-maintenance-card"
+        >
+          <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
+            <div className="bg-warning/15 text-warning flex size-12 items-center justify-center rounded-[10px]">
+              <Wrench
+                className="size-6"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
+            </div>
+            <div className="max-w-md space-y-1">
+              <h2 className="text-foreground text-base font-bold">
+                Virtual Numbers Temporarily Unavailable
+              </h2>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                {maintenanceMessage}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void loadCatalog()}
+              className="border-border bg-card mt-1 h-9 gap-1.5 rounded-[10px] text-xs font-semibold"
+            >
+              <RefreshCw className="size-3.5" aria-hidden="true" />
+              <span>Check Again</span>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Loading Referenced Activation */}
       {isLoadingRef && (
@@ -396,7 +472,7 @@ export function VirtualNumbersView({
         </Card>
       )}
 
-      {/* Step 3 Active Number & Live OTP Console */}
+      {/* Live Active Number & OTP Polling Console */}
       {!maintenanceMessage && activeActivation && (
         <ActiveSmsTerminal
           activation={activeActivation}
@@ -428,219 +504,93 @@ export function VirtualNumbersView({
         </Card>
       )}
 
-      {/* Main Purchase Steps (Hidden when Maintenance or loading catalog error) */}
+      {/* Clean Single-Card App-Like Purchase Flow */}
       {!maintenanceMessage && !catalogError && !activeActivation && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left 8 columns: Step 1 & Step 2 */}
-          <div className="space-y-6 lg:col-span-8">
-            {/* Step 1: Select Platform / Service */}
-            <Card className="border-border bg-card rounded-[10px] border shadow-none">
-              <CardHeader className="pb-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <CardTitle className="text-foreground text-base font-bold">
-                      1. Select Platform / Service
-                    </CardTitle>
-                    <CardDescription className="text-muted-foreground text-xs">
-                      Choose the app or platform you want to receive an OTP for.
-                    </CardDescription>
-                  </div>
-                  <div className="relative w-full sm:w-56">
-                    <Search
-                      className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2"
-                      aria-hidden="true"
-                    />
-                    <Input
-                      type="search"
-                      placeholder="Search platforms..."
-                      aria-label="Search platforms"
-                      value={serviceSearch}
-                      onChange={(e) => setServiceSearch(e.target.value)}
-                      className="h-9 pl-8 text-xs"
-                    />
-                  </div>
-                </div>
-              </CardHeader>
-
-              <CardContent>
-                {isLoadingCatalog ? (
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                    {Array.from({ length: 6 }).map((_, idx) => (
-                      <Skeleton key={idx} className="h-12 rounded-[10px]" />
-                    ))}
-                  </div>
-                ) : filteredServices.length === 0 ? (
-                  <p className="text-muted-foreground py-6 text-center text-xs">
-                    No platforms match &ldquo;{serviceSearch}&rdquo;.
-                  </p>
-                ) : (
-                  <div
-                    className="grid max-h-72 grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3"
-                    role="listbox"
-                    aria-label="Supported platforms"
+        <Card className="border-border bg-card rounded-[10px] border shadow-none">
+          <CardContent className="space-y-5 p-5 sm:p-6">
+            {isLoadingCatalog ? (
+              <div className="space-y-4">
+                <Skeleton className="h-11 w-full rounded-[10px]" />
+                <Skeleton className="h-11 w-full rounded-[10px]" />
+                <Skeleton className="h-11 w-full rounded-[10px]" />
+              </div>
+            ) : (
+              <>
+                {/* 1. Platform / Service Select with Search Inside */}
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="sms-service-select"
+                    className="text-foreground block text-xs font-semibold"
                   >
-                    {filteredServices.map((svc) => {
-                      const isSelected = selectedService?.code === svc.code;
-                      return (
-                        <button
-                          key={svc.code}
-                          type="button"
-                          role="option"
-                          aria-selected={isSelected}
-                          onClick={() => {
-                            setSelectedService(svc);
-                            setSelectedCountry(null);
-                            setPurchaseError(null);
-                          }}
-                          className={cn(
-                            "focus-visible:ring-ring flex items-center gap-2.5 rounded-[10px] border px-3 py-2.5 text-left text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none cursor-pointer",
-                            isSelected
-                              ? "border-primary bg-primary/10 text-primary-text font-semibold"
-                              : "border-border bg-background hover:bg-muted/60 text-foreground"
-                          )}
-                        >
-                          <MessageSquareText
-                            className={cn(
-                              "size-4 shrink-0",
-                              isSelected ? "text-primary-text" : "text-muted-foreground"
-                            )}
-                            strokeWidth={NAV_ICON_STROKE_WIDTH}
-                            aria-hidden="true"
-                          />
-                          <span className="truncate">{svc.name}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Step 2: Select Country, Live NGN Price, Stock & Operator */}
-            <Card className="border-border bg-card rounded-[10px] border shadow-none">
-              <CardHeader className="pb-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <CardTitle className="text-foreground text-base font-bold">
-                      2. Select Country &amp; Operator
-                    </CardTitle>
-                    <CardDescription className="text-muted-foreground text-xs">
-                      {selectedService
-                        ? `Live NGN pricing and stock for ${selectedService.name}.`
-                        : "Select a platform above to view live country pricing and stock."}
-                    </CardDescription>
-                  </div>
-                  <div className="relative w-full sm:w-56">
-                    <Search
-                      className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2"
-                      aria-hidden="true"
-                    />
-                    <Input
-                      type="search"
-                      placeholder="Search countries..."
-                      aria-label="Search countries"
-                      disabled={!selectedService}
-                      value={countrySearch}
-                      onChange={(e) => setCountrySearch(e.target.value)}
-                      className="h-9 pl-8 text-xs"
-                    />
-                  </div>
+                    Platform / Service
+                  </label>
+                  <SearchableSelect
+                    id="sms-service-select"
+                    placeholder="Select a platform (e.g. WhatsApp, Telegram)"
+                    searchPlaceholder="Search platforms..."
+                    emptyMessage="No matching platform found."
+                    options={serviceOptions}
+                    value={selectedServiceCode}
+                    onValueChange={(code) => {
+                      setSelectedServiceCode(code);
+                      setSelectedCountryId(null);
+                      setPurchaseError(null);
+                    }}
+                    leadingIcon={
+                      <MessageSquareText
+                        className="size-4"
+                        strokeWidth={NAV_ICON_STROKE_WIDTH}
+                        aria-hidden="true"
+                      />
+                    }
+                  />
                 </div>
-              </CardHeader>
 
-              <CardContent className="space-y-4">
-                {!selectedService ? (
-                  <div className="border-border bg-muted/30 rounded-[10px] border border-dashed py-8 text-center">
-                    <Globe
-                      className="text-muted-foreground mx-auto mb-2 size-6"
-                      strokeWidth={NAV_ICON_STROKE_WIDTH}
-                      aria-hidden="true"
-                    />
-                    <p className="text-muted-foreground text-xs">
-                      Choose a platform in Step 1 first.
-                    </p>
-                  </div>
-                ) : filteredCountries.length === 0 ? (
-                  <p className="text-muted-foreground py-6 text-center text-xs">
-                    No countries match &ldquo;{countrySearch}&rdquo;.
-                  </p>
-                ) : (
-                  <div
-                    className="grid max-h-80 grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2"
-                    role="listbox"
-                    aria-label="Available countries"
+                {/* 2. Country Select with Search Inside + Live Price & Stock */}
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="sms-country-select"
+                    className="text-foreground block text-xs font-semibold"
                   >
-                    {filteredCountries.slice(0, 30).map((country) => {
-                      const offer =
-                        offersMap[selectedService.code]?.[String(country.id)];
-                      const isSelected = selectedCountry?.id === country.id;
-                      const outOfStock = offer && offer.available_count <= 0;
+                    Country
+                  </label>
+                  <SearchableSelect
+                    id="sms-country-select"
+                    placeholder={
+                      selectedService
+                        ? "Select a country"
+                        : "Select a platform first"
+                    }
+                    searchPlaceholder="Search countries..."
+                    emptyMessage="No matching country found."
+                    disabled={!selectedService}
+                    options={countryOptions}
+                    value={selectedCountryId !== null ? String(selectedCountryId) : null}
+                    onValueChange={(val) => {
+                      const nextId = Number(val);
+                      setSelectedCountryId(Number.isFinite(nextId) ? nextId : null);
+                      setPurchaseError(null);
+                    }}
+                    onSearchChange={setCountrySearchQuery}
+                    leadingIcon={
+                      <Globe
+                        className="size-4"
+                        strokeWidth={NAV_ICON_STROKE_WIDTH}
+                        aria-hidden="true"
+                      />
+                    }
+                  />
+                </div>
 
-                      return (
-                        <button
-                          key={country.id}
-                          type="button"
-                          role="option"
-                          aria-selected={isSelected}
-                          disabled={Boolean(outOfStock)}
-                          onClick={() => {
-                            setSelectedCountry(country);
-                            setPurchaseError(null);
-                          }}
-                          className={cn(
-                            "focus-visible:ring-ring flex items-center justify-between gap-2 rounded-[10px] border px-3.5 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-50",
-                            isSelected
-                              ? "border-primary bg-primary/10"
-                              : "border-border bg-background hover:bg-muted/60"
-                          )}
-                        >
-                          <div className="min-w-0">
-                            <p
-                              className={cn(
-                                "truncate text-xs font-semibold",
-                                isSelected ? "text-primary-text" : "text-foreground"
-                              )}
-                            >
-                              {country.name}
-                            </p>
-                            <p className="text-muted-foreground text-[11px]">
-                              {offer
-                                ? `${offer.available_count.toLocaleString()} available`
-                                : isLoadingOffers
-                                  ? "Checking stock..."
-                                  : "Tap to check offer"}
-                            </p>
-                          </div>
-
-                          <span
-                            className={cn(
-                              "shrink-0 text-xs font-bold",
-                              isSelected ? "text-primary-text" : "text-foreground"
-                            )}
-                          >
-                            {offer ? offer.formatted_price : "—"}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Optional Telecom Operator Selector */}
+                {/* 3. Optional Operator Select */}
                 {selectedService && selectedCountry && (
-                  <div className="border-border flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <label
-                        htmlFor="sms-operator-select"
-                        className="text-foreground text-xs font-semibold"
-                      >
-                        Preferred Operator (Optional)
-                      </label>
-                      <p className="text-muted-foreground text-[11px]">
-                        Defaults to Any Operator for highest availability.
-                      </p>
-                    </div>
-
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="sms-operator-select"
+                      className="text-foreground block text-xs font-semibold"
+                    >
+                      Operator <span className="text-muted-foreground font-normal">(Optional)</span>
+                    </label>
                     <Select
                       value={selectedOperator}
                       onValueChange={setSelectedOperator}
@@ -648,7 +598,7 @@ export function VirtualNumbersView({
                     >
                       <SelectTrigger
                         id="sms-operator-select"
-                        className="bg-card h-9 w-full rounded-[10px] text-xs sm:w-52"
+                        className="bg-card h-11 w-full rounded-[10px] text-sm"
                       >
                         <SelectValue placeholder="Any Operator" />
                       </SelectTrigger>
@@ -668,76 +618,38 @@ export function VirtualNumbersView({
                     </Select>
                   </div>
                 )}
-              </CardContent>
-            </Card>
-          </div>
 
-          {/* Right 4 columns: Step 3 Purchase Confirmation Summary */}
-          <div className="lg:col-span-4">
-            <Card className="border-border bg-card sticky top-20 rounded-[10px] border shadow-none">
-              <CardHeader className="border-border border-b pb-4">
-                <CardTitle className="text-foreground text-base font-bold">
-                  3. Order Summary
-                </CardTitle>
-                <CardDescription className="text-muted-foreground text-xs">
-                  Review your selection before purchasing.
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="space-y-4 p-5">
-                <dl className="space-y-2.5 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-muted-foreground">Platform</dt>
-                    <dd className="text-foreground font-semibold">
-                      {selectedService?.name ?? "Not selected"}
-                    </dd>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-muted-foreground">Country</dt>
-                    <dd className="text-foreground font-semibold">
-                      {selectedCountry?.name ?? "Not selected"}
-                    </dd>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-muted-foreground">Operator</dt>
-                    <dd className="text-foreground font-medium capitalize">
-                      {selectedOperator || "any"}
-                    </dd>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-muted-foreground">Available Stock</dt>
-                    <dd className="text-foreground font-medium">
+                {/* Compact Price & Wallet Summary */}
+                <div className="border-border bg-muted/40 space-y-2 rounded-[10px] border p-3.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Available Stock</span>
+                    <span className="text-foreground font-semibold">
                       {currentOffer
                         ? currentOffer.available_count.toLocaleString()
                         : "—"}
-                    </dd>
+                    </span>
                   </div>
-
-                  <div className="border-border flex items-center justify-between gap-2 border-t pt-2.5">
-                    <dt className="text-foreground font-semibold">Total to Pay</dt>
-                    <dd
+                  <div className="flex items-center justify-between">
+                    <span className="text-foreground font-semibold">Total to Pay</span>
+                    <span
                       className="text-primary-text text-base font-bold"
                       data-testid="summary-price"
                     >
                       {currentOffer ? currentOffer.formatted_price : "₦0.00"}
-                    </dd>
+                    </span>
                   </div>
-
                   {walletBalanceKobo !== null && (
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <dt className="text-muted-foreground flex items-center gap-1">
+                    <div className="border-border flex items-center justify-between border-t pt-2 text-[11px]">
+                      <span className="text-muted-foreground flex items-center gap-1">
                         <Wallet className="size-3" aria-hidden="true" />
                         <span>Wallet Balance</span>
-                      </dt>
-                      <dd className="text-foreground font-medium">
+                      </span>
+                      <span className="text-foreground font-medium">
                         {formatCurrency(walletBalanceKobo, "NGN")}
-                      </dd>
+                      </span>
                     </div>
                   )}
-                </dl>
+                </div>
 
                 {/* Insufficient Balance Warning */}
                 {hasInsufficientBalance && (
@@ -760,7 +672,7 @@ export function VirtualNumbersView({
                   </div>
                 )}
 
-                {/* Purchase Error Banner */}
+                {/* Purchase Error Alert */}
                 {purchaseError && (
                   <div
                     role="alert"
@@ -772,6 +684,7 @@ export function VirtualNumbersView({
                   </div>
                 )}
 
+                {/* Primary CTA */}
                 <Button
                   type="button"
                   onClick={() => void handlePurchase()}
@@ -789,14 +702,23 @@ export function VirtualNumbersView({
                   {isPurchasing ? "Assigning Number..." : "Get Virtual Number"}
                 </Button>
 
-                <p className="text-muted-foreground text-center text-[11px] leading-relaxed">
-                  Numbers are billed immediately upon assignment. Cancelled
-                  numbers are not refunded.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+                {/* Subtle History Link at Bottom */}
+                <div className="flex items-center justify-between pt-1 text-xs">
+                  <span className="text-muted-foreground text-[11px]">
+                    No refunds after cancellation
+                  </span>
+                  <Link
+                    href={ROUTES.VIRTUAL_NUMBERS_HISTORY}
+                    className="text-primary-text inline-flex items-center gap-1 font-semibold hover:underline underline-offset-4"
+                  >
+                    <span>Activation history</span>
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
       )}
     </div>
   );

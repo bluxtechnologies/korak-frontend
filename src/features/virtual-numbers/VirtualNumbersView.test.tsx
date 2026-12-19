@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ApiClientError } from "@/lib/api/client";
@@ -38,16 +38,19 @@ describe("VirtualNumbersView", () => {
     vi.clearAllMocks();
   });
 
-  it("loads catalog, shows live NGN offer price, and purchases a virtual number", async () => {
+  it("ranks platforms and countries by popularity, supports search inside selects, and purchases a virtual number", async () => {
     const user = userEvent.setup();
     vi.mocked(smsApi.getSmsServices).mockResolvedValueOnce([
-      { code: "wa", name: "WhatsApp" },
+      { code: "zz", name: "ZetaApp" },
       { code: "tg", name: "Telegram" },
+      { code: "wa", name: "WhatsApp" },
     ]);
     vi.mocked(smsApi.getSmsCountries).mockResolvedValueOnce([
+      { id: 99, name: "Albania", visible: true, retry: true },
       { id: 6, name: "Indonesia", visible: true, retry: true },
+      { id: 19, name: "Nigeria", visible: true, retry: true },
     ]);
-    vi.mocked(smsApi.getSmsOffers).mockResolvedValueOnce({
+    vi.mocked(smsApi.getSmsOffers).mockResolvedValue({
       wa: {
         "6": {
           service_code: "wa",
@@ -92,11 +95,41 @@ describe("VirtualNumbersView", () => {
 
     render(<VirtualNumbersView />);
 
-    const waBtn = await screen.findByRole("option", { name: /whatsapp/i });
-    await user.click(waBtn);
+    // Open Platform Select
+    const serviceTrigger = await screen.findByRole("combobox", {
+      name: /platform \/ service/i,
+    });
+    await user.click(serviceTrigger);
 
-    const countryBtn = await screen.findByRole("option", { name: /indonesia/i });
-    await user.click(countryBtn);
+    // Popular WhatsApp should appear before ZetaApp
+    const serviceListbox = screen.getByRole("listbox");
+    const serviceOptions = within(serviceListbox).getAllByRole("option");
+    expect(serviceOptions[0]).toHaveTextContent("WhatsApp");
+
+    // Search inside Platform select
+    await user.type(
+      screen.getByPlaceholderText(/search platforms/i),
+      "whats"
+    );
+    await user.click(screen.getByRole("option", { name: /whatsapp/i }));
+
+    // Open Country Select
+    const countryTrigger = screen.getByRole("combobox", {
+      name: /country/i,
+    });
+    await user.click(countryTrigger);
+
+    // Popular Nigeria / Indonesia should appear before Albania
+    const countryListbox = screen.getByRole("listbox");
+    const countryOptions = within(countryListbox).getAllByRole("option");
+    expect(countryOptions[0]).toHaveTextContent("Nigeria");
+
+    // Search inside Country select & select Indonesia
+    await user.type(
+      screen.getByPlaceholderText(/search countries/i),
+      "indo"
+    );
+    await user.click(screen.getByRole("option", { name: /indonesia/i }));
 
     await waitFor(() => {
       expect(screen.getByTestId("summary-price")).toHaveTextContent("₦465.00");
@@ -136,7 +169,7 @@ describe("VirtualNumbersView", () => {
     vi.mocked(smsApi.getSmsCountries).mockResolvedValueOnce([
       { id: 6, name: "Indonesia", visible: true, retry: true },
     ]);
-    vi.mocked(smsApi.getSmsOffers).mockResolvedValueOnce({
+    vi.mocked(smsApi.getSmsOffers).mockResolvedValue({
       wa: {
         "6": {
           service_code: "wa",
@@ -150,19 +183,23 @@ describe("VirtualNumbersView", () => {
         },
       },
     });
-    // Simulate unexpected non-array return from operators
     vi.mocked(smsApi.getSmsOperators).mockResolvedValueOnce(
       { any: "Any Operator" } as unknown as smsApi.SmsOperator[]
     );
 
     render(<VirtualNumbersView />);
 
-    await user.click(await screen.findByRole("option", { name: /whatsapp/i }));
-    await user.click(await screen.findByRole("option", { name: /indonesia/i }));
+    await user.click(
+      await screen.findByRole("combobox", { name: /platform \/ service/i })
+    );
+    await user.click(screen.getByRole("option", { name: /whatsapp/i }));
+
+    await user.click(screen.getByRole("combobox", { name: /country/i }));
+    await user.click(screen.getByRole("option", { name: /indonesia/i }));
 
     await waitFor(() => {
       expect(screen.getByTestId("summary-price")).toHaveTextContent("₦465.00");
     });
-    expect(screen.getByLabelText(/preferred operator/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/operator/i)).toBeInTheDocument();
   });
 });

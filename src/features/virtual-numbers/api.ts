@@ -169,6 +169,201 @@ export function getEarlyCancelRetrySeconds(error: unknown): number | null {
 // API Functions
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Popularity Ranking (Platforms & Countries)
+// ---------------------------------------------------------------------------
+
+const POPULAR_SERVICE_ORDER: string[] = [
+  "wa", // WhatsApp
+  "tg", // Telegram
+  "go", // Google / Gmail / YouTube
+  "dr", // OpenAI / ChatGPT
+  "ig", // Instagram
+  "fb", // Facebook
+  "lf", // TikTok
+  "tw", // Twitter / X
+  "ds", // Discord
+  "wx", // Apple
+  "mm", // Microsoft
+  "fu", // Snapchat
+  "ts", // PayPal
+  "am", // Amazon
+  "ub", // Uber
+  "oi", // Tinder
+  "nf", // Netflix
+  "ka", // Shopee
+  "pf", // pof
+  "vi", // Viber
+];
+
+const POPULAR_SERVICE_NAMES: string[] = [
+  "whatsapp",
+  "telegram",
+  "google",
+  "gmail",
+  "openai",
+  "chatgpt",
+  "instagram",
+  "facebook",
+  "tiktok",
+  "twitter",
+  "discord",
+  "apple",
+  "microsoft",
+  "snapchat",
+  "paypal",
+  "amazon",
+  "uber",
+  "tinder",
+  "netflix",
+];
+
+const POPULAR_COUNTRY_NAMES: string[] = [
+  "nigeria",
+  "united states",
+  "usa",
+  "united kingdom",
+  "uk",
+  "canada",
+  "indonesia",
+  "india",
+  "kenya",
+  "south africa",
+  "ghana",
+  "germany",
+  "france",
+  "netherlands",
+  "brazil",
+  "philippines",
+  "turkey",
+  "russia",
+  "poland",
+  "spain",
+];
+
+export function getServicePopularityRank(service: SmsService): number {
+  const code = (service.code || "").toLowerCase();
+  const name = (service.name || "").toLowerCase();
+
+  const codeIdx = POPULAR_SERVICE_ORDER.indexOf(code);
+  if (codeIdx !== -1) return codeIdx;
+
+  const nameIdx = POPULAR_SERVICE_NAMES.findIndex((p) => name.includes(p));
+  if (nameIdx !== -1) return POPULAR_SERVICE_ORDER.length + nameIdx;
+
+  return 9999;
+}
+
+export function isPopularService(service: SmsService): boolean {
+  return getServicePopularityRank(service) < 9999;
+}
+
+export function sortServicesByPopularity(services: SmsService[]): SmsService[] {
+  const list = Array.isArray(services) ? [...services] : [];
+  return list.sort((a, b) => {
+    const rankA = getServicePopularityRank(a);
+    const rankB = getServicePopularityRank(b);
+    if (rankA !== rankB) return rankA - rankB;
+    return (a.name || "").localeCompare(b.name || "");
+  });
+}
+
+export function getCountryPopularityRank(country: SmsCountry): number {
+  const name = (country.name || "").toLowerCase().trim();
+  const idx = POPULAR_COUNTRY_NAMES.findIndex(
+    (p) => name === p || name.startsWith(p)
+  );
+  return idx !== -1 ? idx : 9999;
+}
+
+export function isPopularCountry(country: SmsCountry): boolean {
+  return getCountryPopularityRank(country) < 9999;
+}
+
+export function sortCountriesByPopularity(countries: SmsCountry[]): SmsCountry[] {
+  const list = Array.isArray(countries) ? [...countries] : [];
+  return list.sort((a, b) => {
+    const rankA = getCountryPopularityRank(a);
+    const rankB = getCountryPopularityRank(b);
+    if (rankA !== rankB) return rankA - rankB;
+    return (a.name || "").localeCompare(b.name || "");
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Response Normalizers
+// ---------------------------------------------------------------------------
+
+export function normalizeCountriesResponse(raw: unknown): SmsCountry[] {
+  if (!raw) return [];
+  if (Array.isArray(raw)) {
+    return raw.filter(
+      (c): c is SmsCountry =>
+        Boolean(c && typeof c === "object" && "id" in c && "name" in c)
+    );
+  }
+  if (typeof raw === "object") {
+    const obj = raw as Record<string, unknown>;
+    if (Array.isArray(obj.countries)) {
+      return normalizeCountriesResponse(obj.countries);
+    }
+    return Object.entries(obj)
+      .map(([key, val]): SmsCountry | null => {
+        if (typeof val === "string") {
+          const id = Number(key);
+          return Number.isFinite(id)
+            ? { id, name: val, visible: true, retry: false }
+            : null;
+        }
+        if (val && typeof val === "object") {
+          const entry = val as Partial<SmsCountry>;
+          const id = Number(entry.id ?? key);
+          if (!Number.isFinite(id) || !entry.name) return null;
+          return {
+            id,
+            name: String(entry.name),
+            visible: entry.visible ?? true,
+            retry: entry.retry ?? false,
+          };
+        }
+        return null;
+      })
+      .filter((item): item is SmsCountry => item !== null);
+  }
+  return [];
+}
+
+export function normalizeServicesResponse(raw: unknown): SmsService[] {
+  if (!raw) return [];
+  if (Array.isArray(raw)) {
+    return raw.filter(
+      (s): s is SmsService =>
+        Boolean(s && typeof s === "object" && "code" in s && "name" in s)
+    );
+  }
+  if (typeof raw === "object") {
+    const obj = raw as Record<string, unknown>;
+    if (Array.isArray(obj.services)) {
+      return normalizeServicesResponse(obj.services);
+    }
+    return Object.entries(obj)
+      .map(([key, val]): SmsService | null => {
+        if (typeof val === "string") {
+          return { code: key, name: val };
+        }
+        if (val && typeof val === "object") {
+          const entry = val as Partial<SmsService>;
+          const code = String(entry.code ?? key);
+          const name = String(entry.name ?? code);
+          return { code, name };
+        }
+        return null;
+      })
+      .filter((item): item is SmsService => item !== null);
+  }
+  return [];
+}
+
 /**
  * Normalizes operator responses into SmsOperator[] regardless of whether the
  * backend returns an array, a string array, a { operators: [...] } wrapper,
@@ -227,12 +422,11 @@ export function normalizeOperatorsResponse(raw: unknown): SmsOperator[] {
  * GET /api/v1/sms/countries
  */
 export async function getSmsCountries(): Promise<SmsCountry[]> {
-  const res = await api.get<ApiSuccessResponse<SmsCountry[]>>(
+  const res = await api.get<ApiSuccessResponse<unknown>>(
     "/api/v1/sms/countries",
     { skipSessionEvent: true }
   );
-  const data = unwrapApiResponse(res);
-  return Array.isArray(data) ? data : [];
+  return normalizeCountriesResponse(unwrapApiResponse(res));
 }
 
 /**
@@ -240,15 +434,14 @@ export async function getSmsCountries(): Promise<SmsCountry[]> {
  * GET /api/v1/sms/services?country_id=...
  */
 export async function getSmsServices(countryId?: number): Promise<SmsService[]> {
-  const res = await api.get<ApiSuccessResponse<SmsService[]>>(
+  const res = await api.get<ApiSuccessResponse<unknown>>(
     "/api/v1/sms/services",
     {
       params: countryId !== undefined ? { country_id: countryId } : undefined,
       skipSessionEvent: true,
     }
   );
-  const data = unwrapApiResponse(res);
-  return Array.isArray(data) ? data : [];
+  return normalizeServicesResponse(unwrapApiResponse(res));
 }
 
 /**
