@@ -50,6 +50,8 @@ export const ROUTES = {
   AIRTIME: "/airtime",
   DATA: "/data",
   NUMBERS: "/numbers",
+  VIRTUAL_NUMBERS: "/virtual-numbers",
+  VIRTUAL_NUMBERS_HISTORY: "/virtual-numbers/history",
   ORDERS: "/orders",
   TRANSACTIONS: "/transactions",
   PROFILE: "/profile",
@@ -177,6 +179,14 @@ export function isNavItemActive(href: string, pathname: string): boolean {
       pathname === "/overview/"
     );
   }
+  if (href === "/numbers") {
+    return (
+      pathname === "/numbers" ||
+      pathname.startsWith("/numbers/") ||
+      pathname === "/virtual-numbers" ||
+      pathname.startsWith("/virtual-numbers/")
+    );
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -209,6 +219,20 @@ export function getBreadcrumbs(
   const crumbs: BreadcrumbItem[] = [
     { label: "Overview", href: ROUTES.OVERVIEW, isCurrent: false },
   ];
+
+  if (normalized === "/virtual-numbers") {
+    return [
+      { label: "Overview", href: ROUTES.OVERVIEW, isCurrent: false },
+      { label: "Virtual Numbers", href: ROUTES.VIRTUAL_NUMBERS, isCurrent: true },
+    ];
+  }
+  if (normalized === "/virtual-numbers/history") {
+    return [
+      { label: "Overview", href: ROUTES.OVERVIEW, isCurrent: false },
+      { label: "Virtual Numbers", href: ROUTES.VIRTUAL_NUMBERS, isCurrent: false },
+      { label: "History", isCurrent: true },
+    ];
+  }
 
   // Check matching main or bottom nav item
   const found = ALL_NAV_ITEMS.find((item) =>

@@ -147,6 +147,21 @@ const nextConfig = {
         destination: "/overview",
         permanent: true,
       },
+      {
+        source: "/numbers",
+        destination: "/virtual-numbers",
+        permanent: false,
+      },
+      {
+        source: "/numbers/otp",
+        destination: "/virtual-numbers",
+        permanent: false,
+      },
+      {
+        source: "/numbers/rent",
+        destination: "/virtual-numbers",
+        permanent: false,
+      },
     ];
   },
   async rewrites() {
