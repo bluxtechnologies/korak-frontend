@@ -202,4 +202,143 @@ describe("VirtualNumbersView", () => {
     });
     expect(screen.getByLabelText(/operator/i)).toBeInTheDocument();
   });
+
+  it("displays exact backend 502 message instead of generic fallback and omits operator when Any Operator", async () => {
+    const user = userEvent.setup();
+    vi.mocked(smsApi.getSmsServices).mockResolvedValueOnce([
+      { code: "wa", name: "WhatsApp" },
+    ]);
+    vi.mocked(smsApi.getSmsCountries).mockResolvedValueOnce([
+      { id: 6, name: "Indonesia", visible: true, retry: true },
+    ]);
+    vi.mocked(smsApi.getSmsOffers).mockResolvedValue({
+      wa: {
+        "6": {
+          service_code: "wa",
+          country_id: 6,
+          available_count: 50,
+          amount_kobo: 46500,
+          amount_ngn: 465,
+          formatted_price: "₦465.00",
+          currency: "NGN",
+          pricing_meta: { fx_rate: 1429, markup_percent: 30 },
+        },
+      },
+    });
+    vi.mocked(smsApi.getSmsOperators).mockResolvedValueOnce([
+      { code: "any", name: "Any Operator" },
+    ]);
+    vi.mocked(smsApi.purchaseSmsActivation).mockRejectedValueOnce(
+      new ApiClientError(
+        "Unable to provision an SMS number right now.",
+        502,
+        "provider_error"
+      )
+    );
+
+    render(<VirtualNumbersView />);
+
+    await user.click(
+      await screen.findByRole("combobox", { name: /platform \/ service/i })
+    );
+    await user.click(screen.getByRole("option", { name: /whatsapp/i }));
+    await user.click(screen.getByRole("combobox", { name: /country/i }));
+    await user.click(screen.getByRole("option", { name: /indonesia/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("summary-price")).toHaveTextContent("₦465.00");
+    });
+
+    await user.click(screen.getByRole("button", { name: /get virtual number/i }));
+
+    expect(smsApi.purchaseSmsActivation).toHaveBeenCalledWith({
+      service_code: "wa",
+      service_name: "WhatsApp",
+      country_id: 6,
+      country_name: "Indonesia",
+    });
+
+    const alert = await screen.findByTestId("purchase-error-alert");
+    expect(alert).toHaveTextContent("Unable to provision an SMS number right now.");
+  });
+
+  it("refreshes offers on 422 price_changed and shows Fund Wallet link on insufficient_balance", async () => {
+    const user = userEvent.setup();
+    vi.mocked(smsApi.getSmsServices).mockResolvedValueOnce([
+      { code: "wa", name: "WhatsApp" },
+    ]);
+    vi.mocked(smsApi.getSmsCountries).mockResolvedValueOnce([
+      { id: 6, name: "Indonesia", visible: true, retry: true },
+    ]);
+    vi.mocked(smsApi.getSmsOffers)
+      .mockResolvedValueOnce({
+        wa: {
+          "6": {
+            service_code: "wa",
+            country_id: 6,
+            available_count: 50,
+            amount_kobo: 46500,
+            amount_ngn: 465,
+            formatted_price: "₦465.00",
+            currency: "NGN",
+            pricing_meta: { fx_rate: 1429, markup_percent: 30 },
+          },
+        },
+      })
+      .mockResolvedValueOnce({
+        wa: {
+          "6": {
+            service_code: "wa",
+            country_id: 6,
+            available_count: 45,
+            amount_kobo: 52000,
+            amount_ngn: 520,
+            formatted_price: "₦520.00",
+            currency: "NGN",
+            pricing_meta: { fx_rate: 1450, markup_percent: 30 },
+          },
+        },
+      });
+    vi.mocked(smsApi.getSmsOperators).mockResolvedValueOnce([
+      { code: "any", name: "Any Operator" },
+    ]);
+    vi.mocked(smsApi.purchaseSmsActivation)
+      .mockRejectedValueOnce(
+        new ApiClientError("Offer price has changed. Please confirm the new price.", 422, "price_changed")
+      )
+      .mockRejectedValueOnce(
+        new ApiClientError("Insufficient wallet balance.", 422, "insufficient_balance")
+      );
+
+    render(<VirtualNumbersView />);
+
+    await user.click(
+      await screen.findByRole("combobox", { name: /platform \/ service/i })
+    );
+    await user.click(screen.getByRole("option", { name: /whatsapp/i }));
+    await user.click(screen.getByRole("combobox", { name: /country/i }));
+    await user.click(screen.getByRole("option", { name: /indonesia/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("summary-price")).toHaveTextContent("₦465.00");
+    });
+
+    await user.click(screen.getByRole("button", { name: /get virtual number/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("summary-price")).toHaveTextContent("₦520.00");
+      expect(screen.getByTestId("purchase-error-alert")).toHaveTextContent(
+        "Offer price has changed. Please confirm the new price."
+      );
+    });
+
+    await user.click(screen.getByRole("button", { name: /get virtual number/i }));
+
+    const alert = await screen.findByTestId("purchase-error-alert");
+    expect(alert).toHaveTextContent("Insufficient wallet balance.");
+    expect(screen.getByRole("link", { name: /fund wallet/i })).toHaveAttribute(
+      "href",
+      "/wallet"
+    );
+  });
 });

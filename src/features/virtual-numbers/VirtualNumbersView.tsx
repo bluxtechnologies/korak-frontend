@@ -39,6 +39,7 @@ import {
   getSmsCountries,
   getSmsOffers,
   getSmsOperators,
+  getSmsPurchaseErrorDetails,
   getSmsServices,
   isPopularCountry,
   isPopularService,
@@ -46,6 +47,7 @@ import {
   purchaseSmsActivation,
   sortCountriesByPopularity,
   sortServicesByPopularity,
+  type PurchaseSmsActivationPayload,
   type SmsActivation,
   type SmsCountry,
   type SmsOffer,
@@ -112,6 +114,7 @@ export function VirtualNumbersView({
   const [maintenanceMessage, setMaintenanceMessage] = React.useState<string | null>(null);
   const [catalogError, setCatalogError] = React.useState<string | null>(null);
   const [purchaseError, setPurchaseError] = React.useState<string | null>(null);
+  const [purchaseErrorCode, setPurchaseErrorCode] = React.useState<string | null>(null);
 
   const loadCatalog = React.useCallback(async () => {
     setIsLoadingCatalog(true);
@@ -371,15 +374,20 @@ export function VirtualNumbersView({
 
     setIsPurchasing(true);
     setPurchaseError(null);
+    setPurchaseErrorCode(null);
 
     try {
-      const created = await purchaseSmsActivation({
+      const payload: PurchaseSmsActivationPayload = {
         service_code: selectedService.code,
         service_name: selectedService.name,
         country_id: selectedCountry.id,
         country_name: selectedCountry.name,
-        operator: selectedOperator || "any",
-      });
+        ...(selectedOperator && selectedOperator !== "any"
+          ? { operator: selectedOperator }
+          : {}),
+      };
+
+      const created = await purchaseSmsActivation(payload);
 
       setActiveActivation(created);
       if (walletContext && walletContext.balance >= created.amount) {
@@ -392,22 +400,40 @@ export function VirtualNumbersView({
         `${created.phone_number} is ready for ${created.service_name}.`
       );
     } catch (err) {
-      if (isServiceUnavailableError(err)) {
-        setMaintenanceMessage(
-          getServiceUnavailableMessage(
-            err,
-            "Virtual Numbers is temporarily unavailable for maintenance."
-          )
-        );
+      const details = getSmsPurchaseErrorDetails(err);
+
+      if (isServiceUnavailableError(err) || details.code === "service_unavailable") {
+        setMaintenanceMessage(details.message);
         return;
       }
 
-      const msg = getSafeErrorMessage(
-        err,
-        "Unable to purchase a virtual number right now."
-      );
-      setPurchaseError(msg);
-      showToast.error("Purchase Failed", msg);
+      if (details.code === "invalid_operator") {
+        setSelectedOperator("any");
+      }
+
+      if (details.code === "price_changed") {
+        getSmsOffers({
+          services: selectedService.code,
+          countries: String(selectedCountry.id),
+        })
+          .then((map) => {
+            if (!map || typeof map !== "object") return;
+            setOffersMap((prev) => ({
+              ...prev,
+              [selectedService.code]: {
+                ...(prev[selectedService.code] ?? {}),
+                ...(map[selectedService.code] ?? {}),
+              },
+            }));
+          })
+          .catch(() => {
+            // Non-blocking: error banner already informs user
+          });
+      }
+
+      setPurchaseError(details.message);
+      setPurchaseErrorCode(details.code || null);
+      showToast.error("Purchase Failed", details.message);
     } finally {
       setIsPurchasing(false);
     }
@@ -535,6 +561,7 @@ export function VirtualNumbersView({
                       setSelectedServiceCode(code);
                       setSelectedCountryId(null);
                       setPurchaseError(null);
+                      setPurchaseErrorCode(null);
                     }}
                     leadingIcon={
                       <MessageSquareText
@@ -570,6 +597,7 @@ export function VirtualNumbersView({
                       const nextId = Number(val);
                       setSelectedCountryId(Number.isFinite(nextId) ? nextId : null);
                       setPurchaseError(null);
+                      setPurchaseErrorCode(null);
                     }}
                     onSearchChange={setCountrySearchQuery}
                     leadingIcon={
@@ -680,7 +708,17 @@ export function VirtualNumbersView({
                     className="border-destructive/30 bg-destructive-surface text-destructive flex items-start gap-2 rounded-[10px] border p-3 text-xs leading-relaxed"
                   >
                     <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                    <span>{purchaseError}</span>
+                    <div className="space-y-1">
+                      <p>{purchaseError}</p>
+                      {purchaseErrorCode === "insufficient_balance" && (
+                        <Link
+                          href={ROUTES.WALLET}
+                          className="text-primary-text inline-block font-semibold underline underline-offset-2"
+                        >
+                          Fund Wallet &rarr;
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 )}
 

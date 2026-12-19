@@ -145,6 +145,61 @@ export function getServiceUnavailableMessage(
   return getSafeErrorMessage(error, fallback);
 }
 
+export interface SmsPurchaseErrorDetails {
+  code: string;
+  status: number | null;
+  message: string;
+}
+
+const SMS_BACKEND_PASSTHROUGH_CODES = new Set([
+  "insufficient_balance",
+  "no_numbers_available",
+  "price_changed",
+  "invalid_operator",
+  "service_unavailable",
+  "provider_error",
+  "provider_unavailable",
+]);
+
+/**
+ * Extracts backend error code and message for POST /api/v1/sms/activations.
+ * Preserves the exact backend `message` for 422, 502, and 503 responses instead of
+ * overriding 502 with a generic 5xx fallback message.
+ */
+export function getSmsPurchaseErrorDetails(
+  error: unknown,
+  fallback = "Unable to purchase a virtual number right now."
+): SmsPurchaseErrorDetails {
+  if (error instanceof ApiClientError) {
+    const trimmed =
+      typeof error.message === "string" ? error.message.trim() : "";
+    const isSafeBackendMessage =
+      trimmed.length > 0 &&
+      !/SQLSTATE|PDOException|stack trace|\.php\b|Exception/i.test(trimmed);
+
+    const shouldUseBackendMessage =
+      isSafeBackendMessage &&
+      (error.status === 422 ||
+        error.status === 502 ||
+        error.status === 503 ||
+        SMS_BACKEND_PASSTHROUGH_CODES.has(error.code));
+
+    return {
+      code: error.code || "",
+      status: error.status ?? null,
+      message: shouldUseBackendMessage
+        ? trimmed
+        : getSafeErrorMessage(error, fallback),
+    };
+  }
+
+  return {
+    code: "",
+    status: null,
+    message: getSafeErrorMessage(error, fallback),
+  };
+}
+
 export function getEarlyCancelRetrySeconds(error: unknown): number | null {
   if (!(error instanceof ApiClientError) || error.code !== "early_cancel_denied") {
     return null;
@@ -503,12 +558,20 @@ export async function purchaseSmsActivation(
   idempotencyKey?: string
 ): Promise<SmsActivation> {
   const key = idempotencyKey || generateIdempotencyKey();
+  const { operator, ...rest } = payload;
+  const trimmedOperator = typeof operator === "string" ? operator.trim() : "";
+  const requestBody: PurchaseSmsActivationPayload = {
+    ...rest,
+    ...(trimmedOperator &&
+    trimmedOperator.toLowerCase() !== "any" &&
+    trimmedOperator.toLowerCase() !== "any operator"
+      ? { operator: trimmedOperator }
+      : {}),
+  };
+
   const res = await api.post<ApiSuccessResponse<SmsActivation>>(
     "/api/v1/sms/activations",
-    {
-      ...payload,
-      operator: payload.operator || "any",
-    },
+    requestBody,
     {
       headers: {
         "Idempotency-Key": key,

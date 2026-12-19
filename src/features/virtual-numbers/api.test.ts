@@ -13,6 +13,7 @@ import {
   listSmsActivations,
   isServiceUnavailableError,
   getEarlyCancelRetrySeconds,
+  getSmsPurchaseErrorDetails,
   type SmsActivation,
 } from "./api";
 
@@ -126,7 +127,7 @@ describe("virtual-numbers api", () => {
     ]);
   });
 
-  it("purchases activation with Idempotency-Key and default operator", async () => {
+  it("omits operator when Any Operator or empty, and includes specific operator when chosen", async () => {
     vi.mocked(api.post).mockResolvedValueOnce({ data: SAMPLE_ACTIVATION, meta: {} });
 
     const created = await purchaseSmsActivation({
@@ -134,6 +135,7 @@ describe("virtual-numbers api", () => {
       service_name: "WhatsApp",
       country_id: 6,
       country_name: "Indonesia",
+      operator: "any",
     });
 
     expect(created.reference).toBe("SMS-A1B2C3D4E5");
@@ -144,7 +146,28 @@ describe("virtual-numbers api", () => {
         service_name: "WhatsApp",
         country_id: 6,
         country_name: "Indonesia",
-        operator: "any",
+      },
+      { headers: { "Idempotency-Key": "idem-test-uuid-1234" } }
+    );
+
+    vi.mocked(api.post).mockResolvedValueOnce({ data: SAMPLE_ACTIVATION, meta: {} });
+
+    await purchaseSmsActivation({
+      service_code: "wa",
+      service_name: "WhatsApp",
+      country_id: 6,
+      country_name: "Indonesia",
+      operator: "telkomsel",
+    });
+
+    expect(api.post).toHaveBeenLastCalledWith(
+      "/api/v1/sms/activations",
+      {
+        service_code: "wa",
+        service_name: "WhatsApp",
+        country_id: 6,
+        country_name: "Indonesia",
+        operator: "telkomsel",
       },
       { headers: { "Idempotency-Key": "idem-test-uuid-1234" } }
     );
@@ -194,5 +217,29 @@ describe("virtual-numbers api", () => {
     );
     expect(getEarlyCancelRetrySeconds(earlyCancelErr)).toBe(120);
     expect(getEarlyCancelRetrySeconds(err503)).toBeNull();
+  });
+
+  it("preserves exact backend error messages for 502 provider errors and 422 validation errors", () => {
+    const err502 = new ApiClientError(
+      "Unable to provision an SMS number right now.",
+      502,
+      "provider_error"
+    );
+    expect(getSmsPurchaseErrorDetails(err502)).toEqual({
+      code: "provider_error",
+      status: 502,
+      message: "Unable to provision an SMS number right now.",
+    });
+
+    const err422 = new ApiClientError(
+      "Insufficient wallet balance.",
+      422,
+      "insufficient_balance"
+    );
+    expect(getSmsPurchaseErrorDetails(err422)).toEqual({
+      code: "insufficient_balance",
+      status: 422,
+      message: "Insufficient wallet balance.",
+    });
   });
 });
