@@ -10,7 +10,7 @@ describe("TransactionsPage (F15.1)", () => {
       screen.getByRole("heading", { name: "Transactions" })
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/immutable audit ledger of all balance credits, debits, and adjustments/i)
+      screen.getByText(/Track your wallet activity, payments and financial history/i)
     ).toBeInTheDocument();
     expect(screen.getByTestId("transactions-view")).toBeInTheDocument();
   });

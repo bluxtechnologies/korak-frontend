@@ -50,17 +50,13 @@ describe("WalletView Component", () => {
     await user.click(allTab);
   });
 
-  it("renders wallet account details card with account number", () => {
-    render(<WalletView initialData={MOCK_WALLET_PAGE_DATA} />);
-
-    expect(screen.getByText("Wallet Account Details")).toBeInTheDocument();
-    expect(screen.getByText("2603521256")).toBeInTheDocument();
-    expect(screen.getByText("Paga")).toBeInTheDocument();
-  });
-
-  it("opens fund wallet modal when clicking Fund Wallet", async () => {
+  it("does not render standalone wallet account details card on /wallet and opens FundWalletModal instead", async () => {
     const user = userEvent.setup();
     render(<WalletView initialData={MOCK_WALLET_PAGE_DATA} />);
+
+    expect(
+      screen.queryByTestId("wallet-account-details-card")
+    ).not.toBeInTheDocument();
 
     const fundBtn = screen.getByRole("button", { name: /top up wallet/i });
     await user.click(fundBtn);
@@ -89,12 +85,12 @@ describe("WalletView Component", () => {
     expect(screen.getByText("No transactions recorded yet")).toBeInTheDocument();
   });
 
-  it("renders balance card before account details and transactions section", () => {
+  it("renders balance card and history section cleanly", () => {
     render(<WalletView initialData={MOCK_WALLET_PAGE_DATA} />);
 
     expect(screen.getByTestId("wallet-main-balance-card")).toBeInTheDocument();
     expect(
-      screen.getByTestId("wallet-account-details-wrapper")
+      screen.getByRole("heading", { name: "History" })
     ).toBeInTheDocument();
     expect(
       screen.getByTestId("wallet-transactions-section")

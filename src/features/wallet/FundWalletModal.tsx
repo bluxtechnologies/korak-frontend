@@ -329,39 +329,36 @@ export function FundWalletModal({
 
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
-      <DialogContent className="max-w-lg rounded-[10px] p-6 shadow-none border border-border sm:max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="border-border bg-card max-h-[90vh] max-w-md overflow-y-auto rounded-2xl border p-5 shadow-floating sm:max-w-md sm:p-6">
         {/* UNASSIGNED ACCOUNT STATE: Prompt generation */}
         {!activeAccount ? (
           <>
-            <DialogHeader>
-              <div className="flex size-10 items-center justify-center rounded-[8px] bg-primary/10 text-primary mb-2">
+            <DialogHeader className="space-y-2 text-left">
+              <div className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex size-10 items-center justify-center rounded-xl">
                 <Landmark className="size-5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
               </div>
-              <DialogTitle className="text-lg font-bold text-foreground">
+              <DialogTitle className="text-foreground text-lg font-bold tracking-tight">
                 Fund Your Wallet
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                Generate a dedicated virtual account to fund your wallet directly from any commercial bank app or USSD.
+              <DialogDescription className="text-muted-foreground text-xs leading-relaxed">
+                Generate your dedicated virtual account to fund your wallet directly from any bank app or USSD.
               </DialogDescription>
             </DialogHeader>
 
             <div className="mt-4 space-y-4">
-              <div className="rounded-[8px] border border-dashed border-primary/30 bg-primary/[0.03] p-4 text-center space-y-2">
-                <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <Landmark className="size-5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                </div>
-                <h4 className="text-sm font-bold text-foreground">
+              <div className="border-border bg-muted/40 space-y-1.5 rounded-xl border p-4">
+                <h4 className="text-foreground text-sm font-semibold">
                   No Dedicated Account Details Yet
                 </h4>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  You haven&apos;t generated a dedicated account number yet. Generate your personal account details (Wema Bank / Providus Bank / Paga) to fund your Korak wallet directly from any commercial bank app or USSD.
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  Create your personal virtual bank account (Wema, Providus, or Paga) for instant automated wallet funding.
                 </p>
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="fund-phone-input"
-                  className="block text-[11px] font-semibold text-foreground"
+                  className="text-foreground block text-xs font-semibold"
                 >
                   Phone Number (Optional)
                 </label>
@@ -371,7 +368,7 @@ export function FundWalletModal({
                   placeholder="08012345678"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="h-10 rounded-[8px] text-xs font-mono"
+                  className="h-11 rounded-lg font-mono text-sm"
                 />
               </div>
 
@@ -379,7 +376,7 @@ export function FundWalletModal({
                 type="button"
                 disabled={isGenerating}
                 onClick={handleGenerate}
-                className="w-full rounded-[8px] bg-primary font-bold text-primary-foreground hover:bg-primary/90 text-xs h-10 gap-2"
+                className="h-11 w-full gap-2 rounded-lg text-xs font-semibold sm:text-sm"
               >
                 {isGenerating ? (
                   <>
@@ -400,34 +397,34 @@ export function FundWalletModal({
              STEP 1: ENTER DEPOSIT AMOUNT & REAL-TIME BREAKDOWN
              ========================================================================= */
           <>
-            <DialogHeader>
-              <div className="flex items-center justify-between">
-                <div className="flex size-10 items-center justify-center rounded-[8px] bg-primary/10 text-primary mb-2">
-                  <Building2 className="size-5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+            <DialogHeader className="space-y-1.5 text-left">
+              <div className="flex items-center justify-between gap-2">
+                <div className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex size-9 items-center justify-center rounded-xl">
+                  <Building2 className="size-4.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
                 </div>
-                <span className="text-[11px] font-semibold tracking-wide text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
+                <span className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
                   Step 1 of 2: Amount & Fees
                 </span>
               </div>
-              <DialogTitle className="text-lg font-bold text-foreground">
+              <DialogTitle className="text-foreground pt-1 text-lg font-bold tracking-tight">
                 Fund Your Wallet
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                Enter your deposit amount. Fees are dynamically calculated based on our tiered schedule.
+              <DialogDescription className="text-muted-foreground text-xs">
+                Enter the amount you want credited to your wallet.
               </DialogDescription>
             </DialogHeader>
 
             <div className="mt-4 space-y-4">
               {/* 1. Deposit Amount Input */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label
                   htmlFor="deposit-amount-input"
-                  className="block text-xs font-semibold text-foreground"
+                  className="text-foreground block text-xs font-semibold"
                 >
                   Deposit Amount (NGN)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground font-mono">
+                  <span className="text-muted-foreground absolute top-1/2 left-3.5 -translate-y-1/2 font-mono text-base font-bold">
                     ₦
                   </span>
                   <Input
@@ -437,22 +434,17 @@ export function FundWalletModal({
                     placeholder="1,000.00"
                     value={amountInput}
                     onChange={(e) => handleAmountChange(e.target.value)}
-                    className="h-11 pl-8 font-mono text-base font-bold rounded-[8px]"
+                    className="h-12 rounded-lg pl-8 font-mono text-lg font-bold tabular-nums"
                   />
                   {isCalculating && (
-                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
+                    <div className="text-muted-foreground absolute top-1/2 right-3.5 -translate-y-1/2">
                       <Loader2 className="size-4 animate-spin" />
                     </div>
                   )}
                 </div>
-              </div>
 
-              {/* 2. Preset Amount Chips */}
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-medium text-muted-foreground">
-                  Quick Select Amount
-                </span>
-                <div className="flex flex-wrap gap-2">
+                {/* Preset Amount Chips */}
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {PRESET_DEPOSIT_AMOUNTS.map((preset) => {
                     const isSelected = parsedAmount === preset;
                     return (
@@ -461,10 +453,10 @@ export function FundWalletModal({
                         type="button"
                         onClick={() => handleSelectPreset(preset)}
                         className={cn(
-                          "rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors font-mono",
+                          "cursor-pointer rounded-lg px-2.5 py-1.5 font-mono text-xs font-semibold transition-colors",
                           isSelected
-                            ? "bg-primary text-primary-foreground shadow-none"
-                            : "border border-border bg-muted/30 text-foreground hover:bg-muted"
+                            ? "bg-charcoal text-white dark:bg-primary dark:text-primary-foreground"
+                            : "border-border bg-muted/40 text-foreground hover:bg-muted border"
                         )}
                       >
                         {formatNaira(preset)}
@@ -474,74 +466,66 @@ export function FundWalletModal({
                 </div>
               </div>
 
-              {/* 3. Real-Time Breakdown Card */}
+              {/* 2. Real-Time Breakdown Surface */}
               <div
-                className="rounded-[10px] border border-border bg-muted/20 p-4 space-y-3"
+                className="border-border bg-muted/40 space-y-2.5 rounded-xl border p-4"
                 data-testid="deposit-breakdown-card"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground font-medium">
-                    Wallet Credit (Requested)
-                  </span>
-                  <span className="font-mono font-bold text-foreground">
+                  <span className="text-muted-foreground">Wallet Credit</span>
+                  <span className="text-foreground font-mono font-semibold tabular-nums">
                     {breakdown.requested_amount_formatted}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-muted-foreground font-medium">
-                      Processing Fee
-                    </span>
-                    <span className="inline-flex items-center rounded-[6px] bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                    <span className="text-muted-foreground">Processing Fee</span>
+                    <span className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-[10px] font-medium">
                       {breakdown.tier_name}
                     </span>
                   </div>
-                  <span className="font-mono font-bold text-foreground">
+                  <span className="text-foreground font-mono font-semibold tabular-nums">
                     + {breakdown.fee_formatted}
                   </span>
                 </div>
 
-                <div className="border-t border-border/60 pt-3 flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-bold text-foreground block">
-                      Total Payable
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      Exact transfer amount from your bank
-                    </span>
-                  </div>
-                  <span className="font-mono text-base font-extrabold text-emerald-600 dark:text-emerald-400">
+                <div className="border-border/70 flex items-center justify-between border-t pt-2.5">
+                  <span className="text-foreground text-xs font-bold">
+                    Total Payable
+                  </span>
+                  <span className="text-foreground font-mono text-base font-bold tabular-nums">
                     {breakdown.total_payable_formatted}
                   </span>
                 </div>
               </div>
 
-              {/* 4. Fee Schedule Context Accordion / Table */}
-              <div className="rounded-[8px] border border-border bg-card overflow-hidden">
+              {/* 3. Fee Schedule Accordion */}
+              <div className="border-border rounded-xl border">
                 <button
                   type="button"
                   onClick={() => setIsFeeScheduleOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between p-3 text-left hover:bg-muted/30 transition-colors"
+                  className="hover:bg-muted/40 flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition-colors"
                 >
-                  <div className="flex items-center gap-2">
-                    <Info className="size-4 text-primary shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                    <span className="text-xs font-bold text-foreground">
-                      {feeContext.title || "Deposit Processing Fees"}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
+                  <span className="text-foreground flex items-center gap-2 text-xs font-semibold">
+                    <Info
+                      className="text-primary-text size-3.5 shrink-0"
+                      strokeWidth={NAV_ICON_STROKE_WIDTH}
+                    />
+                    {feeContext.title || "Deposit Processing Fees"}
+                  </span>
+                  <span className="text-muted-foreground flex items-center gap-1 text-[11px] font-semibold">
                     <span>{isFeeScheduleOpen ? "Hide Schedule" : "View Tiers"}</span>
                     {isFeeScheduleOpen ? (
                       <ChevronUp className="size-3.5" />
                     ) : (
                       <ChevronDown className="size-3.5" />
                     )}
-                  </div>
+                  </span>
                 </button>
 
                 {isFeeScheduleOpen && (
-                  <div className="border-t border-border p-3 space-y-2.5 bg-muted/10 text-xs">
+                  <div className="border-border space-y-2.5 border-t p-3 text-xs">
                     <div className="grid grid-cols-2 gap-1.5">
                       {tiers.map((tier) => {
                         const isCurrentTier =
@@ -550,17 +534,17 @@ export function FundWalletModal({
                           <div
                             key={tier.id}
                             className={cn(
-                              "rounded-[6px] border p-2 transition-colors",
+                              "rounded-lg border p-2 transition-colors",
                               isCurrentTier
-                                ? "border-primary bg-primary/5 text-primary"
-                                : "border-border/60 bg-background text-muted-foreground"
+                                ? "border-primary bg-butter/40 text-foreground dark:bg-primary/15"
+                                : "border-border/60 bg-muted/30 text-muted-foreground"
                             )}
                           >
-                            <p className="font-bold text-[11px] truncate">
+                            <p className="truncate text-[11px] font-semibold">
                               {tier.name}
                             </p>
-                            <div className="flex items-center justify-between mt-1 text-[10px] font-mono">
-                              <span>Fee:</span>
+                            <div className="mt-1 flex items-center justify-between font-mono text-[10px]">
+                              <span>Fee</span>
                               <span className="font-bold">{tier.fee_formatted}</span>
                             </div>
                           </div>
@@ -568,27 +552,24 @@ export function FundWalletModal({
                       })}
                     </div>
 
-                    {/* Fee context notice */}
-                    <div className="rounded-[6px] bg-muted/40 p-2.5 text-[11px] text-muted-foreground leading-relaxed">
-                      <p className="italic">
-                        &ldquo;{feeContext.notice ||
-                          "Processing fees are charged per transaction tier. When using this form, the fee is added to your transfer total so your wallet receives the full requested amount. For direct transfers sent straight to your virtual account, the fee is deducted from the gross incoming amount."}&rdquo;
-                      </p>
-                    </div>
+                    <p className="text-muted-foreground text-[11px] leading-relaxed">
+                      {feeContext.notice ||
+                        "Processing fees are charged per transaction tier. When using this form, the fee is added to your transfer total so your wallet receives the full requested amount."}
+                    </p>
                   </div>
                 )}
               </div>
 
-              {/* 5. Proceed Button */}
+              {/* 4. Proceed Button */}
               <Button
                 type="button"
                 disabled={!isValidAmount || isInitiating}
                 onClick={handleProceedToTransfer}
-                className="w-full rounded-[8px] bg-primary font-bold text-primary-foreground hover:bg-primary/90 text-xs h-11 shadow-none"
+                className="h-11 w-full rounded-lg text-xs font-semibold sm:text-sm"
               >
                 {isInitiating ? (
                   <>
-                    <Loader2 className="size-4 animate-spin mr-2" />
+                    <Loader2 className="mr-2 size-4 animate-spin" />
                     <span>Preparing Transfer Details...</span>
                   </>
                 ) : (
@@ -602,36 +583,36 @@ export function FundWalletModal({
              STEP 2: DISPLAY DEDICATED VIRTUAL ACCOUNT DETAILS
              ========================================================================= */
           <>
-            <DialogHeader>
-              <div className="flex items-center justify-between">
+            <DialogHeader className="space-y-1.5 text-left">
+              <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors mb-2"
+                  className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold transition-colors"
                 >
                   <ArrowLeft className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
                   <span>Back to Amount</span>
                 </button>
-                <span className="text-[11px] font-semibold tracking-wide text-primary bg-primary/10 px-2.5 py-0.5 rounded-full mb-2">
+                <span className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
                   Step 2 of 2: Bank Transfer
                 </span>
               </div>
-              <DialogTitle className="text-lg font-bold text-foreground">
+              <DialogTitle className="text-foreground pt-1 text-lg font-bold tracking-tight">
                 Complete Your Transfer
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                Transfer the exact total payable from your banking app to your dedicated account.
+              <DialogDescription className="text-muted-foreground text-xs">
+                Send the exact total below to credit your wallet automatically.
               </DialogDescription>
             </DialogHeader>
 
             <div className="mt-4 space-y-4">
-              {/* 1. Total Amount to Pay Card */}
-              <div className="rounded-[10px] border border-primary/20 bg-primary/[0.04] p-4 text-center space-y-1.5">
-                <span className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground">
-                  TOTAL AMOUNT TO PAY
+              {/* 1. Total Amount to Pay Highlight */}
+              <div className="border-primary/25 bg-butter/40 dark:bg-primary/10 space-y-1 rounded-xl border p-4 text-center">
+                <span className="text-muted-foreground text-[10px] font-semibold tracking-wider uppercase">
+                  Total Amount to Pay
                 </span>
                 <div className="flex items-center justify-center gap-2">
-                  <span className="font-mono text-2xl font-extrabold text-foreground sm:text-3xl">
+                  <span className="text-foreground font-mono text-2xl font-bold tabular-nums">
                     {breakdown.total_payable_formatted}
                   </span>
                   <Button
@@ -640,39 +621,36 @@ export function FundWalletModal({
                     size="icon"
                     onClick={handleCopyAmount}
                     aria-label="Copy total payable amount"
-                    className="size-7 rounded-[6px]"
+                    className="size-8 rounded-lg"
                   >
                     {copiedAmount ? (
-                      <Check className="size-3.5 text-emerald-500" />
+                      <Check className="text-success size-3.5" />
                     ) : (
                       <Copy className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
                     )}
                   </Button>
                 </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Send this exact amount so your wallet is credited with{" "}
+                <p className="text-muted-foreground text-[11px]">
+                  Wallet receives{" "}
                   <strong className="text-foreground font-mono">
                     {breakdown.requested_amount_formatted}
                   </strong>
-                  .
                 </p>
               </div>
 
-              {/* 2. Dedicated Account Details Box */}
-              <div className="space-y-3.5 rounded-[8px] border border-border bg-muted/20 p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground font-medium">Bank Name</span>
-                  <span className="text-sm font-bold text-foreground">
+              {/* 2. Dedicated Account Details */}
+              <div className="border-border bg-muted/40 divide-border/60 divide-y rounded-xl border px-4">
+                <div className="flex items-center justify-between py-3 text-xs">
+                  <span className="text-muted-foreground">Bank Name</span>
+                  <span className="text-foreground font-semibold">
                     {initiateData?.virtual_account.bank_name || activeAccount.bank_name}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-border/50 pt-3">
-                  <span className="text-xs text-muted-foreground font-medium">
-                    Account Number
-                  </span>
+                <div className="flex items-center justify-between py-3 text-xs">
+                  <span className="text-muted-foreground">Account Number</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-foreground">
+                    <span className="text-foreground font-mono text-sm font-bold">
                       {initiateData?.virtual_account.account_number ||
                         activeAccount.account_number}
                     </span>
@@ -682,10 +660,10 @@ export function FundWalletModal({
                       size="icon"
                       onClick={handleCopyAccount}
                       aria-label="Copy account number"
-                      className="size-7 rounded-[6px]"
+                      className="size-7 rounded-md"
                     >
                       {copiedAccount ? (
-                        <Check className="size-3.5 text-emerald-500" />
+                        <Check className="text-success size-3.5" />
                       ) : (
                         <Copy className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
                       )}
@@ -693,11 +671,9 @@ export function FundWalletModal({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-border/50 pt-3">
-                  <span className="text-xs text-muted-foreground font-medium">
-                    Account Name
-                  </span>
-                  <span className="text-xs font-semibold text-foreground text-right font-mono">
+                <div className="flex items-center justify-between gap-4 py-3 text-xs">
+                  <span className="text-muted-foreground shrink-0">Account Name</span>
+                  <span className="text-foreground text-right font-mono font-semibold">
                     {initiateData?.virtual_account.account_name ||
                       activeAccount.account_name}
                   </span>
@@ -705,12 +681,12 @@ export function FundWalletModal({
               </div>
 
               {/* 3. Transfer Instructions */}
-              <div className="rounded-[8px] border border-border bg-card p-3.5 space-y-2">
-                <h5 className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-primary" />
+              <div className="space-y-1.5 px-1">
+                <h5 className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
+                  <CheckCircle2 className="text-success size-3.5" />
                   <span>Transfer Instructions</span>
                 </h5>
-                <ol className="list-decimal list-inside space-y-1 text-xs text-muted-foreground leading-relaxed pl-1">
+                <ol className="text-muted-foreground list-inside list-decimal space-y-1 text-xs leading-relaxed">
                   {initiateData?.instructions.steps &&
                   initiateData.instructions.steps.length > 0 ? (
                     initiateData.instructions.steps.map((st, i) => (
@@ -718,7 +694,7 @@ export function FundWalletModal({
                     ))
                   ) : (
                     <>
-                      <li>Open your commercial bank app or internet banking.</li>
+                      <li>Open your bank app or internet banking.</li>
                       <li>
                         Send {breakdown.total_payable_formatted} to{" "}
                         {activeAccount.bank_name} - {activeAccount.account_number}.
@@ -732,28 +708,28 @@ export function FundWalletModal({
                 </ol>
               </div>
 
-              {/* 4. Identity & Safety Notice */}
-              <div className="flex items-start gap-2 rounded-[8px] border border-warning-border bg-warning-surface p-3 text-xs text-warning">
-                <AlertCircle className="size-4 shrink-0 mt-0.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+              {/* 4. Compact Safety Notice */}
+              <p className="text-warning flex items-start gap-2 px-1 text-[11px] leading-relaxed">
+                <AlertCircle className="mt-0.5 size-3.5 shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
                 <span>
-                  Please only transfer from accounts bearing your verified identity. Minimum deposit is ₦100.00.
+                  Transfer only from accounts bearing your verified name. Minimum deposit is ₦100.00.
                 </span>
-              </div>
+              </p>
 
               {/* 5. Action Buttons */}
               <div className="space-y-2 pt-1">
                 <Button
                   type="button"
                   onClick={handleTransferComplete}
-                  className="w-full rounded-[8px] bg-primary font-bold text-primary-foreground hover:bg-primary/90 text-xs h-11"
+                  className="h-11 w-full rounded-lg text-xs font-semibold sm:text-sm"
                 >
                   I Have Completed Transfer
                 </Button>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => setStep(1)}
-                  className="w-full rounded-[8px] border border-border text-foreground text-xs h-9"
+                  className="text-muted-foreground hover:text-foreground h-9 w-full rounded-lg text-xs"
                 >
                   Change Deposit Amount
                 </Button>

@@ -23,7 +23,6 @@ import type {
 } from "@/features/transactions/api";
 import { WalletSummaryCard } from "@/features/overview/WalletSummaryCard";
 import { customerApi } from "@/lib/api/customer";
-import { WalletAccountDetailsCard } from "./WalletAccountDetailsCard";
 import { FundWalletModal } from "./FundWalletModal";
 import { useOptionalWallet } from "./context";
 import type { WalletPageData } from "./api";
@@ -178,49 +177,19 @@ export function WalletView({ initialData, className }: WalletViewProps) {
         backLabel="Back to Home"
       />
 
-      {/* 2. Top Summary Grid: Balance Card + Dedicated Account Details */}
-      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        <div
-          className="lg:col-span-7"
-          data-testid="wallet-main-balance-card"
-        >
-          <WalletSummaryCard
-            wallet={data.wallet}
-            onTopUpClick={() => setIsFundModalOpen(true)}
-            className="h-full"
-          />
-        </div>
-
-        <div
-          className="lg:col-span-5"
-          data-testid="wallet-account-details-wrapper"
-        >
-          <WalletAccountDetailsCard
-            id="wallet-account-details"
-            className="h-full w-full"
-            accountDetails={data.account_details}
-            hasAccount={Boolean(data.account_details)}
-            onGenerateSuccess={(newAccount) => {
-              setData((prev) => ({
-                ...prev,
-                account_details: {
-                  account_name: newAccount.account_name,
-                  account_number: newAccount.account_number,
-                  bank_name: newAccount.bank_name,
-                  currency: "NGN",
-                  assigned_at: newAccount.created_at,
-                },
-              }));
-            }}
-          />
-        </div>
+      {/* 2. Stand-alone Wallet Balance Card */}
+      <div data-testid="wallet-main-balance-card">
+        <WalletSummaryCard
+          wallet={data.wallet}
+          onTopUpClick={() => setIsFundModalOpen(true)}
+        />
       </div>
 
-      {/* 3. Recent Transactions Section (directly on page surface, no outer card wrapper) */}
+      {/* 3. History / Recent Transactions Section (directly on page surface) */}
       <section className="space-y-4" data-testid="wallet-transactions-section">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-foreground text-base font-bold tracking-tight sm:text-lg">
-            Recent Transactions
+            History
           </h2>
           <Link
             href={ROUTES.TRANSACTIONS}

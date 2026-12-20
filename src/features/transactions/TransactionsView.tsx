@@ -1,16 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  History,
-  Plus,
-  RefreshCw,
-} from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { FilterPanel, type FilterDefinition, type FilterValues } from "@/components/shared/FilterPanel";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
@@ -222,102 +214,59 @@ export function TransactionsView({
   };
 
   const content = (
-    <div className={cn("space-y-6", className)} data-testid="transactions-view">
-      {/* 1. Page Header (When rendered standalone) */}
+    <div className={cn("space-y-5", className)} data-testid="transactions-view">
+      {/* 1. Standardised Subpage Header (When rendered standalone) */}
       {!showHeader && (
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              Transactions
-            </h1>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              Track your wallet activity, payments and financial history. Immutable audit ledger of all balance credits, debits, and adjustments.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
+        <SubpageHeader
+          title="Transactions"
+          description="Track your wallet activity, payments and financial history."
+          fallbackHref={ROUTES.OVERVIEW}
+          backLabel="Back to Home"
+          rightAction={
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              size="icon"
               onClick={handleRetry}
               disabled={isLoading}
-              className="h-9 gap-1.5 rounded-xl border-border/80 text-xs font-semibold shadow-none"
+              aria-label="Refresh transactions"
+              className="size-10 rounded-lg"
             >
               <RefreshCw
-                className={`size-3.5 ${isLoading ? "animate-spin" : ""}`}
+                className={`size-4 ${isLoading ? "animate-spin" : ""}`}
               />
-              <span>Refresh</span>
             </Button>
-
-            <Button
-              asChild
-              size="sm"
-              className="h-9 gap-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:bg-primary/90"
-            >
-              <Link href={ROUTES.WALLET}>
-                <Plus className="size-3.5" />
-                <span>+ Fund Wallet</span>
-              </Link>
-            </Button>
-          </div>
-        </div>
+          }
+        />
       )}
 
-      {/* 2. Compact Financial Overview Metrics */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {/* Total Money In */}
-        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-sm transition-[border-color,box-shadow] duration-200">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              Total Money In
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <ArrowDownLeft className="size-3.5" />
-            </div>
-          </div>
-          <div className="mt-2 text-xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 sm:text-2xl">
+      {/* 2. Compact Single-Strip Financial Summary */}
+      <div className="border-border bg-muted/40 divide-border grid grid-cols-3 divide-x rounded-xl border">
+        <div className="px-3 py-3 sm:px-4 sm:py-3.5">
+          <span className="text-muted-foreground block text-[10px] font-semibold tracking-wider uppercase sm:text-[11px]">
+            Money In
+          </span>
+          <span className="text-success mt-1 block truncate font-mono text-sm font-bold tabular-nums sm:text-base">
             +{formatCurrency(metrics.totalMoneyIn, "NGN")}
-          </div>
-          <div className="mt-0.5 text-[11px] text-muted-foreground">
-            Wallet deposits & refunds
-          </div>
+          </span>
         </div>
 
-        {/* Total Money Out */}
-        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-sm transition-[border-color,box-shadow] duration-200">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              Total Money Out
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <ArrowUpRight className="size-3.5" />
-            </div>
-          </div>
-          <div className="mt-2 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        <div className="px-3 py-3 sm:px-4 sm:py-3.5">
+          <span className="text-muted-foreground block text-[10px] font-semibold tracking-wider uppercase sm:text-[11px]">
+            Money Out
+          </span>
+          <span className="text-foreground mt-1 block truncate font-mono text-sm font-bold tabular-nums sm:text-base">
             -{formatCurrency(metrics.totalMoneyOut, "NGN")}
-          </div>
-          <div className="mt-0.5 text-[11px] text-muted-foreground">
-            Service orders & payments
-          </div>
+          </span>
         </div>
 
-        {/* Total Transactions */}
-        <div className="rounded-xl border border-border/70 bg-card p-3.5 shadow-sm transition-[border-color,box-shadow] duration-200">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              Total Transactions
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary-text dark:bg-primary/20">
-              <History className="size-3.5" />
-            </div>
-          </div>
-          <div className="mt-2 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        <div className="px-3 py-3 sm:px-4 sm:py-3.5">
+          <span className="text-muted-foreground block text-[10px] font-semibold tracking-wider uppercase sm:text-[11px]">
+            Entries
+          </span>
+          <span className="text-foreground mt-1 block font-mono text-sm font-bold tabular-nums sm:text-base">
             {metrics.totalCount}
-          </div>
-          <div className="mt-0.5 text-[11px] text-muted-foreground">
-            Recorded ledger entries
-          </div>
+          </span>
         </div>
       </div>
 
@@ -325,7 +274,7 @@ export function TransactionsView({
       <div
         role="tablist"
         aria-label="Transaction direction filter"
-        className="flex flex-wrap items-center gap-1.5 border-b border-border/70 pb-3"
+        className="border-border bg-muted/60 inline-flex flex-wrap items-center gap-1 rounded-lg border p-1"
       >
         <button
           type="button"
@@ -333,10 +282,10 @@ export function TransactionsView({
           aria-selected={!filterValues.direction}
           onClick={() => handleDirectionTabChange("")}
           className={cn(
-            "rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
+            "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
             !filterValues.direction
-              ? "bg-primary text-primary-foreground shadow-xs"
-              : "bg-surface text-muted-foreground hover:bg-muted border border-border/70"
+              ? "bg-card text-foreground shadow-2xs"
+              : "text-muted-foreground hover:text-foreground"
           )}
         >
           All ({directionCounts.all})
@@ -347,10 +296,10 @@ export function TransactionsView({
           aria-selected={filterValues.direction === "credit"}
           onClick={() => handleDirectionTabChange("credit")}
           className={cn(
-            "rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
+            "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
             filterValues.direction === "credit"
-              ? "bg-primary text-primary-foreground shadow-xs"
-              : "bg-surface text-muted-foreground hover:bg-muted border border-border/70"
+              ? "bg-card text-foreground shadow-2xs"
+              : "text-muted-foreground hover:text-foreground"
           )}
         >
           Money In (+{directionCounts.credit})
@@ -361,30 +310,26 @@ export function TransactionsView({
           aria-selected={filterValues.direction === "debit"}
           onClick={() => handleDirectionTabChange("debit")}
           className={cn(
-            "rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
+            "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
             filterValues.direction === "debit"
-              ? "bg-primary text-primary-foreground shadow-xs"
-              : "bg-surface text-muted-foreground hover:bg-muted border border-border/70"
+              ? "bg-card text-foreground shadow-2xs"
+              : "text-muted-foreground hover:text-foreground"
           )}
         >
           Money Out (-{directionCounts.debit})
         </button>
       </div>
 
-      {/* 4. Search & Filter Panel */}
-      <Card className="border-border/70 shadow-sm">
-        <CardContent className="p-4 sm:p-5">
-          <FilterPanel
-            search={search}
-            onSearchChange={handleSearchChange}
-            searchPlaceholder="Search by reference, description, or order ref..."
-            filters={FILTER_DEFINITIONS}
-            values={filterValues}
-            onValuesChange={handleFilterChange}
-            onReset={handleResetFilters}
-          />
-        </CardContent>
-      </Card>
+      {/* 4. Search & Filter Toolbar (surface-first, no extra card wrapper) */}
+      <FilterPanel
+        search={search}
+        onSearchChange={handleSearchChange}
+        searchPlaceholder="Search by reference, description, or order ref..."
+        filters={FILTER_DEFINITIONS}
+        values={filterValues}
+        onValuesChange={handleFilterChange}
+        onReset={handleResetFilters}
+      />
 
       {/* 5. Transactions Table */}
       <TransactionsTable
