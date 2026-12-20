@@ -380,7 +380,7 @@ function WalletTransactionRow({
             {tx.description}
           </p>
           <p className="text-muted-foreground mt-0.5 truncate text-[11px]">
-            {formatDate(tx.created_at)} • {tx.reference}
+            {formatDate(tx.created_at)}
           </p>
         </div>
       </div>
@@ -388,15 +388,12 @@ function WalletTransactionRow({
       <div className="relative z-10 shrink-0 pl-3 text-right">
         <p
           className={cn(
-            "text-xs font-semibold tabular-nums sm:text-sm",
+            "font-mono text-xs font-semibold tabular-nums sm:text-sm",
             isCredit ? "text-success" : "text-foreground"
           )}
         >
           {isCredit ? `+${formattedAmount}` : `-${formattedAmount}`}
         </p>
-        <span className="text-muted-foreground mt-0.5 block text-[10px] font-medium uppercase tracking-wider">
-          {tx.type.replace(/_/g, " ")}
-        </span>
       </div>
     </button>
   );

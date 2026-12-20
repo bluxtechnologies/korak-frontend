@@ -24,7 +24,7 @@ describe("TransactionsView (F15.1 & F15.2)", () => {
         /search by reference, description, or order ref/i
       )
     ).toBeInTheDocument();
-    expect(screen.getByText("Direction")).toBeInTheDocument();
+    expect(screen.getByText("All Directions")).toBeInTheDocument();
     expect(screen.getByText("Type")).toBeInTheDocument();
     expect(
       screen.getByText(apiModule.MOCK_TRANSACTION_RECORDS[0].reference)

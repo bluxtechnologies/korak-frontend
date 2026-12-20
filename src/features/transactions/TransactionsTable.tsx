@@ -96,21 +96,11 @@ export function TransactionsTable({
           header: "Description",
           enableSorting: false,
           meta: { align: "left" },
-          cell: (info) => {
-            const tx = info.row.original;
-            return (
-              <div className="flex flex-col">
-                <span className="text-xs font-medium text-foreground line-clamp-1">
-                  {info.getValue()}
-                </span>
-                {tx.originating_reference && (
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    Ref: {tx.originating_reference}
-                  </span>
-                )}
-              </div>
-            );
-          },
+          cell: (info) => (
+            <span className="line-clamp-1 text-xs font-medium text-foreground">
+              {info.getValue()}
+            </span>
+          ),
         }),
         columnHelper.accessor("type", {
           id: "type",
@@ -133,28 +123,6 @@ export function TransactionsTable({
             );
           },
         }),
-        columnHelper.accessor("direction", {
-          id: "direction",
-          header: "Direction",
-          enableSorting: false,
-          meta: { align: "left" },
-          cell: (info) => {
-            const isCredit = info.getValue() === "credit";
-            return (
-              <Badge
-                variant="outline"
-                className={cn(
-                  "whitespace-nowrap px-2 py-0.5 text-[11px] font-semibold capitalize",
-                  isCredit
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400"
-                    : "border-border bg-muted text-muted-foreground"
-                )}
-              >
-                {info.getValue()}
-              </Badge>
-            );
-          },
-        }),
         columnHelper.accessor("amount", {
           id: "amount",
           header: "Amount",
@@ -166,10 +134,8 @@ export function TransactionsTable({
             return (
               <span
                 className={cn(
-                  "font-mono text-xs font-bold whitespace-nowrap",
-                  isCredit
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-foreground"
+                  "font-mono text-xs font-bold whitespace-nowrap tabular-nums",
+                  isCredit ? "text-success" : "text-foreground"
                 )}
               >
                 {isCredit ? "+" : "-"}
@@ -177,17 +143,6 @@ export function TransactionsTable({
               </span>
             );
           },
-        }),
-        columnHelper.accessor("balance_after", {
-          id: "balance_after",
-          header: "Balance After",
-          enableSorting: false,
-          meta: { align: "right" },
-          cell: (info) => (
-            <span className="font-mono text-xs text-muted-foreground whitespace-nowrap">
-              {formatCurrency(info.getValue(), info.row.original.currency)}
-            </span>
-          ),
         }),
         columnHelper.accessor("status", {
           id: "status",
