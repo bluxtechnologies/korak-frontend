@@ -15,8 +15,10 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { ServiceUnavailable } from "@/components/shared/ServiceUnavailable";
 import { ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
+import { useServiceAvailability } from "@/features/services";
 import { LiveWaitingTerminal } from "./LiveWaitingTerminal";
 import { NumbersSelectorCard } from "./NumbersSelectorCard";
 import { RentalsLedgerCard } from "./RentalsLedgerCard";
@@ -48,6 +50,16 @@ export function NumbersView({
   const [activeOrder, setActiveOrder] = React.useState<ActiveOtpOrder | null>(initialActiveOrder);
   const [rentals, setRentals] = React.useState<RentalNumberRecord[]>(initialRentals);
   const [walletBalance, setWalletBalance] = React.useState<number>(0);
+  const {
+    isUnavailable,
+    isRetrying,
+    unavailableInfo,
+    checkAvailability,
+  } = useServiceAvailability("sms", {
+    headline: "SMS Verification Service Unavailable",
+    message:
+      "Instant SMS number activation is currently undergoing maintenance. Please check back shortly.",
+  });
 
   React.useEffect(() => {
     getOverviewData()
@@ -67,6 +79,19 @@ export function NumbersView({
       setWalletBalance((prev) => prev + activeOrder.platform.price * 100);
     }
   };
+
+  if (isUnavailable) {
+    return (
+      <div className={cn("space-y-6", className)} data-testid="numbers-view">
+        <ServiceUnavailable
+          headline={unavailableInfo?.headline}
+          message={unavailableInfo?.message}
+          onRetry={checkAvailability}
+          isRetrying={isRetrying}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={cn("space-y-6", className)} data-testid="numbers-view">

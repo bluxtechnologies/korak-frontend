@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { ServiceUnavailable } from "@/components/shared/ServiceUnavailable";
 import { ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
+import { useServiceAvailability } from "@/features/services";
 import { AirtimePurchaseForm } from "./AirtimePurchaseForm";
 import type { AirtimeOrderResult } from "./api";
 import { getOverviewData, type OverviewData } from "@/features/overview/api";
@@ -14,6 +16,17 @@ export interface AirtimeViewProps {
 
 export function AirtimeView({ className }: AirtimeViewProps) {
   const [walletBalance, setWalletBalance] = React.useState<number>(0);
+  const {
+    isUnavailable,
+    isRetrying,
+    unavailableInfo,
+    checkAvailability,
+    handleApiError,
+  } = useServiceAvailability("airtime", {
+    headline: "Airtime Service Unavailable",
+    message:
+      "Airtime recharge is currently undergoing scheduled maintenance. Please check back shortly.",
+  });
 
   React.useEffect(() => {
     getOverviewData()
@@ -32,6 +45,19 @@ export function AirtimeView({ className }: AirtimeViewProps) {
     setWalletBalance((prev) => Math.max(0, prev - order.final_amount * 100));
   };
 
+  if (isUnavailable) {
+    return (
+      <div className={cn("space-y-6 sm:space-y-8", className)} data-testid="airtime-view">
+        <ServiceUnavailable
+          headline={unavailableInfo?.headline}
+          message={unavailableInfo?.message}
+          onRetry={checkAvailability}
+          isRetrying={isRetrying}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className={cn("space-y-6 sm:space-y-8", className)} data-testid="airtime-view">
       {/* 1. Standardised Subpage Header */}
@@ -46,6 +72,7 @@ export function AirtimeView({ className }: AirtimeViewProps) {
       <AirtimePurchaseForm
         walletBalance={walletBalance}
         onOrderCompleted={handleOrderCompleted}
+        onServiceUnavailable={handleApiError}
       />
     </div>
   );

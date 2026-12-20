@@ -47,6 +47,7 @@ import { generateIdempotencyKey } from "@/lib/api/client";
 import { getSafeErrorMessage } from "@/lib/api/errors";
 import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import { notifyWalletUpdated } from "@/features/wallet";
+import { parseServiceUnavailableError } from "@/features/services";
 import {
   TELECOM_NETWORKS,
   detectNetworkFromPhone,
@@ -91,6 +92,7 @@ export interface DataPurchaseFormProps {
     plan: DataBundlePlan | undefined;
     phone: string;
   }) => void;
+  onServiceUnavailable?: (error: unknown) => void;
   className?: string;
 }
 
@@ -98,6 +100,7 @@ export function DataPurchaseForm({
   walletBalance = 500000,
   onOrderCompleted,
   onSelectionChange,
+  onServiceUnavailable,
   className,
 }: DataPurchaseFormProps) {
   const [isConfirmOpen, setIsConfirmOpen] = React.useState(false);
@@ -308,6 +311,10 @@ export function DataPurchaseForm({
       if (onOrderCompleted) onOrderCompleted(result);
     } catch (err: unknown) {
       setIsConfirmOpen(false);
+      if (parseServiceUnavailableError(err)) {
+        onServiceUnavailable?.(err);
+        return;
+      }
       const errObj = err as {
         status?: number;
         code?: string;

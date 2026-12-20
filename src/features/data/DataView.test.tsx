@@ -3,12 +3,21 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { DataView } from "./DataView";
 import * as overviewApi from "@/features/overview/api";
 import * as dataApi from "./api";
+import * as servicesApi from "@/features/services/api";
 
 vi.mock("@/features/overview/api", async (importOriginal) => {
   const actual = await importOriginal<typeof overviewApi>();
   return {
     ...actual,
     getOverviewData: vi.fn(),
+  };
+});
+
+vi.mock("@/features/services/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof servicesApi>();
+  return {
+    ...actual,
+    fetchServiceStatus: vi.fn().mockResolvedValue(null),
   };
 });
 
@@ -38,7 +47,9 @@ describe("DataView (F16)", () => {
     render(<DataView />);
 
     expect(screen.getByTestId("data-view")).toBeInTheDocument();
-    expect(screen.getByText("Back to Services")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Back to Services" })
+    ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Mobile Data/i })).toBeInTheDocument();
     expect(screen.getByText("Choose a data bundle for your recipient.")).toBeInTheDocument();
     expect(screen.getByTestId("data-purchase-card")).toBeInTheDocument();
@@ -51,5 +62,31 @@ describe("DataView (F16)", () => {
     await waitFor(() => {
       expect(screen.getByText("₦12,000.00")).toBeInTheDocument();
     });
+  });
+
+  it("renders ServiceUnavailable and hides purchase form when data service is offline", async () => {
+    vi.mocked(overviewApi.getOverviewData).mockResolvedValueOnce(
+      overviewApi.MOCK_OVERVIEW_DATA
+    );
+    vi.mocked(servicesApi.fetchServiceStatus).mockResolvedValueOnce({
+      name: "Mobile Data Bundles",
+      code: "data",
+      category: "telecom",
+      description: null,
+      icon: "wifi",
+      is_active: false,
+      unavailable_headline: "Mobile Data Service Unavailable",
+      maintenance_message: "Mobile data is currently undergoing scheduled maintenance.",
+    });
+
+    render(<DataView />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("service-unavailable")).toBeInTheDocument();
+    });
+    expect(
+      screen.getByRole("heading", { name: "Mobile Data Service Unavailable" })
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("data-purchase-card")).not.toBeInTheDocument();
   });
 });

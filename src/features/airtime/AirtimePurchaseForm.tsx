@@ -40,6 +40,7 @@ import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { generateIdempotencyKey } from "@/lib/api/client";
 import { notifyWalletUpdated } from "@/features/wallet";
+import { parseServiceUnavailableError } from "@/features/services";
 import {
   TELECOM_NETWORKS,
   QUICK_AIRTIME_AMOUNTS,
@@ -73,12 +74,14 @@ export type AirtimeFormData = z.infer<typeof airtimeFormSchema>;
 export interface AirtimePurchaseFormProps {
   walletBalance?: number; // minor units (e.g. 0 = ₦0.00)
   onOrderCompleted?: (order: AirtimeOrderResult) => void;
+  onServiceUnavailable?: (error: unknown) => void;
   className?: string;
 }
 
 export function AirtimePurchaseForm({
   walletBalance = 0,
   onOrderCompleted,
+  onServiceUnavailable,
   className,
 }: AirtimePurchaseFormProps) {
   const [networks, setNetworks] =
@@ -219,6 +222,10 @@ export function AirtimePurchaseForm({
       onOrderCompleted?.(order);
     } catch (err: unknown) {
       setIsConfirmOpen(false);
+      if (parseServiceUnavailableError(err)) {
+        onServiceUnavailable?.(err);
+        return;
+      }
       const errObj = err as {
         status?: number;
         code?: string;

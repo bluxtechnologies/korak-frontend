@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { ServiceUnavailable } from "@/components/shared/ServiceUnavailable";
 import { ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { isMockModeEnabled } from "@/lib/api/mock-mode";
+import { useServiceAvailability } from "@/features/services";
 import { DataPurchaseForm } from "./DataPurchaseForm";
 import { DataOrderSummary } from "./DataOrderSummary";
 import {
@@ -24,6 +26,17 @@ export interface DataViewProps {
 
 export function DataView({ className }: DataViewProps) {
   const [walletBalance, setWalletBalance] = React.useState<number>(500000); // ₦5,000 default
+  const {
+    isUnavailable,
+    isRetrying,
+    unavailableInfo,
+    checkAvailability,
+    handleApiError,
+  } = useServiceAvailability("data", {
+    headline: "Mobile Data Service Unavailable",
+    message:
+      "Mobile data bundles are currently undergoing scheduled maintenance. Please check back shortly.",
+  });
 
   // Sync state between form and summary
   const [selectedNetwork, setSelectedNetwork] = React.useState<NetworkInfo>(
@@ -52,6 +65,19 @@ export function DataView({ className }: DataViewProps) {
     setWalletBalance((prev) => Math.max(0, prev - order.amount * 100));
   };
 
+  if (isUnavailable) {
+    return (
+      <div className={cn("space-y-6 sm:space-y-8", className)} data-testid="data-view">
+        <ServiceUnavailable
+          headline={unavailableInfo?.headline}
+          message={unavailableInfo?.message}
+          onRetry={checkAvailability}
+          isRetrying={isRetrying}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className={cn("space-y-6 sm:space-y-8", className)} data-testid="data-view">
       {/* 1. Standardised Subpage Header */}
@@ -69,6 +95,7 @@ export function DataView({ className }: DataViewProps) {
           <DataPurchaseForm
             walletBalance={walletBalance}
             onOrderCompleted={handleOrderCompleted}
+            onServiceUnavailable={handleApiError}
             onSelectionChange={({ network, plan, phone }) => {
               setSelectedNetwork(network);
               setSelectedPlan(plan);

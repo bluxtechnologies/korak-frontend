@@ -315,3 +315,37 @@ export interface TrustedDevice {
   last_used_at: string | null;
   created_at: string;
 }
+
+// ==========================================
+// Service Availability & Maintenance
+// ==========================================
+export type KorakServiceCode =
+  | "airtime"
+  | "data"
+  | "cable_tv"
+  | "electricity"
+  | "betting"
+  | "education"
+  | "sms";
+
+export interface KorakServiceStatus {
+  name: string;
+  code: KorakServiceCode | string;
+  category: string;
+  description: string | null;
+  icon: string;
+  is_active: boolean;
+  unavailable_headline: string;
+  maintenance_message: string | null;
+}
+
+export interface ServiceUnavailableError {
+  message: string;
+  code: "service_unavailable";
+  errors?: {
+    service?: string[];
+    name?: string[];
+    unavailable_headline?: string[];
+    maintenance_message?: string[];
+  };
+}
