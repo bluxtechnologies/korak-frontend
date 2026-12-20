@@ -3,14 +3,14 @@
 import * as React from "react";
 import { CreditCard, Copy, Check, Info, Loader2, Landmark, Building2 } from "lucide-react";
 import { showToast } from "@/components/ui/sonner";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NAV_ICON_STROKE_WIDTH } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { getSafeErrorMessage } from "@/lib/api/errors";
 import { customerApi } from "@/lib/api/customer";
-import type { DedicatedVirtualAccount, DedicatedAccountMeta } from "@/lib/api/types";
+import type { DedicatedVirtualAccount } from "@/lib/api/types";
 import type { VirtualAccountDetails } from "./api";
 
 export interface WalletAccountDetailsCardProps {
@@ -141,89 +141,87 @@ export function WalletAccountDetailsCard({
       <Card
         id={id}
         className={cn(
-          "rounded-[10px] border border-border bg-card p-5 shadow-none transition-colors",
+          "rounded-2xl border border-border bg-card p-5 shadow-xs transition-colors flex flex-col justify-between",
           className
         )}
         data-testid="wallet-account-details-card"
       >
-        {/* Header */}
-        <div className="flex items-center gap-2.5 pb-4 border-b border-border/50">
-          <div className="flex size-7 items-center justify-center rounded-[6px] bg-butter text-charcoal dark:bg-primary/15 dark:text-primary">
-            <CreditCard className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
-          </div>
-          <h3 className="text-sm font-bold text-foreground">
-            Wallet Account Details
-          </h3>
-        </div>
-
-        <div className="space-y-4 pt-4 text-xs">
-          {/* Account Name */}
-          <div>
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-              Account Name
-            </span>
-            <p className="mt-0.5 text-xs font-bold text-foreground sm:text-sm font-mono">
-              {account.account_name}
-            </p>
+        <div>
+          {/* Header */}
+          <div className="flex items-center gap-2.5 pb-3.5 border-b border-border/60">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-butter text-charcoal dark:bg-primary/15 dark:text-primary">
+              <CreditCard className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
+            </div>
+            <h3 className="text-sm font-bold text-foreground">
+              Wallet Account Details
+            </h3>
           </div>
 
-          {/* Account Number with Copy Button */}
-          <div>
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-              Account Number
-            </span>
-            <div className="mt-0.5 flex items-center justify-between">
-              <span
-                className="font-mono text-sm font-bold tracking-wider text-foreground sm:text-base"
-                data-testid="account-number-text"
-              >
-                {account.account_number}
+          <div className="space-y-3.5 pt-3.5 text-xs">
+            {/* Account Name */}
+            <div>
+              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                Account Name
               </span>
-              <button
-                type="button"
-                onClick={handleCopy}
-                aria-label="Copy account number"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors focus:outline-none"
-              >
-                {hasCopied ? (
-                  <>
-                    <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span className="text-emerald-600 dark:text-emerald-400">
-                      Copied
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                    <span>Copy</span>
-                  </>
-                )}
-              </button>
+              <p className="mt-0.5 text-xs font-semibold text-foreground sm:text-sm">
+                {account.account_name}
+              </p>
+            </div>
+
+            {/* Account Number with Copy Button */}
+            <div>
+              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                Account Number
+              </span>
+              <div className="mt-0.5 flex items-center justify-between gap-2">
+                <span
+                  className="font-mono text-base font-bold tracking-wider text-foreground"
+                  data-testid="account-number-text"
+                >
+                  {account.account_number}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  aria-label="Copy account number"
+                  className="border-border bg-muted/60 hover:bg-muted inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border px-2 text-xs font-semibold text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {hasCopied ? (
+                    <>
+                      <Check className="size-3.5 text-success" />
+                      <span className="text-success">Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Bank */}
+            <div>
+              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                Bank
+              </span>
+              <p className="mt-0.5 text-xs font-semibold text-foreground sm:text-sm">
+                {account.bank_name}
+              </p>
             </div>
           </div>
-
-          {/* Bank */}
-          <div>
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-              Bank
-            </span>
-            <p className="mt-0.5 text-xs font-bold text-foreground sm:text-sm">
-              {account.bank_name}
-            </p>
-          </div>
-
-          {/* Informational Callout */}
-          <div className="flex items-start gap-2 rounded-[8px] border border-primary/20 bg-primary/5 p-3 text-[11px] leading-relaxed text-foreground">
-            <Info
-              className="mt-0.5 size-3.5 shrink-0 text-primary"
-              strokeWidth={NAV_ICON_STROKE_WIDTH}
-              aria-hidden="true"
-            />
-            <span>
-              Use this account details to fund your wallet via bank transfer.
-            </span>
-          </div>
         </div>
+
+        {/* Informational Callout */}
+        <p className="mt-4 flex items-center gap-1.5 border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
+          <Info
+            className="size-3.5 shrink-0 text-primary-text"
+            strokeWidth={NAV_ICON_STROKE_WIDTH}
+            aria-hidden="true"
+          />
+          <span>Transfer to this account to fund your wallet automatically.</span>
+        </p>
       </Card>
     );
   }
@@ -233,13 +231,13 @@ export function WalletAccountDetailsCard({
     <Card
       id={id}
       className={cn(
-        "rounded-[10px] border border-dashed border-primary/30 bg-primary/[0.02] p-5 shadow-none transition-colors",
+        "rounded-2xl border border-border bg-card p-5 shadow-xs transition-colors",
         className
       )}
       data-testid="wallet-account-details-card"
     >
-      <div className="flex items-center gap-2.5 pb-3 border-b border-border/50">
-        <div className="flex size-7 items-center justify-center rounded-[6px] bg-primary/10 text-primary">
+      <div className="flex items-center gap-2.5 pb-3 border-b border-border/60">
+        <div className="flex size-8 items-center justify-center rounded-lg bg-butter text-charcoal dark:bg-primary/15 dark:text-primary">
           <Building2 className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
         </div>
         <h3 className="text-sm font-bold text-foreground">

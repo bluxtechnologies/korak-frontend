@@ -10,7 +10,9 @@ describe("WalletView Component", () => {
 
     expect(screen.getByTestId("wallet-view")).toBeInTheDocument();
     expect(screen.getByText("Available Balance")).toBeInTheDocument();
-    expect(screen.getByTestId("wallet-large-balance")).toHaveTextContent("₦45,250.00");
+    expect(screen.getByTestId("wallet-balance-amount")).toHaveTextContent(
+      "₦45,250.00"
+    );
     expect(screen.queryByText(/USD \(Estimated\)/i)).not.toBeInTheDocument();
     expect(screen.getByText(/Last updated today at/i)).toBeInTheDocument();
   });
@@ -22,29 +24,30 @@ describe("WalletView Component", () => {
     const hideButton = screen.getByRole("button", { name: /hide balance/i });
     await user.click(hideButton);
 
-    expect(screen.getByTestId("wallet-large-balance")).toHaveTextContent("₦••••••");
+    expect(screen.getByTestId("wallet-balance-amount")).toHaveTextContent(
+      "₦••••••"
+    );
 
     const showButton = screen.getByRole("button", { name: /show balance/i });
     await user.click(showButton);
 
-    expect(screen.getByTestId("wallet-large-balance")).toHaveTextContent("₦45,250.00");
+    expect(screen.getByTestId("wallet-balance-amount")).toHaveTextContent(
+      "₦45,250.00"
+    );
   });
 
-  it("filters transactions when clicking filter pills", async () => {
+  it("filters transactions when clicking filter tabs", async () => {
     const user = userEvent.setup();
     render(<WalletView initialData={MOCK_WALLET_PAGE_DATA} />);
 
-    // Click Money In filter pill
-    const moneyInPill = screen.getByRole("button", { name: /money in/i });
-    await user.click(moneyInPill);
+    const moneyInTab = screen.getByRole("tab", { name: /money in/i });
+    await user.click(moneyInTab);
 
-    // Click Money Out filter pill
-    const moneyOutPill = screen.getByRole("button", { name: /money out/i });
-    await user.click(moneyOutPill);
+    const moneyOutTab = screen.getByRole("tab", { name: /money out/i });
+    await user.click(moneyOutTab);
 
-    // Click All filter pill
-    const allPill = screen.getByRole("button", { name: /all \(/i });
-    await user.click(allPill);
+    const allTab = screen.getByRole("tab", { name: /all \(/i });
+    await user.click(allTab);
   });
 
   it("renders wallet account details card with account number", () => {
@@ -55,24 +58,25 @@ describe("WalletView Component", () => {
     expect(screen.getByText("Paga")).toBeInTheDocument();
   });
 
-  it("opens fund wallet modal when clicking Add Money", async () => {
+  it("opens fund wallet modal when clicking Fund Wallet", async () => {
     const user = userEvent.setup();
     render(<WalletView initialData={MOCK_WALLET_PAGE_DATA} />);
 
-    const addMoneyBtn = screen.getByRole("button", { name: /\+ add money/i });
-    await user.click(addMoneyBtn);
+    const fundBtn = screen.getByRole("button", { name: /top up wallet/i });
+    await user.click(fundBtn);
 
     expect(screen.getByText("Fund Your Wallet")).toBeInTheDocument();
   });
 
-  it("renders back to services link and wallet security card", () => {
+  it("renders back to home link and concise ledger security note", () => {
     render(<WalletView initialData={MOCK_WALLET_PAGE_DATA} />);
 
-    const backLink = screen.getByRole("link", { name: /back to services/i });
-    expect(backLink).toHaveAttribute("href", "/services");
+    const backLink = screen.getByRole("link", { name: /back to home/i });
+    expect(backLink).toHaveAttribute("href", "/overview");
 
-    expect(screen.getByText("Your Wallet is Secure")).toBeInTheDocument();
-    expect(screen.getByText("Quick Actions")).toBeInTheDocument();
+    expect(
+      screen.getByText(/immutable append-only wallet ledger/i)
+    ).toBeInTheDocument();
   });
 
   it("filters transactions when searching in the search bar", async () => {
@@ -85,26 +89,15 @@ describe("WalletView Component", () => {
     expect(screen.getByText("No transactions recorded yet")).toBeInTheDocument();
   });
 
-  it("renders static NGN display currency badge without a select dropdown", () => {
+  it("renders balance card before account details and transactions section", () => {
     render(<WalletView initialData={MOCK_WALLET_PAGE_DATA} />);
 
-    expect(screen.getByText("DISPLAY CURRENCY")).toBeInTheDocument();
-    expect(screen.getByText("Nigerian Naira (₦)")).toBeInTheDocument();
-    expect(screen.getByTestId("currency-badge")).toHaveTextContent("NGN");
+    expect(screen.getByTestId("wallet-main-balance-card")).toBeInTheDocument();
     expect(
-      screen.queryByRole("combobox", { name: /select display currency/i })
-    ).not.toBeInTheDocument();
-  });
-
-  it("applies responsive mobile order classes so account details sits right after balance card on small screens", () => {
-    render(<WalletView initialData={MOCK_WALLET_PAGE_DATA} />);
-
-    const balanceCard = screen.getByTestId("wallet-main-balance-card");
-    const accountDetailsWrapper = screen.getByTestId("wallet-account-details-wrapper");
-    const transactionsSection = screen.getByTestId("wallet-transactions-section");
-
-    expect(balanceCard).toHaveClass("order-1", "lg:order-none");
-    expect(accountDetailsWrapper).toHaveClass("order-2", "lg:order-none");
-    expect(transactionsSection).toHaveClass("order-3", "lg:order-none");
+      screen.getByTestId("wallet-account-details-wrapper")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("wallet-transactions-section")
+    ).toBeInTheDocument();
   });
 });

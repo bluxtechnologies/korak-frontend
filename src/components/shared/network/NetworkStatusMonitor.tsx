@@ -302,42 +302,26 @@ export function NetworkStatusMonitor() {
         className="bg-charcoal/45 fixed inset-0 z-[70] flex items-start justify-center px-4 pt-6 backdrop-blur-[2px] sm:pt-10 dark:bg-black/65"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="border-border bg-card text-foreground shadow-floating w-full max-w-[540px] rounded-2xl border p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-3 sm:gap-4">
-            <div className="flex min-w-0 items-center gap-3.5">
-              <div
-                aria-hidden="true"
-                className="bg-destructive-surface text-destructive flex size-10 shrink-0 items-center justify-center rounded-xl"
-              >
-                {isRetrying ? (
-                  <Loader2
-                    className="size-5 animate-spin"
-                    strokeWidth={NAV_ICON_STROKE_WIDTH}
-                  />
-                ) : (
-                  <WifiOff
-                    className="size-5"
-                    strokeWidth={NAV_ICON_STROKE_WIDTH}
-                  />
-                )}
-              </div>
-
-              <div className="min-w-0 space-y-0.5">
-                <h2
-                  id="korak-network-alert-title"
-                  className="text-foreground text-sm font-semibold tracking-tight sm:text-base"
-                >
-                  {title}
-                </h2>
-                <p
-                  id="korak-network-alert-desc"
-                  className="text-muted-foreground text-xs leading-relaxed sm:text-[13px]"
-                >
-                  {message}
-                </p>
-              </div>
-            </div>
-
+        <NetworkAlertCard
+          tone="destructive"
+          icon={
+            isRetrying ? (
+              <Loader2
+                className="size-5 animate-spin"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+              />
+            ) : (
+              <WifiOff
+                className="size-5"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+              />
+            )
+          }
+          title={title}
+          message={message}
+          titleId="korak-network-alert-title"
+          descId="korak-network-alert-desc"
+          action={
             <Button
               ref={retryButtonRef}
               type="button"
@@ -350,13 +334,13 @@ export function NetworkStatusMonitor() {
             >
               {isRetrying ? "Retrying" : "Retry"}
             </Button>
-          </div>
-        </div>
+          }
+        />
       </div>
     );
   }
 
-  // B. Non-blocking floating horizontal alert for Slow Connection
+  // B. Non-blocking floating horizontal alert for Slow Connection (matches Connection Interrupted card design)
   if (!isSlow || isSlowDismissed) {
     return null;
   }
@@ -366,54 +350,110 @@ export function NetworkStatusMonitor() {
       role="status"
       aria-live="polite"
       data-testid="slow-internet-bar"
-      className="pointer-events-none fixed inset-x-0 top-3 z-[60] px-4 sm:top-4"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-4 pt-6 sm:pt-10"
     >
-      <div className="border-border bg-card text-foreground shadow-floating pointer-events-auto mx-auto flex w-full max-w-[540px] items-center justify-between gap-3 rounded-xl border px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div
-            aria-hidden="true"
-            className="bg-warning-surface text-warning flex size-9 shrink-0 items-center justify-center rounded-lg"
-          >
-            <WifiLow
-              className="size-4.5"
+      <NetworkAlertCard
+        tone="warning"
+        icon={
+          isRetrying ? (
+            <Loader2
+              className="size-5 animate-spin"
               strokeWidth={NAV_ICON_STROKE_WIDTH}
             />
+          ) : (
+            <WifiLow
+              className="size-5"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+            />
+          )
+        }
+        title="Slow connection detected"
+        message={retryFeedback ?? "Requests may take longer than usual."}
+        className="pointer-events-auto"
+        action={
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              disabled={isRetrying}
+              isLoading={isRetrying}
+              onClick={() => void verifyConnection(false)}
+              className="h-10 shrink-0 rounded-lg px-4 text-xs font-semibold sm:text-sm"
+            >
+              {isRetrying ? "Checking" : "Check"}
+            </Button>
+            <button
+              type="button"
+              onClick={() => setIsSlowDismissed(true)}
+              aria-label="Dismiss slow internet notice"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring flex size-9 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <X
+                className="size-4"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        }
+      />
+    </div>
+  );
+}
+
+function NetworkAlertCard({
+  tone,
+  icon,
+  title,
+  message,
+  action,
+  titleId,
+  descId,
+  className,
+}: {
+  tone: "destructive" | "warning";
+  icon: React.ReactNode;
+  title: string;
+  message: string;
+  action: React.ReactNode;
+  titleId?: string;
+  descId?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`border-border bg-card text-foreground shadow-floating w-full max-w-[540px] rounded-2xl border p-4 sm:p-5 ${className ?? ""}`}
+    >
+      <div className="flex items-center justify-between gap-3 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <div
+            aria-hidden="true"
+            className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
+              tone === "destructive"
+                ? "bg-destructive-surface text-destructive"
+                : "bg-warning-surface text-warning"
+            }`}
+          >
+            {icon}
           </div>
 
           <div className="min-w-0 space-y-0.5">
-            <p className="text-foreground truncate text-xs font-semibold sm:text-sm">
-              Slow connection detected
-            </p>
-            <p className="text-muted-foreground truncate text-[11px] sm:text-xs">
-              Requests may take longer than usual.
+            <h2
+              id={titleId}
+              className="text-foreground text-sm font-semibold tracking-tight sm:text-base"
+            >
+              {title}
+            </h2>
+            <p
+              id={descId}
+              className="text-muted-foreground text-xs leading-relaxed sm:text-[13px]"
+            >
+              {message}
             </p>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isRetrying}
-            onClick={() => void verifyConnection(false)}
-            className="h-8 rounded-lg px-3 text-xs font-semibold"
-          >
-            {isRetrying ? "Checking…" : "Check"}
-          </Button>
-          <button
-            type="button"
-            onClick={() => setIsSlowDismissed(true)}
-            aria-label="Dismiss slow internet notice"
-            className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none"
-          >
-            <X
-              className="size-4"
-              strokeWidth={NAV_ICON_STROKE_WIDTH}
-              aria-hidden="true"
-            />
-          </button>
-        </div>
+        {action}
       </div>
     </div>
   );

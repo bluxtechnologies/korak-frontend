@@ -3,26 +3,25 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  ChevronRight,
-  Eye,
-  EyeOff,
-  FileText,
+  ArrowDownLeft,
+  ArrowRight,
+  ArrowUpRight,
   FolderOpen,
   Search,
   ShieldCheck,
-  Wallet as WalletIcon,
-  ArrowDownLeft,
-  ArrowUpRight,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import { RippleSpans, useRipple } from "@/components/ui/ripple";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
-import { ROUTES, NAV_ICON_STROKE_WIDTH } from "@/config/navigation";
-import { formatCurrency, maskCurrency, formatDate } from "@/lib/formatters";
+import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
+import { formatCurrency, formatDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { TransactionDetailModal } from "@/features/transactions/TransactionDetailModal";
-import type { TransactionRecord, TransactionDirection } from "@/features/transactions/api";
+import type {
+  TransactionDirection,
+  TransactionRecord,
+} from "@/features/transactions/api";
+import { WalletSummaryCard } from "@/features/overview/WalletSummaryCard";
 import { customerApi } from "@/lib/api/customer";
 import { WalletAccountDetailsCard } from "./WalletAccountDetailsCard";
 import { FundWalletModal } from "./FundWalletModal";
@@ -57,10 +56,14 @@ export function WalletView({ initialData, className }: WalletViewProps) {
     },
     [initialData]
   );
-  const [isMasked, setIsMasked] = React.useState(false);
-  const [activeFilter, setActiveFilter] = React.useState<"all" | "in" | "out">("all");
+
+  const [activeFilter, setActiveFilter] = React.useState<"all" | "in" | "out">(
+    "all"
+  );
   const [searchQuery, setSearchQuery] = React.useState("");
-  const [selectedTx, setSelectedTx] = React.useState<TransactionRecord | null>(null);
+  const [selectedTx, setSelectedTx] = React.useState<TransactionRecord | null>(
+    null
+  );
   const [isFundModalOpen, setIsFundModalOpen] = React.useState(false);
   const walletContext = useOptionalWallet();
 
@@ -102,104 +105,33 @@ export function WalletView({ initialData, className }: WalletViewProps) {
             currency: "NGN",
             assigned_at: account.created_at,
           };
-        } else if (accountRes.status === "fulfilled" && !account) {
-          updated.account_details = null;
         }
         if (txs) {
-          updated.transactions = txs.map((t) => ({
-            id: t.id,
-            reference: t.reference,
-            wallet_id: wallet?.id ?? prev.wallet.ledger_count.toString(),
-            direction: t.direction as TransactionDirection,
-            type:
-              t.type === "funding"
-                ? "wallet_funding"
-                : t.type === "refund"
-                ? "order_refund"
-                : "order_payment",
-            description: t.description,
-            amount: t.amount,
-            currency: t.currency,
-            balance_after: t.balance_after,
-            created_at: t.created_at,
+          updated.transactions = txs.map((tx) => ({
+            id: tx.id,
+            wallet_id: wallet?.id ?? "",
+            reference: tx.reference,
+            type: tx.type as TransactionRecord["type"],
+            direction: tx.direction as TransactionDirection,
+            amount: tx.amount,
+            currency: tx.currency || "NGN",
+            balance_after: tx.balance_after,
+            description: tx.description,
+            created_at: tx.created_at,
+            metadata: tx.metadata,
           }));
         }
         return updated;
       });
     } catch {
-      // keep existing data gracefully
+      // Non-blocking refresh
     }
   }, [setData, walletContext]);
 
-  // Client-side hydration: refresh wallet, dedicated account, and recent transactions
-  // where browser session cookies (korak_session, XSRF-TOKEN) are guaranteed
   React.useEffect(() => {
-    let cancelled = false;
-    void Promise.resolve().then(() => {
-      if (!cancelled) {
-        return refreshWalletData();
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
+    void Promise.resolve().then(() => refreshWalletData());
   }, [refreshWalletData]);
 
-  const toggleMask = () => setIsMasked((prev) => !prev);
-
-  // Primary balance display
-  const displayBalance = isMasked
-    ? maskCurrency(data.wallet.currency)
-    : formatCurrency(data.wallet.balance, data.wallet.currency);
-
-  // Formatted last updated timestamp with relative day handling
-  const updatedTimeLabel = React.useMemo(() => {
-    if (isMasked) return "Last updated ••••";
-    if (!data.wallet.updated_at) return "Last updated today at 10:15 AM";
-    try {
-      const d = new Date(data.wallet.updated_at);
-      if (isNaN(d.getTime())) return "Last updated today at 10:15 AM";
-      const timeStr = d.toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true,
-      });
-
-      const now = new Date();
-      const startOfToday = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate()
-      );
-      const startOfTarget = new Date(
-        d.getFullYear(),
-        d.getMonth(),
-        d.getDate()
-      );
-      const diffDays = Math.round(
-        (startOfToday.getTime() - startOfTarget.getTime()) / (1000 * 60 * 60 * 24)
-      );
-
-      if (diffDays === 0) {
-        return `Last updated today at ${timeStr}`;
-      }
-      if (diffDays === 1) {
-        return `Last updated yesterday at ${timeStr}`;
-      }
-
-      const dateStr = d.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}),
-      });
-
-      return `Last updated on ${dateStr} at ${timeStr}`;
-    } catch {
-      return "Last updated today at 10:15 AM";
-    }
-  }, [data.wallet.updated_at, isMasked]);
-
-  // Transaction counts for filter pills
   const allTxs = React.useMemo(
     () => data.transactions || [],
     [data.transactions]
@@ -213,7 +145,6 @@ export function WalletView({ initialData, className }: WalletViewProps) {
     [allTxs]
   );
 
-  // Filtered transactions based on tab and search
   const filteredTxs = React.useMemo(() => {
     let list = allTxs;
     if (activeFilter === "in") list = moneyInTxs;
@@ -231,388 +162,174 @@ export function WalletView({ initialData, className }: WalletViewProps) {
     return list;
   }, [allTxs, moneyInTxs, moneyOutTxs, activeFilter, searchQuery]);
 
-  const scrollToAccountDetails = () => {
-    const el = document.getElementById("wallet-account-details");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.add("ring-2", "ring-primary", "transition-all");
-      setTimeout(() => {
-        el.classList.remove("ring-2", "ring-primary");
-      }, 2000);
-    }
-  };
+  const filterTabs = [
+    { key: "all" as const, label: "All", count: allTxs.length },
+    { key: "in" as const, label: "Money In", count: moneyInTxs.length },
+    { key: "out" as const, label: "Money Out", count: moneyOutTxs.length },
+  ];
 
   return (
-    <div className={cn("space-y-6", className)} data-testid="wallet-view">
+    <div className={cn("space-y-6 sm:space-y-7", className)} data-testid="wallet-view">
       {/* 1. Standardised Subpage Header */}
       <SubpageHeader
         title="Wallet"
-        description="Manage your wallet balance, check live converted rates, and review past transaction receipts."
+        description="Manage your balance, dedicated transfer account, and recent wallet activity."
         fallbackHref={ROUTES.OVERVIEW}
         backLabel="Back to Home"
       />
 
-      {/* 2. Main 2-Column Layout (Responsive ordering: on small/medium screens (< lg), Account Details card appears right after Balance card) */}
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-12 w-full items-stretch lg:items-start">
-        {/* Left Column: Larger (lg:col-span-7 xl:col-span-8) */}
-        <div className="contents lg:block lg:space-y-6 lg:col-span-7 xl:col-span-8">
-          {/* Main Wallet Balance Card (Charcoal + Golden Yellow) */}
-          <div
-            className="relative order-1 w-full overflow-hidden rounded-2xl border border-white/10 bg-charcoal p-6 text-white shadow-md transition-colors sm:p-7 lg:order-none"
-            data-testid="wallet-main-balance-card"
+      {/* 2. Top Summary Grid: Balance Card + Dedicated Account Details */}
+      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+        <div
+          className="lg:col-span-7"
+          data-testid="wallet-main-balance-card"
+        >
+          <WalletSummaryCard
+            wallet={data.wallet}
+            onTopUpClick={() => setIsFundModalOpen(true)}
+            className="h-full"
+          />
+        </div>
+
+        <div
+          className="lg:col-span-5"
+          data-testid="wallet-account-details-wrapper"
+        >
+          <WalletAccountDetailsCard
+            id="wallet-account-details"
+            className="h-full w-full"
+            accountDetails={data.account_details}
+            hasAccount={Boolean(data.account_details)}
+            onGenerateSuccess={(newAccount) => {
+              setData((prev) => ({
+                ...prev,
+                account_details: {
+                  account_name: newAccount.account_name,
+                  account_number: newAccount.account_number,
+                  bank_name: newAccount.bank_name,
+                  currency: "NGN",
+                  assigned_at: newAccount.created_at,
+                },
+              }));
+            }}
+          />
+        </div>
+      </div>
+
+      {/* 3. Recent Transactions Section (directly on page surface, no outer card wrapper) */}
+      <section className="space-y-4" data-testid="wallet-transactions-section">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-foreground text-base font-bold tracking-tight sm:text-lg">
+            Recent Transactions
+          </h2>
+          <Link
+            href={ROUTES.TRANSACTIONS}
+            className="text-foreground hover:text-primary-text flex shrink-0 items-center gap-1 text-xs font-semibold transition-colors hover:underline sm:text-sm"
           >
-            {/* Top Row: Available Balance + Eye Toggle + Top Right Wallet Icon */}
-            <div className="relative z-10 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-white/90 sm:text-sm">
-                  Available Balance
-                </span>
+            <span>View all</span>
+            <ArrowRight
+              className="size-4"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+
+        {/* Filter Tabs + Search Row */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            role="tablist"
+            aria-label="Filter wallet transactions"
+            className="border-border bg-muted/60 inline-flex items-center self-start rounded-lg border p-1"
+          >
+            {filterTabs.map((tab) => {
+              const isActive = activeFilter === tab.key;
+              return (
                 <button
+                  key={tab.key}
                   type="button"
-                  onClick={toggleMask}
-                  aria-label={isMasked ? "Show balance" : "Hide balance"}
-                  className="inline-flex size-6 items-center justify-center rounded-[6px] text-white/80 hover:bg-white/15 hover:text-white transition-colors focus:outline-none"
-                >
-                  {isMasked ? (
-                    <Eye className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
-                  ) : (
-                    <EyeOff className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`${tab.label} (${tab.count})`}
+                  onClick={() => setActiveFilter(tab.key)}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                    isActive
+                      ? "bg-card text-foreground shadow-2xs"
+                      : "text-muted-foreground hover:text-foreground"
                   )}
-                </button>
-              </div>
-
-              {/* Wallet Icon Badge */}
-              <div className="flex size-8 items-center justify-center rounded-[8px] border border-white/20 bg-white/10 text-white/95">
-                <WalletIcon className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
-              </div>
-            </div>
-
-            {/* Middle: Prominent Balance Display */}
-            <div className="relative z-10 mt-6 sm:mt-7">
-              <div
-                className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl"
-                data-testid="wallet-large-balance"
-              >
-                {displayBalance}
-              </div>
-
-              <div className="mt-2 text-xs text-white/75">
-                <span className="text-white/80 font-medium">
-                  {updatedTimeLabel}
-                </span>
-              </div>
-            </div>
-
-            {/* Bottom Row: Currency Indicator + Action Buttons */}
-            <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-3 sm:mt-7">
-              {/* Currency Pill */}
-              <div className="inline-flex items-center rounded-[8px] bg-white/15 px-3 py-1 text-xs font-semibold text-white">
-                <span>{data.wallet.currency || "NGN"}</span>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={scrollToAccountDetails}
-                  className="rounded-[8px] border border-white/30 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors focus:outline-none"
                 >
-                  View Account Details
+                  <span>{tab.label}</span>
+                  <span
+                    className={cn(
+                      "inline-flex min-w-4 items-center justify-center rounded px-1 text-[10px] font-semibold tabular-nums",
+                      isActive
+                        ? "bg-butter text-charcoal dark:bg-primary/20 dark:text-primary"
+                        : "bg-muted text-muted-foreground"
+                    )}
+                  >
+                    {tab.count}
+                  </span>
                 </button>
-
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => setIsFundModalOpen(true)}
-                  className="rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover px-4 text-xs font-bold shadow-none transition-colors"
-                >
-                  + Add Money
-                </Button>
-              </div>
-            </div>
+              );
+            })}
           </div>
 
-          {/* Transactions Group: order-3 on mobile, directly under Account Details card */}
-          <div className="order-3 w-full lg:order-none space-y-6" data-testid="wallet-transactions-section">
-            {/* Transaction Filters */}
-            <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveFilter("all")}
-              aria-label={`All (${allTxs.length})`}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors",
-                activeFilter === "all"
-                  ? "bg-primary text-primary-foreground"
-                  : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
-              )}
-            >
-              <span>All</span>
-              <span
-                className={cn(
-                  "inline-flex size-4 items-center justify-center rounded-full text-[10px]",
-                  activeFilter === "all"
-                    ? "bg-white/20 text-white"
-                    : "bg-muted text-muted-foreground"
-                )}
-              >
-                {allTxs.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveFilter("in")}
-              aria-label={`Money In (${moneyInTxs.length})`}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors",
-                activeFilter === "in"
-                  ? "bg-primary text-primary-foreground"
-                  : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
-              )}
-            >
-              <span>Money In</span>
-              <span
-                className={cn(
-                  "inline-flex size-4 items-center justify-center rounded-full text-[10px]",
-                  activeFilter === "in"
-                    ? "bg-white/20 text-white"
-                    : "bg-muted text-muted-foreground"
-                )}
-              >
-                {moneyInTxs.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveFilter("out")}
-              aria-label={`Money Out (${moneyOutTxs.length})`}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors",
-                activeFilter === "out"
-                  ? "bg-primary text-primary-foreground"
-                  : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
-              )}
-            >
-              <span>Money Out</span>
-              <span
-                className={cn(
-                  "inline-flex size-4 items-center justify-center rounded-full text-[10px]",
-                  activeFilter === "out"
-                    ? "bg-white/20 text-white"
-                    : "bg-muted text-muted-foreground"
-                )}
-              >
-                {moneyOutTxs.length}
-              </span>
-            </button>
-          </div>
-
-          {/* Transaction Search Bar */}
-          <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+          <div className="relative w-full sm:max-w-xs">
+            <Search
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
             <Input
               type="search"
               placeholder="Search transactions..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-10 rounded-full border border-border bg-card pl-10 text-xs sm:text-sm placeholder:text-muted-foreground"
+              className="border-border bg-card placeholder:text-muted-foreground h-10 rounded-lg pl-9 text-xs sm:text-sm"
             />
-          </div>
-
-          {/* Recent Transactions Section */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-foreground sm:text-base">
-                Recent Transactions
-              </h2>
-              <Link
-                href={ROUTES.TRANSACTIONS}
-                className="text-xs font-semibold text-primary hover:underline"
-              >
-                View All
-              </Link>
-            </div>
-
-            {filteredTxs.length === 0 ? (
-              /* Clean Empty State Matching Screenshot */
-              <Card className="rounded-[10px] border border-border bg-card p-12 text-center shadow-none">
-                <CardContent className="flex flex-col items-center justify-center p-0">
-                  <div className="flex size-12 items-center justify-center rounded-[8px] border border-border bg-muted/40 text-muted-foreground">
-                    <FolderOpen className="size-6" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                  </div>
-                  <h3 className="mt-3 text-sm font-bold text-foreground">
-                    No transactions recorded yet
-                  </h3>
-                  <p className="mt-1 max-w-sm text-xs text-muted-foreground leading-relaxed">
-                    When you fund your wallet or purchase digital services, records will appear here.
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              /* Structured Transaction Rows */
-              <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-                {filteredTxs.slice(0, 5).map((tx) => {
-                  const isCredit = tx.direction === "credit";
-                  const formattedAmount = formatCurrency(tx.amount, tx.currency);
-
-                  return (
-                    <button
-                      key={tx.id}
-                      type="button"
-                      onClick={() => setSelectedTx(tx)}
-                      className="flex w-full items-center justify-between p-4 text-left hover:bg-muted/20 transition-colors focus:outline-none"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={cn(
-                            "flex size-9 shrink-0 items-center justify-center rounded-[8px]",
-                            isCredit
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                              : "bg-muted text-muted-foreground"
-                          )}
-                        >
-                          {isCredit ? (
-                            <ArrowDownLeft className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                          ) : (
-                            <ArrowUpRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-foreground sm:text-sm truncate">
-                            {tx.description}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground mt-0.5">
-                            {formatDate(tx.created_at)} • Ref: {tx.reference}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="text-right shrink-0 pl-3">
-                        <p
-                          className={cn(
-                            "font-mono text-xs font-bold sm:text-sm",
-                            isCredit
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-foreground"
-                          )}
-                        >
-                          {isCredit ? `+${formattedAmount}` : `-${formattedAmount}`}
-                        </p>
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mt-0.5 block">
-                          {tx.type.replace(/_/g, " ")}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
           </div>
         </div>
 
-        {/* Right Column: Smaller (lg:col-span-5 xl:col-span-4) */}
-        <div className="contents lg:block lg:space-y-5 lg:col-span-5 xl:col-span-4">
-          {/* C. Display Currency Card */}
-          <div className="order-4 w-full lg:order-none">
-            <Card className="w-full rounded-[10px] border border-border bg-card shadow-none">
-              <CardContent className="p-4 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground">
-                    DISPLAY CURRENCY
-                  </span>
-                  <p className="mt-0.5 text-xs font-bold text-foreground">
-                    Nigerian Naira (₦)
-                  </p>
-                </div>
-
-                {/* Static Currency Badge (no select) */}
-                <div
-                  className="inline-flex items-center rounded-[8px] border border-border bg-muted/40 px-3 py-1 text-xs font-bold text-foreground"
-                  data-testid="currency-badge"
-                >
-                  {data.wallet.currency || "NGN"}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* D. Wallet Account Details Panel (order-2 on mobile: positioned upwards right after the Balance card) */}
-          <div className="order-2 w-full lg:order-none" data-testid="wallet-account-details-wrapper">
-            <WalletAccountDetailsCard
-              id="wallet-account-details"
-              className="w-full"
-              accountDetails={data.account_details}
-              hasAccount={Boolean(data.account_details)}
-              onGenerateSuccess={(newAccount) => {
-                setData((prev) => ({
-                  ...prev,
-                  account_details: {
-                    account_name: newAccount.account_name,
-                    account_number: newAccount.account_number,
-                    bank_name: newAccount.bank_name,
-                    currency: "NGN",
-                    assigned_at: newAccount.created_at,
-                  },
-                }));
-              }}
-            />
-          </div>
-
-          {/* E. Quick Actions Card */}
-          <div className="order-5 w-full lg:order-none">
-            <Card className="w-full rounded-[10px] border border-border bg-card shadow-none">
-              <CardContent className="p-4 space-y-3">
-                <span className="text-xs font-bold text-foreground">
-                  Quick Actions
-                </span>
-
-                {/* Fund Wallet Action Row */}
-                <button
-                  type="button"
-                  onClick={() => setIsFundModalOpen(true)}
-                  className="w-full flex items-center justify-between rounded-[8px] bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-11 px-4 shadow-none transition-colors"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <WalletIcon className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                    <span className="text-xs">Fund Wallet</span>
-                  </div>
-                  <ChevronRight className="size-4 opacity-80" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                </button>
-
-                {/* View Statement Action Row */}
-                <Link
-                  href={ROUTES.TRANSACTIONS}
-                  className="w-full flex items-center justify-between rounded-[8px] border border-border hover:bg-muted/30 font-semibold h-11 px-4 text-foreground shadow-none transition-colors"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <FileText className="size-4 text-muted-foreground" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                    <span className="text-xs">View Statement</span>
-                  </div>
-                  <ChevronRight className="size-4 text-muted-foreground" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                </Link>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* F. Wallet Security Information Component */}
-          <div className="order-6 w-full lg:order-none flex items-start gap-3 rounded-[10px] border border-border bg-muted/20 p-4">
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-[6px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mt-0.5">
-              <ShieldCheck className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+        {/* Transaction Rows */}
+        {filteredTxs.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-10 text-center">
+            <div className="border-border bg-muted/50 text-muted-foreground flex size-11 items-center justify-center rounded-lg border">
+              <FolderOpen
+                className="size-5"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
             </div>
-            <div>
-              <p className="text-xs font-bold text-foreground">
-                Your Wallet is Secure
-              </p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground leading-relaxed">
-                All transactions are protected with industry-standard security and recorded on an immutable ledger.
-              </p>
-            </div>
+            <h3 className="text-foreground mt-3 text-sm font-semibold">
+              No transactions recorded yet
+            </h3>
+            <p className="text-muted-foreground mt-1 max-w-sm text-xs leading-relaxed">
+              When you fund your wallet or purchase digital services, records will appear here.
+            </p>
           </div>
-        </div>
-      </div>
+        ) : (
+          <div className="divide-border/70 divide-y">
+            {filteredTxs.slice(0, 5).map((tx) => (
+              <WalletTransactionRow
+                key={tx.id}
+                tx={tx}
+                onSelect={() => setSelectedTx(tx)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Quiet security note */}
+      <p className="text-muted-foreground flex items-center justify-center gap-1.5 pt-1 text-center text-[11px]">
+        <ShieldCheck
+          className="text-success size-3.5 shrink-0"
+          strokeWidth={NAV_ICON_STROKE_WIDTH}
+          aria-hidden="true"
+        />
+        <span>Protected on an immutable append-only wallet ledger.</span>
+      </p>
 
       {/* Transaction Detail Modal */}
       <TransactionDetailModal
@@ -641,5 +358,77 @@ export function WalletView({ initialData, className }: WalletViewProps) {
         }}
       />
     </div>
+  );
+}
+
+function WalletTransactionRow({
+  tx,
+  onSelect,
+}: {
+  tx: WalletPageData["transactions"][number];
+  onSelect: () => void;
+}) {
+  const isCredit = tx.direction === "credit";
+  const formattedAmount = formatCurrency(tx.amount, tx.currency);
+  const { ripples, triggerRipple } = useRipple(420);
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      onPointerDown={(e) => triggerRipple(e)}
+      className="hover:bg-muted/40 focus-visible:ring-ring relative flex w-full cursor-pointer items-center justify-between overflow-hidden rounded-lg px-1.5 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+    >
+      <RippleSpans
+        ripples={ripples}
+        className="korak-nav-ripple bg-charcoal/10 dark:bg-primary/20 pointer-events-none absolute z-0 rounded-full"
+      />
+      <div className="relative z-10 flex min-w-0 items-center gap-3">
+        <div
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-lg",
+            isCredit
+              ? "bg-success-surface text-success"
+              : "bg-muted text-muted-foreground"
+          )}
+        >
+          {isCredit ? (
+            <ArrowDownLeft
+              className="size-4.5"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
+          ) : (
+            <ArrowUpRight
+              className="size-4.5"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
+          )}
+        </div>
+        <div className="min-w-0">
+          <p className="text-foreground truncate text-xs font-semibold sm:text-sm">
+            {tx.description}
+          </p>
+          <p className="text-muted-foreground mt-0.5 truncate text-[11px]">
+            {formatDate(tx.created_at)} • {tx.reference}
+          </p>
+        </div>
+      </div>
+
+      <div className="relative z-10 shrink-0 pl-3 text-right">
+        <p
+          className={cn(
+            "text-xs font-semibold tabular-nums sm:text-sm",
+            isCredit ? "text-success" : "text-foreground"
+          )}
+        >
+          {isCredit ? `+${formattedAmount}` : `-${formattedAmount}`}
+        </p>
+        <span className="text-muted-foreground mt-0.5 block text-[10px] font-medium uppercase tracking-wider">
+          {tx.type.replace(/_/g, " ")}
+        </span>
+      </div>
+    </button>
   );
 }
