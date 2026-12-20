@@ -743,7 +743,7 @@ export function VirtualNumbersView({
                 {/* Subtle History Link at Bottom */}
                 <div className="flex items-center justify-between pt-1 text-xs">
                   <span className="text-muted-foreground text-[11px]">
-                    No refunds after cancellation
+                    Auto-refunded if cancelled before SMS arrives
                   </span>
                   <Link
                     href={ROUTES.VIRTUAL_NUMBERS_HISTORY}

@@ -19,6 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { showToast } from "@/components/ui/sonner";
 import { NAV_ICON_STROKE_WIDTH } from "@/config/navigation";
+import { useOptionalWallet } from "@/features/wallet/context";
 import { getSafeErrorMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import {
@@ -81,6 +82,7 @@ export function ActiveSmsTerminal({
   const [isCancelling, setIsCancelling] = React.useState(false);
   const [isCancelDialogOpen, setIsCancelDialogOpen] = React.useState(false);
   const [actionError, setActionError] = React.useState<string | null>(null);
+  const walletContext = useOptionalWallet();
 
   // Sync if parent switches to a different activation reference
   React.useEffect(() => {
@@ -248,9 +250,12 @@ export function ActiveSmsTerminal({
     try {
       const updated = await cancelSmsActivation(activation.reference);
       updateActivation(updated);
-      showToast.info(
-        "Activation Cancelled",
-        "Number cancelled. No further SMS messages will be received."
+      walletContext?.refreshWallet().catch(() => {
+        // Non-blocking refresh of refunded wallet balance
+      });
+      showToast.success(
+        "Cancelled & Refunded",
+        `Number cancelled. ${updated.amount_formatted} has been refunded to your wallet.`
       );
     } catch (err) {
       const retrySeconds = getEarlyCancelRetrySeconds(err);
@@ -264,7 +269,7 @@ export function ActiveSmsTerminal({
           : baseMsg;
 
       setActionError(fullMsg);
-      showToast.error("Cancellation Not Allowed Yet", fullMsg);
+      showToast.error("Cancellation Failed", fullMsg);
     } finally {
       setIsCancelling(false);
     }
@@ -498,7 +503,7 @@ export function ActiveSmsTerminal({
               </Button>
             )}
 
-            {isWaiting && (
+            {isWaiting && !activation.sms_code && (
               <Button
                 type="button"
                 variant="outline"
@@ -527,13 +532,13 @@ export function ActiveSmsTerminal({
         </div>
       </CardContent>
 
-      {/* No-Refund Cancellation Confirmation Dialog */}
+      {/* Automatic Refund Cancellation Confirmation Dialog */}
       <ConfirmDialog
         open={isCancelDialogOpen}
         onOpenChange={setIsCancelDialogOpen}
         title="Cancel Virtual Number?"
-        description="Are you sure you want to cancel this number? Cancelling stops waiting for an SMS and cannot be undone. No refund will be issued."
-        confirmText="Yes, Cancel Number"
+        description="Cancel this virtual number? Since no SMS code has been received yet, your wallet will be refunded automatically."
+        confirmText="Cancel & Refund"
         cancelText="Keep Waiting"
         variant="destructive"
         isLoading={isCancelling}

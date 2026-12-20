@@ -71,7 +71,7 @@ describe("ActiveSmsTerminal", () => {
     expect(screen.queryByRole("button", { name: /replace/i })).not.toBeInTheDocument();
   });
 
-  it("requires no-refund confirmation before calling cancel and handles 422 early_cancel_denied", async () => {
+  it("requires auto-refund confirmation before calling cancel and handles 422 early_cancel_denied", async () => {
     const user = userEvent.setup();
     vi.mocked(smsApi.cancelSmsActivation).mockRejectedValueOnce(
       new ApiClientError(
@@ -87,15 +87,37 @@ describe("ActiveSmsTerminal", () => {
     await user.click(screen.getByRole("button", { name: /^cancel$/i }));
 
     expect(
-      screen.getByText(/no refund will be issued\./i)
+      screen.getByText(/your wallet will be refunded automatically\./i)
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /yes, cancel number/i }));
+    await user.click(screen.getByRole("button", { name: /cancel & refund/i }));
 
     await waitFor(() => {
       expect(smsApi.cancelSmsActivation).toHaveBeenCalledWith("SMS-A1B2C3D4E5");
       expect(screen.getByTestId("activation-action-error")).toHaveTextContent(
         /minimum activation period must pass before cancelling/i
+      );
+    });
+  });
+
+  it("cancels and updates status to Cancelled & Refunded when confirmed before OTP arrives", async () => {
+    const user = userEvent.setup();
+    vi.mocked(smsApi.cancelSmsActivation).mockResolvedValueOnce({
+      ...WAITING_ACTIVATION,
+      status: "cancelled",
+      status_label: "Cancelled & Refunded",
+      cancelled_at: new Date().toISOString(),
+      refunded_at: new Date().toISOString(),
+    });
+
+    render(<ActiveSmsTerminal activation={WAITING_ACTIVATION} />);
+
+    await user.click(screen.getByRole("button", { name: /^cancel$/i }));
+    await user.click(screen.getByRole("button", { name: /cancel & refund/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("activation-status-badge")).toHaveTextContent(
+        "Cancelled & Refunded"
       );
     });
   });
