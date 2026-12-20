@@ -130,12 +130,12 @@ export function VpnLogsView({ initialLogs = [] }: VpnLogsViewProps) {
       {/* Top search & export bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="size-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by session ID, node, or IP..."
-            className="pl-9 h-9 text-xs border-border-subtle rounded-md bg-bg-surface"
+            className="pl-9 h-9 text-xs"
           />
         </div>
 
@@ -144,19 +144,19 @@ export function VpnLogsView({ initialLogs = [] }: VpnLogsViewProps) {
           variant="outline"
           size="sm"
           onClick={handleExportCsv}
-          className="text-xs font-medium border-border-subtle flex items-center gap-1.5 h-9 shrink-0"
+          className="text-xs font-medium flex items-center gap-1.5 h-9 shrink-0"
         >
-          <FileSpreadsheet className="size-3.5 text-brand" />
+          <FileSpreadsheet className="size-3.5 text-primary-text" />
           Export Audit Logs (.csv)
         </Button>
       </div>
 
       {/* Logs Table */}
-      <div className="rounded-md border border-border-subtle bg-bg-surface overflow-hidden shadow-xs">
+      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-border-subtle bg-slate-50 dark:bg-slate-900/50 text-text-secondary font-medium">
+              <tr className="border-b border-border bg-muted/60 text-muted-foreground font-medium">
                 <th className="py-3 px-4 font-semibold">Session ID</th>
                 <th className="py-3 px-4 font-semibold">Node & Endpoint</th>
                 <th className="py-3 px-4 font-semibold">Dedicated Egress IP</th>
@@ -166,16 +166,16 @@ export function VpnLogsView({ initialLogs = [] }: VpnLogsViewProps) {
                 <th className="py-3 px-4 font-semibold">Connected At</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-border">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-text-muted">
+                  <td colSpan={7} className="py-8 text-center text-muted-foreground">
                     Loading session audit logs...
                   </td>
                 </tr>
               ) : filteredLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-text-muted">
+                  <td colSpan={7} className="py-8 text-center text-muted-foreground">
                     No VPN connection sessions found.
                   </td>
                 </tr>
@@ -185,41 +185,41 @@ export function VpnLogsView({ initialLogs = [] }: VpnLogsViewProps) {
                   return (
                     <tr
                       key={log.id}
-                      className="hover:bg-slate-50/80 dark:hover:bg-slate-900/40 transition-colors"
+                      className="hover:bg-muted/40 transition-colors"
                     >
                       {/* Session ID */}
-                      <td className="py-3 px-4 font-mono font-medium text-text-primary">
+                      <td className="py-3 px-4 font-mono font-medium text-foreground">
                         {log.session_id}
                       </td>
 
                       {/* Node & Endpoint */}
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-text-primary">
+                        <div className="font-semibold text-foreground">
                           {log.node_name}
                         </div>
-                        <div className="text-[11px] font-mono text-text-muted truncate">
+                        <div className="text-[11px] font-mono text-muted-foreground truncate">
                           {log.server_endpoint}
                         </div>
                       </td>
 
                       {/* Dedicated IP */}
-                      <td className="py-3 px-4 font-mono text-text-secondary">
+                      <td className="py-3 px-4 font-mono text-muted-foreground">
                         {log.egress_ip}
                       </td>
 
                       {/* Duration */}
-                      <td className="py-3 px-4 font-mono text-text-secondary flex items-center gap-1.5 pt-4">
-                        <Clock className="size-3 text-text-muted" />
+                      <td className="py-3 px-4 font-mono text-muted-foreground flex items-center gap-1.5 pt-4">
+                        <Clock className="size-3 text-muted-foreground" />
                         {formatDuration(log.duration_minutes)}
                       </td>
 
                       {/* Traffic */}
                       <td className="py-3 px-4 font-mono text-[11px]">
-                        <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                        <div className="flex items-center gap-1 text-success">
                           <ArrowDownLeft className="size-3" />
                           <span>{formatBytes(log.bytes_received)}</span>
                         </div>
-                        <div className="flex items-center gap-1 text-slate-500 mt-0.5">
+                        <div className="flex items-center gap-1 text-muted-foreground mt-0.5">
                           <ArrowUpRight className="size-3" />
                           <span>{formatBytes(log.bytes_sent)}</span>
                         </div>
@@ -230,19 +230,19 @@ export function VpnLogsView({ initialLogs = [] }: VpnLogsViewProps) {
                         <span
                           className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                             isActive
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800"
-                              : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
+                              ? "bg-success-surface text-success border-success-border"
+                              : "bg-muted text-muted-foreground border-border"
                           }`}
                         >
                           {isActive && (
-                            <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span className="size-1.5 rounded-full bg-success animate-pulse" />
                           )}
                           <span className="capitalize">{log.status}</span>
                         </span>
                       </td>
 
                       {/* Connected At */}
-                      <td className="py-3 px-4 text-text-muted text-[11px]">
+                      <td className="py-3 px-4 text-muted-foreground text-[11px]">
                         {new Date(log.connected_at).toLocaleString(undefined, {
                           month: "short",
                           day: "numeric",

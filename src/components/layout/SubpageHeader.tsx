@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { RippleSpans, useRipple } from "@/components/ui/ripple";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,8 @@ export function SubpageHeader({
   className,
   ...props
 }: SubpageHeaderProps) {
+  const { ripples, triggerRipple } = useRipple(420);
+
   const handleBackClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!useHistoryBack) return;
     if (typeof window !== "undefined" && window.history.length > 1) {
@@ -59,11 +62,13 @@ export function SubpageHeader({
         <Link
           href={fallbackHref}
           onClick={handleBackClick}
+          onPointerDown={(e) => triggerRipple(e)}
           aria-label={backLabel}
-          className="border-border/80 bg-card text-foreground hover:bg-muted/80 focus-visible:ring-ring inline-flex size-10 shrink-0 items-center justify-center rounded-lg border shadow-2xs transition-[background-color,border-color,transform] duration-200 active:scale-[0.96] focus-visible:ring-2 focus-visible:outline-none"
+          className="border-border/80 bg-card text-foreground hover:bg-muted/80 focus-visible:ring-ring relative inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border shadow-2xs transition-[background-color,border-color,transform] duration-200 active:scale-[0.96] focus-visible:ring-2 focus-visible:outline-none"
         >
+          <RippleSpans ripples={ripples} className="korak-nav-ripple bg-charcoal/15 dark:bg-primary/25 pointer-events-none absolute z-0 rounded-full" />
           <ArrowLeft
-            className="size-5"
+            className="relative z-10 size-5"
             strokeWidth={NAV_ICON_STROKE_WIDTH}
             aria-hidden="true"
           />

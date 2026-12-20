@@ -147,18 +147,18 @@ export function VpnQrModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-bg-surface border-border-subtle p-0 overflow-hidden rounded-md shadow-lg">
+      <DialogContent className="sm:max-w-md bg-card border-border p-0 overflow-hidden rounded-2xl shadow-floating">
         {/* Header */}
-        <div className="border-b border-border-subtle px-6 py-4 flex items-center justify-between">
+        <div className="border-b border-border px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-md bg-brand-subtle text-brand">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-butter text-charcoal dark:bg-primary/15 dark:text-primary">
               <QrCode className="size-4" />
             </div>
             <div>
-              <DialogTitle className="text-sm font-semibold text-text-primary">
+              <DialogTitle className="text-sm font-semibold text-foreground">
                 WireGuard Mobile Setup
               </DialogTitle>
-              <DialogDescription className="text-xs text-text-muted mt-0.5">
+              <DialogDescription className="text-xs text-muted-foreground mt-0.5">
                 Scan with WireGuard app on iOS or Android
               </DialogDescription>
             </div>
@@ -166,7 +166,7 @@ export function VpnQrModal({
           <button
             onClick={() => onOpenChange(false)}
             aria-label="Close modal"
-            className="rounded-sm opacity-70 hover:opacity-100 transition-opacity text-text-muted hover:text-text-primary"
+            className="rounded-sm opacity-70 hover:opacity-100 transition-opacity text-muted-foreground hover:text-foreground"
           >
             <X className="size-4" />
           </button>
@@ -179,17 +179,17 @@ export function VpnQrModal({
             variants={MOTION_VARIANTS.dialogScale}
             initial="initial"
             animate="animate"
-            className="p-2 border border-border-subtle rounded-md bg-slate-50 dark:bg-slate-900/50 mb-4"
+            className="p-2 border border-border rounded-xl bg-muted/50 mb-4"
           >
             <WireGuardQrSvg value={configText} />
           </motion.div>
 
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-xs font-mono text-text-secondary mb-4">
-            <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Dedicated IP: <strong className="text-text-primary">{subscription.dedicated_ip}</strong></span>
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-muted text-xs font-mono text-muted-foreground mb-4">
+            <ShieldCheck className="size-3.5 text-success" />
+            <span>Dedicated IP: <strong className="text-foreground">{subscription.dedicated_ip}</strong></span>
           </div>
 
-          <p className="text-xs text-text-secondary leading-relaxed max-w-sm mb-5">
+          <p className="text-xs text-muted-foreground leading-relaxed max-w-sm mb-5">
             Open the official WireGuard app, tap <strong>Add a tunnel (+)</strong>, choose <strong>Create from QR code</strong>, and point your camera here.
           </p>
 
@@ -200,9 +200,9 @@ export function VpnQrModal({
               variant="outline"
               size="sm"
               onClick={handleCopy}
-              className="w-full text-xs font-medium border-border-subtle flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98]"
+              className="w-full text-xs font-medium flex items-center justify-center gap-1.5"
             >
-              {copied ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+              {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
               {copied ? "Copied" : "Copy Config"}
             </Button>
 
@@ -211,7 +211,7 @@ export function VpnQrModal({
               variant="default"
               size="sm"
               onClick={handleDownload}
-              className="w-full text-xs font-medium bg-brand hover:bg-brand-hover text-brand-foreground flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98]"
+              className="w-full text-xs font-semibold flex items-center justify-center gap-1.5"
             >
               <Download className="size-3.5" />
               Download .conf
@@ -223,7 +223,7 @@ export function VpnQrModal({
             <button
               type="button"
               onClick={() => setShowConfig(!showConfig)}
-              className="text-xs text-brand hover:underline font-medium"
+              className="text-xs text-primary-text hover:underline font-semibold"
             >
               {showConfig ? "Hide raw configuration" : "View raw configuration text"}
             </button>
@@ -235,7 +235,7 @@ export function VpnQrModal({
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={MOTION_TRANSITIONS.quick}
-                  className="mt-2 p-3 text-[11px] font-mono bg-slate-950 text-slate-200 rounded-md overflow-x-auto text-left max-h-40 border border-slate-800"
+                  className="mt-2 p-3 text-[11px] font-mono bg-charcoal text-white/90 rounded-lg overflow-x-auto text-left max-h-40 border border-border"
                 >
                   {configText}
                 </motion.pre>

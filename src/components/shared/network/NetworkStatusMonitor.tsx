@@ -1,11 +1,14 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { WifiLow, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Loader2, WifiLow, WifiOff, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { showToast } from "@/components/ui/sonner";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
+import { checkBackendHealth } from "@/lib/api/client";
 import {
+  emitNetworkRecovered,
   onConnectionLost,
   onNetworkRecovered,
   onNetworkSlow,
@@ -41,64 +44,116 @@ export function isConnectionReportedSlow(
   return false;
 }
 
-function getSafeReturnPath(rawPath?: string | null): string {
-  if (
-    rawPath &&
-    rawPath.startsWith("/") &&
-    !rawPath.startsWith("//") &&
-    !rawPath.startsWith("/\\") &&
-    !rawPath.includes(":") &&
-    !rawPath.startsWith(ROUTES.CONNECTION_LOST)
-  ) {
-    return rawPath;
-  }
-  return ROUTES.OVERVIEW;
-}
-
 /**
  * Global NetworkStatusMonitor.
- * Hybrid detection using Browser Network Information API, online/offline events,
- * and real apiClient latency/failure telemetry (zero background polling):
- * - Mild slowness (still connected): displays a compact, dismissible top amber bar
- *   so users are never abruptly kicked off a form mid-typing.
- * - Offline / connection dropped / API request timed out: navigates cleanly to the
- *   dedicated /connection-lost?reason=offline|slow&from=... page with Retry flow.
+ * Preserves the user's current page, route, and form state during network interruptions:
+ * - Connection interrupted / Reconnecting: non-dismissible blocking overlay with a dimmed
+ *   backdrop and horizontal alert (`[Icon] Title + message [Retry]`).
+ * - Slow connection: non-blocking floating horizontal alert banner.
+ * - Connection restored: subtle success feedback and automatic return to normal interaction.
  */
 export function NetworkStatusMonitor() {
-  const router = useRouter();
   const pathname = usePathname();
-  const [isSlow, setIsSlow] = React.useState(false);
-  const [isDismissed, setIsDismissed] = React.useState(false);
-  const isRedirectingRef = React.useRef(false);
-
   const isOnConnectionLostPage = pathname === ROUTES.CONNECTION_LOST;
 
-  // Reset redirect lock whenever route changes
-  React.useEffect(() => {
-    isRedirectingRef.current = false;
-  }, [pathname]);
+  const [isInterrupted, setIsInterrupted] = React.useState(false);
+  const [interruptedReason, setInterruptedReason] = React.useState<
+    "offline" | "slow"
+  >("offline");
+  const [isRetrying, setIsRetrying] = React.useState(false);
+  const [retryFeedback, setRetryFeedback] = React.useState<string | null>(null);
 
-  const navigateToConnectionLost = React.useCallback(
-    (reason: "offline" | "slow", explicitFrom?: string) => {
-      if (isOnConnectionLostPage || isRedirectingRef.current) {
+  const [isSlow, setIsSlow] = React.useState(false);
+  const [isSlowDismissed, setIsSlowDismissed] = React.useState(false);
+
+  const isRetryingRef = React.useRef(false);
+  const retryButtonRef = React.useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = React.useRef<HTMLElement | null>(null);
+
+  const probeSameOriginInternet = React.useCallback(async (): Promise<boolean> => {
+    if (typeof window === "undefined" || typeof fetch !== "function") {
+      return false;
+    }
+    const controller =
+      typeof AbortController !== "undefined" ? new AbortController() : undefined;
+    const timer = controller
+      ? setTimeout(() => controller.abort(), 3500)
+      : undefined;
+    try {
+      const origin = window.location.origin;
+      if (!origin || origin === "null") return false;
+      const res = await fetch(`${origin}/manifest.webmanifest`, {
+        method: "HEAD",
+        cache: "no-store",
+        signal: controller?.signal,
+      });
+      return res.ok;
+    } catch {
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }, []);
+
+  const verifyConnection = React.useCallback(
+    async (silent = false) => {
+      if (isRetryingRef.current) return;
+      isRetryingRef.current = true;
+      setIsRetrying(true);
+      if (!silent) {
+        setRetryFeedback(null);
+      }
+
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (!silent) {
+          setRetryFeedback(
+            "Your device is still offline. Check your internet connection and try again."
+          );
+        }
+        isRetryingRef.current = false;
+        setIsRetrying(false);
         return;
       }
 
-      isRedirectingRef.current = true;
-      const currentFull =
-        explicitFrom ||
-        (typeof window !== "undefined"
-          ? `${window.location.pathname}${window.location.search}`
-          : pathname);
-      const safeFrom = getSafeReturnPath(currentFull);
-      const query = new URLSearchParams({
-        reason,
-        from: safeFrom,
-      });
+      try {
+        let reachable = false;
+        try {
+          await checkBackendHealth({
+            timeoutMs: 8000,
+            skipNetworkMonitor: true,
+          });
+          reachable = true;
+        } catch {
+          reachable = await probeSameOriginInternet();
+        }
 
-      router.push(`${ROUTES.CONNECTION_LOST}?${query.toString()}`);
+        if (!reachable) {
+          throw new Error("unreachable");
+        }
+
+        setIsInterrupted(false);
+        setRetryFeedback(null);
+        setIsSlow(false);
+        setIsSlowDismissed(false);
+        emitNetworkRecovered();
+        showToast.success(
+          "Connection restored",
+          "You're back online. You can continue where you left off."
+        );
+      } catch {
+        if (!silent) {
+          setRetryFeedback(
+            interruptedReason === "slow"
+              ? "The connection is still too slow to reach the server. Please try again."
+              : "Still unable to connect. Check your internet connection and try again."
+          );
+        }
+      } finally {
+        isRetryingRef.current = false;
+        setIsRetrying(false);
+      }
     },
-    [isOnConnectionLostPage, pathname, router]
+    [interruptedReason, probeSameOriginInternet]
   );
 
   // 1. Browser Network Information API + online/offline listeners
@@ -117,18 +172,23 @@ export function NetworkStatusMonitor() {
         setIsSlow(true);
       } else {
         setIsSlow(false);
-        setIsDismissed(false);
+        setIsSlowDismissed(false);
       }
     };
 
     const handleOffline = () => {
-      navigateToConnectionLost("offline");
+      setInterruptedReason("offline");
+      setRetryFeedback(null);
+      setIsInterrupted(true);
     };
 
     const handleOnline = () => {
       if (!isConnectionReportedSlow(conn)) {
         setIsSlow(false);
-        setIsDismissed(false);
+        setIsSlowDismissed(false);
+      }
+      if (isInterrupted) {
+        void verifyConnection(true);
       }
     };
 
@@ -136,9 +196,11 @@ export function NetworkStatusMonitor() {
     window.addEventListener("online", handleOnline);
     conn?.addEventListener?.("change", handleConnectionChange);
 
-    // If the app boots already offline, route directly to /connection-lost
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      navigateToConnectionLost("offline");
+      queueMicrotask(() => {
+        setInterruptedReason("offline");
+        setIsInterrupted(true);
+      });
     }
 
     return () => {
@@ -146,7 +208,7 @@ export function NetworkStatusMonitor() {
       window.removeEventListener("online", handleOnline);
       conn?.removeEventListener?.("change", handleConnectionChange);
     };
-  }, [navigateToConnectionLost]);
+  }, [isInterrupted, verifyConnection]);
 
   // 2. Real apiClient latency & connection failure telemetry
   React.useEffect(() => {
@@ -158,12 +220,14 @@ export function NetworkStatusMonitor() {
       const conn = getNetworkConnection();
       if (!isConnectionReportedSlow(conn)) {
         setIsSlow(false);
-        setIsDismissed(false);
+        setIsSlowDismissed(false);
       }
     });
 
     const unsubLost = onConnectionLost((payload) => {
-      navigateToConnectionLost(payload.reason, payload.fromPath);
+      setInterruptedReason(payload.reason);
+      setRetryFeedback(null);
+      setIsInterrupted(true);
     });
 
     return () => {
@@ -171,51 +235,180 @@ export function NetworkStatusMonitor() {
       unsubRecovered();
       unsubLost();
     };
-  }, [navigateToConnectionLost]);
+  }, []);
 
-  if (!isSlow || isDismissed || isOnConnectionLostPage) {
+  // 3. Focus management & Escape prevention while blocking overlay is active
+  React.useEffect(() => {
+    if (!isInterrupted || isOnConnectionLostPage) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    const focusTimer = window.setTimeout(() => {
+      retryButtonRef.current?.focus();
+    }, 0);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
+      if (e.key === "Tab") {
+        e.preventDefault();
+        retryButtonRef.current?.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown, true);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", handleKeyDown, true);
+      if (previousFocusRef.current?.isConnected) {
+        previousFocusRef.current.focus();
+      }
+    };
+  }, [isInterrupted, isOnConnectionLostPage]);
+
+  if (isOnConnectionLostPage) {
     return null;
   }
 
-  const checkHref = `${ROUTES.CONNECTION_LOST}?${new URLSearchParams({
-    reason: "slow",
-    from: getSafeReturnPath(pathname),
-  }).toString()}`;
+  // A. Blocking overlay for Connection Interrupted / Reconnecting
+  if (isInterrupted) {
+    const title = isRetrying
+      ? "Reconnecting…"
+      : interruptedReason === "slow"
+        ? "Connection timed out"
+        : "Connection interrupted";
+
+    const message =
+      retryFeedback ??
+      (isRetrying
+        ? "Checking your connection to Korak Digitals."
+        : "Check your internet connection and try again.");
+
+    return (
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="korak-network-alert-title"
+        aria-describedby="korak-network-alert-desc"
+        data-testid="network-interrupted-overlay"
+        className="bg-charcoal/45 fixed inset-0 z-[70] flex items-start justify-center px-4 pt-6 backdrop-blur-[2px] sm:pt-10 dark:bg-black/65"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="border-border bg-card text-foreground shadow-floating w-full max-w-[540px] rounded-2xl border p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3 sm:gap-4">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div
+                aria-hidden="true"
+                className="bg-destructive-surface text-destructive flex size-10 shrink-0 items-center justify-center rounded-xl"
+              >
+                {isRetrying ? (
+                  <Loader2
+                    className="size-5 animate-spin"
+                    strokeWidth={NAV_ICON_STROKE_WIDTH}
+                  />
+                ) : (
+                  <WifiOff
+                    className="size-5"
+                    strokeWidth={NAV_ICON_STROKE_WIDTH}
+                  />
+                )}
+              </div>
+
+              <div className="min-w-0 space-y-0.5">
+                <h2
+                  id="korak-network-alert-title"
+                  className="text-foreground text-sm font-semibold tracking-tight sm:text-base"
+                >
+                  {title}
+                </h2>
+                <p
+                  id="korak-network-alert-desc"
+                  className="text-muted-foreground text-xs leading-relaxed sm:text-[13px]"
+                >
+                  {message}
+                </p>
+              </div>
+            </div>
+
+            <Button
+              ref={retryButtonRef}
+              type="button"
+              size="sm"
+              disabled={isRetrying}
+              isLoading={isRetrying}
+              onClick={() => void verifyConnection(false)}
+              aria-label={isRetrying ? "Reconnecting" : "Retry connection"}
+              className="h-10 shrink-0 rounded-lg px-4 text-xs font-semibold sm:text-sm"
+            >
+              {isRetrying ? "Retrying" : "Retry"}
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // B. Non-blocking floating horizontal alert for Slow Connection
+  if (!isSlow || isSlowDismissed) {
+    return null;
+  }
 
   return (
     <div
       role="status"
       aria-live="polite"
       data-testid="slow-internet-bar"
-      className="sticky top-0 z-50 border-b border-amber-500/30 bg-amber-50 px-4 py-2 text-amber-950 dark:bg-amber-950/90 dark:text-amber-100"
+      className="pointer-events-none fixed inset-x-0 top-3 z-[60] px-4 sm:top-4"
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 text-xs">
-        <div className="flex min-w-0 items-center gap-2">
-          <WifiLow
-            className="size-4 shrink-0 text-amber-700 dark:text-amber-400"
-            strokeWidth={NAV_ICON_STROKE_WIDTH}
+      <div className="border-border bg-card text-foreground shadow-floating pointer-events-auto mx-auto flex w-full max-w-[540px] items-center justify-between gap-3 rounded-xl border px-4 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div
             aria-hidden="true"
-          />
-          <p className="truncate font-medium">
-            Slow internet detected — some actions may take longer than usual.
-          </p>
+            className="bg-warning-surface text-warning flex size-9 shrink-0 items-center justify-center rounded-lg"
+          >
+            <WifiLow
+              className="size-4.5"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+            />
+          </div>
+
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-foreground truncate text-xs font-semibold sm:text-sm">
+              Slow connection detected
+            </p>
+            <p className="text-muted-foreground truncate text-[11px] sm:text-xs">
+              Requests may take longer than usual.
+            </p>
+          </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3">
-          <Link
-            href={checkHref}
-            className="font-semibold underline underline-offset-2 hover:opacity-80 focus-visible:ring-ring rounded-xs focus-visible:ring-1 focus-visible:outline-none"
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isRetrying}
+            onClick={() => void verifyConnection(false)}
+            className="h-8 rounded-lg px-3 text-xs font-semibold"
           >
-            Check connection
-          </Link>
+            {isRetrying ? "Checking…" : "Check"}
+          </Button>
           <button
             type="button"
-            onClick={() => setIsDismissed(true)}
+            onClick={() => setIsSlowDismissed(true)}
             aria-label="Dismiss slow internet notice"
-            className="hover:bg-amber-500/20 focus-visible:ring-ring flex size-6 items-center justify-center rounded-md transition-colors focus-visible:ring-1 focus-visible:outline-none cursor-pointer"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none"
           >
             <X
-              className="size-3.5"
+              className="size-4"
               strokeWidth={NAV_ICON_STROKE_WIDTH}
               aria-hidden="true"
             />

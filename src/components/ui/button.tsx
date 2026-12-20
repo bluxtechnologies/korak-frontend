@@ -4,6 +4,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
+import { RippleSpans, useRipple } from "@/components/ui/ripple";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
@@ -38,13 +39,6 @@ const buttonVariants = cva(
   }
 );
 
-interface RippleItem {
-  id: number;
-  x: number;
-  y: number;
-  size: number;
-}
-
 export interface ButtonProps
   extends
     React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -68,35 +62,33 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const [ripples, setRipples] = React.useState<RippleItem[]>([]);
-    const nextRippleId = React.useRef(0);
+    const { ripples, triggerRipple } = useRipple(520);
 
-    const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-      onPointerDown?.(e);
-      if (disabled || isLoading) return;
-
-      const rect = e.currentTarget.getBoundingClientRect();
-      const maxDim = Math.max(rect.width, rect.height);
-      if (maxDim <= 0) return;
-
-      const id = ++nextRippleId.current;
-      const x = e.clientX ? e.clientX - rect.left : rect.width / 2;
-      const y = e.clientY ? e.clientY - rect.top : rect.height / 2;
-
-      setRipples((prev) => [...prev.slice(-2), { id, x, y, size: maxDim }]);
-      window.setTimeout(() => {
-        setRipples((prev) => prev.filter((item) => item.id !== id));
-      }, 550);
+    const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+      onPointerDown?.(e as React.PointerEvent<HTMLButtonElement>);
+      triggerRipple(e, Boolean(disabled || isLoading));
     };
 
     if (asChild) {
+      const childWithRipples = React.isValidElement<{ children?: React.ReactNode }>(children)
+        ? React.cloneElement(
+            children,
+            undefined,
+            <>
+              <RippleSpans ripples={ripples} />
+              {children.props.children}
+            </>
+          )
+        : children;
+
       return (
         <Slot
           className={cn(buttonVariants({ variant, size, className }))}
           ref={ref}
+          onPointerDown={handlePointerDown}
           {...props}
         >
-          {children}
+          {childWithRipples}
         </Slot>
       );
     }
@@ -110,19 +102,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         onPointerDown={handlePointerDown}
         {...props}
       >
-        {ripples.map((ripple) => (
-          <span
-            key={ripple.id}
-            aria-hidden="true"
-            className="korak-button-ripple pointer-events-none absolute rounded-full bg-current/25"
-            style={{
-              width: ripple.size,
-              height: ripple.size,
-              left: ripple.x - ripple.size / 2,
-              top: ripple.y - ripple.size / 2,
-            }}
-          />
-        ))}
+        <RippleSpans ripples={ripples} />
         {isLoading && (
           <Loader2 className="animate-spin" data-testid="button-spinner" />
         )}

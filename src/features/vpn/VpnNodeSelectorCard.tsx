@@ -97,12 +97,12 @@ export function VpnNodeSelectorCard({
 
   if (!selectedNode) {
     return (
-      <div className="rounded-md border border-border-subtle bg-bg-surface p-6 text-center shadow-xs">
-        <Server className="mx-auto size-8 text-text-muted mb-2" aria-hidden="true" />
-        <p className="text-sm font-semibold text-text-primary">
+      <div className="rounded-xl border border-border bg-card p-6 text-center shadow-xs">
+        <Server className="mx-auto size-8 text-muted-foreground mb-2" aria-hidden="true" />
+        <p className="text-sm font-semibold text-foreground">
           No VPN nodes are currently available
         </p>
-        <p className="text-xs text-text-secondary mt-1">
+        <p className="text-xs text-muted-foreground mt-1">
           Please try again in a moment or check service availability.
         </p>
       </div>
@@ -152,19 +152,19 @@ export function VpnNodeSelectorCard({
   return (
     <div className="space-y-6">
       {/* 1. Server Node Selection Grid */}
-      <div className="rounded-md border border-border-subtle bg-bg-surface p-5 md:p-6 shadow-xs">
+      <div className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h2 className="text-base font-semibold text-text-primary flex items-center gap-2">
-              <Server className="size-4 text-brand" />
+            <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+              <Server className="size-4 text-primary-text" />
               1. Select Dedicated High-Speed Node
             </h2>
-            <p className="text-xs text-text-muted mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Dedicated single-tenant egress node with static residential IP allocation
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-            <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 text-xs text-success font-medium">
+            <span className="size-2 rounded-full bg-success animate-pulse" />
             All 6 Core Nodes Online (10 Gbps)
           </span>
         </div>
@@ -177,10 +177,10 @@ export function VpnNodeSelectorCard({
                 key={node.id}
                 type="button"
                 onClick={() => setSelectedNodeId(node.id)}
-                className={`relative flex flex-col justify-between p-4 rounded-md border text-left transition-all ${
+                className={`relative flex flex-col justify-between p-4 rounded-xl border text-left transition-all cursor-pointer ${
                   isSelected
-                    ? "border-brand bg-brand-subtle/40 ring-1 ring-brand shadow-xs"
-                    : "border-border-subtle bg-bg-surface hover:border-slate-300 dark:hover:border-slate-700"
+                    ? "border-primary bg-butter/40 dark:bg-primary/10 ring-1 ring-primary shadow-xs"
+                    : "border-border bg-card hover:border-border-strong"
                 }`}
               >
                 <div>
@@ -190,26 +190,26 @@ export function VpnNodeSelectorCard({
                         {node.flag}
                       </span>
                       <div>
-                        <div className="text-sm font-semibold text-text-primary leading-tight">
+                        <div className="text-sm font-semibold text-foreground leading-tight">
                           {node.city}
                         </div>
-                        <div className="text-[11px] text-text-muted">
+                        <div className="text-[11px] text-muted-foreground">
                           {node.country}
                         </div>
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-success-surface text-success border border-success-border">
                       <Activity className="size-2.5" />
                       {node.ping_ms}ms
                     </span>
                   </div>
 
-                  <div className="text-[11px] font-mono text-text-secondary truncate bg-slate-100 dark:bg-slate-800/80 px-2 py-1 rounded">
+                  <div className="text-[11px] font-mono text-muted-foreground truncate bg-muted px-2 py-1 rounded">
                     {node.endpoint}
                   </div>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-border-subtle/80 flex items-center justify-between text-[11px] text-text-muted">
+                <div className="mt-3 pt-2.5 border-t border-border/80 flex items-center justify-between text-[11px] text-muted-foreground">
                   <span>{node.bandwidth_gbps} Gbps Port</span>
                   <span className="font-mono uppercase text-[10px]">
                     {node.protocols.join(" / ")}
@@ -224,13 +224,13 @@ export function VpnNodeSelectorCard({
       {/* 2. Protocol Selection & Duration Tier */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Protocol Choice */}
-        <div className="rounded-md border border-border-subtle bg-bg-surface p-5 md:p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-xs flex flex-col justify-between">
           <div>
-            <h2 className="text-base font-semibold text-text-primary flex items-center gap-2 mb-1">
-              <Shield className="size-4 text-brand" />
+            <h2 className="text-base font-semibold text-foreground flex items-center gap-2 mb-1">
+              <Shield className="size-4 text-primary-text" />
               2. Choose Tunnel Protocol
             </h2>
-            <p className="text-xs text-text-muted mb-4">
+            <p className="text-xs text-muted-foreground mb-4">
               Cryptographic encapsulation protocol for client-to-node tunnels
             </p>
 
@@ -240,31 +240,31 @@ export function VpnNodeSelectorCard({
                 type="button"
                 aria-label="Select WireGuard protocol"
                 onClick={() => setProtocol("wireguard")}
-                className={`w-full flex items-start gap-3 p-3.5 rounded-md border text-left transition-all ${
+                className={`w-full flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                   protocol === "wireguard"
-                    ? "border-brand bg-brand-subtle/40 ring-1 ring-brand"
-                    : "border-border-subtle bg-bg-surface hover:border-slate-300 dark:hover:border-slate-700"
+                    ? "border-primary bg-butter/40 dark:bg-primary/10 ring-1 ring-primary"
+                    : "border-border bg-card hover:border-border-strong"
                 }`}
               >
                 <div
                   className={`flex size-5 shrink-0 rounded-full border items-center justify-center mt-0.5 ${
                     protocol === "wireguard"
-                      ? "border-brand bg-brand text-white"
-                      : "border-slate-300 dark:border-slate-600"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border-strong"
                   }`}
                 >
                   {protocol === "wireguard" && <Check className="size-3" />}
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-text-primary">
+                    <span className="text-sm font-semibold text-foreground">
                       WireGuard
                     </span>
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-brand text-white">
+                    <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-primary text-primary-foreground">
                       Recommended
                     </span>
                   </div>
-                  <p className="text-xs text-text-secondary mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     ChaCha20-Poly1305 encryption. Modern, ultra-low latency, and instant reconnects.
                   </p>
                 </div>
@@ -275,31 +275,31 @@ export function VpnNodeSelectorCard({
                 type="button"
                 aria-label="Select OpenVPN protocol"
                 onClick={() => setProtocol("openvpn")}
-                className={`w-full flex items-start gap-3 p-3.5 rounded-md border text-left transition-all ${
+                className={`w-full flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                   protocol === "openvpn"
-                    ? "border-brand bg-brand-subtle/40 ring-1 ring-brand"
-                    : "border-border-subtle bg-bg-surface hover:border-slate-300 dark:hover:border-slate-700"
+                    ? "border-primary bg-butter/40 dark:bg-primary/10 ring-1 ring-primary"
+                    : "border-border bg-card hover:border-border-strong"
                 }`}
               >
                 <div
                   className={`flex size-5 shrink-0 rounded-full border items-center justify-center mt-0.5 ${
                     protocol === "openvpn"
-                      ? "border-brand bg-brand text-white"
-                      : "border-slate-300 dark:border-slate-600"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border-strong"
                   }`}
                 >
                   {protocol === "openvpn" && <Check className="size-3" />}
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-text-primary">
+                    <span className="text-sm font-semibold text-foreground">
                       OpenVPN
                     </span>
-                    <span className="text-[10px] text-text-muted">
+                    <span className="text-[10px] text-muted-foreground">
                       TCP / UDP AES-256
                     </span>
                   </div>
-                  <p className="text-xs text-text-secondary mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     Broad hardware firewall traversal and router compatibility.
                   </p>
                 </div>
@@ -309,13 +309,13 @@ export function VpnNodeSelectorCard({
         </div>
 
         {/* Duration Tier & Pricing */}
-        <div className="rounded-md border border-border-subtle bg-bg-surface p-5 md:p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-xs flex flex-col justify-between">
           <div>
-            <h2 className="text-base font-semibold text-text-primary flex items-center gap-2 mb-1">
-              <Sparkles className="size-4 text-brand" />
+            <h2 className="text-base font-semibold text-foreground flex items-center gap-2 mb-1">
+              <Sparkles className="size-4 text-primary-text" />
               3. Subscription Duration
             </h2>
-            <p className="text-xs text-text-muted mb-4">
+            <p className="text-xs text-muted-foreground mb-4">
               Commit longer for lower monthly rates and dedicated IP reservation
             </p>
 
@@ -327,33 +327,33 @@ export function VpnNodeSelectorCard({
                     key={tier.months}
                     type="button"
                     onClick={() => setSelectedTier(tier)}
-                    className={`p-3 rounded-md border text-left flex flex-col justify-between transition-all ${
+                    className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
                       isSelected
-                        ? "border-brand bg-brand-subtle/40 ring-1 ring-brand"
-                        : "border-border-subtle bg-bg-surface hover:border-slate-300 dark:hover:border-slate-700"
+                        ? "border-primary bg-butter/40 dark:bg-primary/10 ring-1 ring-primary"
+                        : "border-border bg-card hover:border-border-strong"
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-text-primary">
+                        <span className="text-xs font-semibold text-foreground">
                           {tier.label}
                         </span>
                         {tier.badge && (
-                          <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
+                          <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-success-surface text-success">
                             {tier.badge}
                           </span>
                         )}
                       </div>
-                      <div className="text-sm font-mono font-bold text-text-primary mt-1">
+                      <div className="text-sm font-mono font-bold text-foreground mt-1">
                         {formatNaira(tier.price)}
                       </div>
                     </div>
                     {tier.savings ? (
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-2 font-medium">
+                      <span className="text-[10px] text-success mt-2 font-medium">
                         Save {formatNaira(tier.savings)}
                       </span>
                     ) : (
-                      <span className="text-[10px] text-text-muted mt-2">
+                      <span className="text-[10px] text-muted-foreground mt-2">
                         Standard rate
                       </span>
                     )}
@@ -364,10 +364,10 @@ export function VpnNodeSelectorCard({
           </div>
 
           {/* Checkout Action Summary */}
-          <div className="mt-5 pt-4 border-t border-border-subtle">
-            <div className="flex items-center justify-between text-xs text-text-secondary mb-2">
+          <div className="mt-5 pt-4 border-t border-border">
+            <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
               <span>Total Payable</span>
-              <span className="text-base font-mono font-bold text-text-primary">
+              <span className="text-base font-mono font-bold text-foreground">
                 {formatNaira(selectedTier.price)}
               </span>
             </div>
@@ -377,13 +377,13 @@ export function VpnNodeSelectorCard({
               size="lg"
               onClick={handleStartPurchase}
               disabled={!hasSufficientBalance}
-              className="w-full bg-brand hover:bg-brand-hover text-brand-foreground font-semibold rounded-md h-10 shadow-xs"
+              className="w-full font-semibold rounded-lg h-10 shadow-xs"
             >
               <span>Provision {selectedNode.city} Dedicated VPN</span>
               <ChevronRight className="size-4 ml-1" />
             </Button>
             {!hasSufficientBalance && (
-              <p className="text-[11px] text-error mt-1.5 text-center">
+              <p className="text-[11px] text-destructive mt-1.5 text-center">
                 Insufficient balance. Please top up your wallet.
               </p>
             )}
@@ -404,29 +404,29 @@ export function VpnNodeSelectorCard({
       >
         <div className="space-y-4 py-2">
           {/* Order Summary breakdown */}
-          <div className="rounded-md border border-border-subtle bg-slate-50 dark:bg-slate-900/50 p-3 space-y-2 text-xs">
+          <div className="rounded-xl border border-border bg-muted/50 p-3 space-y-2 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-text-muted">Dedicated Node</span>
-              <span className="font-semibold text-text-primary flex items-center gap-1">
+              <span className="text-muted-foreground">Dedicated Node</span>
+              <span className="font-semibold text-foreground flex items-center gap-1">
                 <span>{selectedNode.flag}</span>
                 <span>{selectedNode.name}</span>
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-text-muted">Protocol</span>
-              <span className="font-mono uppercase text-text-primary">
+              <span className="text-muted-foreground">Protocol</span>
+              <span className="font-mono uppercase text-foreground">
                 {protocol}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-text-muted">Duration</span>
-              <span className="font-semibold text-text-primary">
+              <span className="text-muted-foreground">Duration</span>
+              <span className="font-semibold text-foreground">
                 {selectedTier.label}
               </span>
             </div>
-            <div className="flex items-center justify-between border-t border-border-subtle/80 pt-2 font-semibold">
-              <span className="text-text-primary">Total Debit</span>
-              <span className="font-mono text-base text-brand">
+            <div className="flex items-center justify-between border-t border-border pt-2 font-semibold">
+              <span className="text-foreground">Total Debit</span>
+              <span className="font-mono text-base text-primary-text">
                 {formatNaira(selectedTier.price)}
               </span>
             </div>
@@ -436,7 +436,7 @@ export function VpnNodeSelectorCard({
           <div>
             <label
               htmlFor="vpn-pin-input"
-              className="block text-xs font-semibold text-text-primary mb-1.5"
+              className="block text-xs font-semibold text-foreground mb-1.5"
             >
               Transaction PIN
             </label>
@@ -451,11 +451,11 @@ export function VpnNodeSelectorCard({
                   setPinError(null);
                 }}
                 placeholder="••••"
-                className="font-mono text-center tracking-widest text-lg h-11 border-border-subtle rounded-md"
+                className="font-mono text-center tracking-widest text-lg h-11"
               />
             </div>
             {pinError && (
-              <p className="text-xs text-error mt-1">{pinError}</p>
+              <p className="text-xs text-destructive mt-1">{pinError}</p>
             )}
           </div>
         </div>

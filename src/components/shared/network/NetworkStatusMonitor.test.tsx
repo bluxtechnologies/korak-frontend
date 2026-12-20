@@ -1,7 +1,9 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { NetworkStatusMonitor } from "./NetworkStatusMonitor";
+import { checkBackendHealth } from "@/lib/api/client";
+import { showToast } from "@/components/ui/sonner";
 import {
   clearApiEventListeners,
   emitConnectionLost,
@@ -9,15 +11,22 @@ import {
   emitNetworkSlow,
 } from "@/lib/api/events";
 
-const mockPush = vi.fn();
 let mockPathname = "/overview";
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({
-    push: mockPush,
-    replace: vi.fn(),
-  }),
   usePathname: () => mockPathname,
+}));
+
+vi.mock("@/lib/api/client", () => ({
+  checkBackendHealth: vi.fn(),
+}));
+
+vi.mock("@/components/ui/sonner", () => ({
+  showToast: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+  },
 }));
 
 describe("NetworkStatusMonitor", () => {
@@ -35,50 +44,87 @@ describe("NetworkStatusMonitor", () => {
     clearApiEventListeners();
   });
 
-  it("shows a dismissible slow-internet notice on slow API events and auto-clears on recovery", async () => {
+  it("shows a non-blocking slow-connection alert on slow API events and auto-clears on recovery", async () => {
     const user = userEvent.setup();
     render(<NetworkStatusMonitor />);
 
     expect(screen.queryByTestId("slow-internet-bar")).not.toBeInTheDocument();
 
     act(() => {
-      emitNetworkSlow({ endpoint: "/api/v1/wallet", durationMs: 5200, source: "api" });
+      emitNetworkSlow({
+        endpoint: "/api/v1/wallet",
+        durationMs: 5200,
+        source: "api",
+      });
     });
 
     expect(screen.getByTestId("slow-internet-bar")).toBeInTheDocument();
-    expect(screen.getByText(/slow internet detected/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /check connection/i })).toHaveAttribute(
-      "href",
-      "/connection-lost?reason=slow&from=%2Foverview"
-    );
+    expect(screen.getByText("Slow connection detected")).toBeInTheDocument();
 
-    // Recovers automatically on fast response
     act(() => {
       emitNetworkRecovered();
     });
     expect(screen.queryByTestId("slow-internet-bar")).not.toBeInTheDocument();
 
-    // Can also be dismissed manually
     act(() => {
-      emitNetworkSlow({ endpoint: "/api/v1/wallet", durationMs: 5500, source: "api" });
+      emitNetworkSlow({
+        endpoint: "/api/v1/wallet",
+        durationMs: 5500,
+        source: "api",
+      });
     });
-    await user.click(screen.getByRole("button", { name: /dismiss slow internet notice/i }));
+    await user.click(
+      screen.getByRole("button", { name: /dismiss slow internet notice/i })
+    );
     expect(screen.queryByTestId("slow-internet-bar")).not.toBeInTheDocument();
   });
 
-  it("navigates to /connection-lost with offline reason when browser goes offline", () => {
+  it("renders a non-dismissible blocking overlay when offline without navigating away", async () => {
+    const user = userEvent.setup();
+    vi.mocked(checkBackendHealth).mockResolvedValueOnce({ status: "ok" });
+
     render(<NetworkStatusMonitor />);
 
     act(() => {
       window.dispatchEvent(new Event("offline"));
     });
 
-    expect(mockPush).toHaveBeenCalledWith(
-      expect.stringContaining("/connection-lost?reason=offline&from=")
-    );
+    const overlay = screen.getByTestId("network-interrupted-overlay");
+    expect(overlay).toBeInTheDocument();
+    expect(overlay).toHaveAttribute("role", "alertdialog");
+    expect(overlay).toHaveAttribute("aria-modal", "true");
+    expect(screen.getByText("Connection interrupted")).toBeInTheDocument();
+
+    // Backdrop click and Escape do not dismiss the alert
+    await user.click(overlay);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByTestId("network-interrupted-overlay")).toBeInTheDocument();
+
+    // Clicking Retry restores connection and removes the overlay
+    await user.click(screen.getByRole("button", { name: /retry connection/i }));
+
+    await waitFor(() => {
+      expect(checkBackendHealth).toHaveBeenCalledWith({
+        timeoutMs: 8000,
+        skipNetworkMonitor: true,
+      });
+      expect(showToast.success).toHaveBeenCalledWith(
+        "Connection restored",
+        expect.any(String)
+      );
+      expect(
+        screen.queryByTestId("network-interrupted-overlay")
+      ).not.toBeInTheDocument();
+    });
   });
 
-  it("navigates to /connection-lost with slow reason when an API request times out", () => {
+  it("retains the blocking overlay with feedback when Retry fails", async () => {
+    const user = userEvent.setup();
+    vi.mocked(checkBackendHealth).mockRejectedValueOnce(new Error("timeout"));
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValueOnce(new Error("offline"));
+
     render(<NetworkStatusMonitor />);
 
     act(() => {
@@ -89,12 +135,18 @@ describe("NetworkStatusMonitor", () => {
       });
     });
 
-    expect(mockPush).toHaveBeenCalledWith(
-      "/connection-lost?reason=slow&from=%2Fairtime"
-    );
+    expect(screen.getByText("Connection timed out")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /retry connection/i }));
+
+    expect(
+      await screen.findByText(/connection is still too slow/i)
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("network-interrupted-overlay")).toBeInTheDocument();
+    fetchSpy.mockRestore();
   });
 
-  it("does not redirect when already on /connection-lost", () => {
+  it("does not render overlay when already on /connection-lost", () => {
     mockPathname = "/connection-lost";
     render(<NetworkStatusMonitor />);
 
@@ -103,6 +155,8 @@ describe("NetworkStatusMonitor", () => {
       emitConnectionLost({ reason: "slow", fromPath: "/connection-lost" });
     });
 
-    expect(mockPush).not.toHaveBeenCalled();
+    expect(
+      screen.queryByTestId("network-interrupted-overlay")
+    ).not.toBeInTheDocument();
   });
 });

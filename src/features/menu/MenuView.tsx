@@ -21,15 +21,18 @@ import {
   UserRound,
   Wallet,
   Wifi,
+  type LucideIcon,
 } from "lucide-react";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { Button } from "@/components/ui/button";
+import { RippleSpans, useRipple } from "@/components/ui/ripple";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { useAuthUser } from "@/components/layout/DashboardShell";
 import { ThemeModeSwitcher } from "@/components/shared/ThemeModeSwitcher";
 import { useOptionalPwaInstall } from "@/components/shared/pwa";
 import { logout } from "@/features/auth/api";
+import { fetchAllServicesStatus } from "@/features/services";
 import { cn } from "@/lib/utils";
 
 function getUserInitials(name?: string): string {
@@ -65,6 +68,28 @@ export function MenuView({
   const router = useRouter();
   const pwa = useOptionalPwaInstall();
   const [isLoggingOut, setIsLoggingOut] = React.useState(false);
+  const [inactiveCodes, setInactiveCodes] = React.useState<Record<string, boolean>>({});
+
+  React.useEffect(() => {
+    let ignore = false;
+    fetchAllServicesStatus()
+      .then((list) => {
+        if (ignore) return;
+        const map: Record<string, boolean> = {};
+        for (const srv of list) {
+          if (srv.is_active === false) {
+            map[srv.code] = true;
+          }
+        }
+        setInactiveCodes(map);
+      })
+      .catch(() => {
+        // Non-blocking: keep menu usable if /api/v1/services is unreachable
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const initials = getUserInitials(user?.name || user?.username);
   const displayName = user?.name || user?.username || "Account";
@@ -90,7 +115,13 @@ export function MenuView({
     }
   };
 
-  const services = [
+  const services: Array<{
+    label: string;
+    description: string;
+    href: string;
+    icon: typeof LayoutDashboard;
+    serviceCode?: string;
+  }> = [
     {
       label: "Dashboard",
       description: "Overview and quick shortcuts",
@@ -102,18 +133,21 @@ export function MenuView({
       description: "Recharge any network",
       href: ROUTES.AIRTIME,
       icon: Smartphone,
+      serviceCode: "airtime",
     },
     {
       label: "Mobile Data",
       description: "Data bundles and subscriptions",
       href: ROUTES.DATA,
       icon: Wifi,
+      serviceCode: "data",
     },
     {
       label: "Numbers Activation",
       description: "Virtual numbers for verification",
       href: ROUTES.NUMBERS,
       icon: MessageSquareText,
+      serviceCode: "sms",
     },
     {
       label: "Orders",
@@ -229,40 +263,21 @@ export function MenuView({
         <h3 className="text-muted-foreground px-1 text-xs font-semibold uppercase tracking-wider">
           Services
         </h3>
-        <div className="border-border bg-card divide-border divide-y rounded-md border">
-          {services.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="hover:bg-muted/50 focus-visible:ring-ring flex items-center justify-between gap-3 p-3.5 transition-colors focus-visible:ring-1 focus-visible:outline-none"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="border-border bg-muted/50 flex size-9 shrink-0 items-center justify-center rounded-md border">
-                    <Icon
-                      className="text-foreground size-4.5 shrink-0"
-                      strokeWidth={NAV_ICON_STROKE_WIDTH}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-foreground truncate text-sm font-medium">
-                      {item.label}
-                    </p>
-                    <p className="text-muted-foreground truncate text-xs">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight
-                  className="text-muted-foreground size-4 shrink-0"
-                  strokeWidth={NAV_ICON_STROKE_WIDTH}
-                  aria-hidden="true"
-                />
-              </Link>
-            );
-          })}
+        <div className="border-border bg-card divide-border divide-y overflow-hidden rounded-xl border">
+          {services.map((item) => (
+            <MenuLinkRow
+              key={item.label}
+              href={item.href}
+              icon={item.icon}
+              label={item.label}
+              description={item.description}
+              badge={
+                item.serviceCode && inactiveCodes[item.serviceCode]
+                  ? "Maintenance"
+                  : undefined
+              }
+            />
+          ))}
         </div>
       </div>
 
@@ -271,40 +286,16 @@ export function MenuView({
         <h3 className="text-muted-foreground px-1 text-xs font-semibold uppercase tracking-wider">
           Account & Preferences
         </h3>
-        <div className="border-border bg-card divide-border divide-y rounded-md border">
-          {accountLinks.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="hover:bg-muted/50 focus-visible:ring-ring flex items-center justify-between gap-3 p-3.5 transition-colors focus-visible:ring-1 focus-visible:outline-none"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="border-border bg-muted/50 flex size-9 shrink-0 items-center justify-center rounded-md border">
-                    <Icon
-                      className="text-foreground size-4.5 shrink-0"
-                      strokeWidth={NAV_ICON_STROKE_WIDTH}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-foreground truncate text-sm font-medium">
-                      {item.label}
-                    </p>
-                    <p className="text-muted-foreground truncate text-xs">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight
-                  className="text-muted-foreground size-4 shrink-0"
-                  strokeWidth={NAV_ICON_STROKE_WIDTH}
-                  aria-hidden="true"
-                />
-              </Link>
-            );
-          })}
+        <div className="border-border bg-card divide-border divide-y overflow-hidden rounded-xl border">
+          {accountLinks.map((item) => (
+            <MenuLinkRow
+              key={item.label}
+              href={item.href}
+              icon={item.icon}
+              label={item.label}
+              description={item.description}
+            />
+          ))}
 
           {/* Add to Home Screen persistent action (hidden once installed) */}
           {pwa?.canOfferInstall && !pwa.isInstalled && (
@@ -358,7 +349,7 @@ export function MenuView({
           variant="outline"
           disabled={isLoggingOut}
           onClick={handleLogout}
-          className="border-border hover:border-destructive/30 hover:bg-destructive-surface text-destructive hover:text-destructive h-11 w-full justify-center gap-2 rounded-md font-medium"
+          className="border-border hover:border-destructive/30 hover:bg-destructive-surface text-destructive hover:text-destructive h-11 w-full justify-center gap-2 rounded-lg font-medium"
         >
           {isLoggingOut ? (
             <Loader2
@@ -377,5 +368,63 @@ export function MenuView({
         </Button>
       </div>
     </PageContainer>
+  );
+}
+
+function MenuLinkRow({
+  href,
+  icon: Icon,
+  label,
+  description,
+  badge,
+}: {
+  href: string;
+  icon: LucideIcon;
+  label: string;
+  description: string;
+  badge?: string;
+}) {
+  const { ripples, triggerRipple } = useRipple(420);
+
+  return (
+    <Link
+      href={href}
+      onPointerDown={(e) => triggerRipple(e)}
+      className="hover:bg-muted/50 focus-visible:ring-ring relative flex items-center justify-between gap-3 overflow-hidden p-3.5 transition-colors active:opacity-90 focus-visible:ring-1 focus-visible:outline-none"
+    >
+      <RippleSpans
+        ripples={ripples}
+        className="korak-nav-ripple bg-charcoal/10 dark:bg-primary/20 pointer-events-none absolute z-0 rounded-full"
+      />
+      <div className="relative z-10 flex min-w-0 items-center gap-3">
+        <div className="border-border bg-muted/50 flex size-9 shrink-0 items-center justify-center rounded-lg border">
+          <Icon
+            className="text-foreground size-4.5 shrink-0"
+            strokeWidth={NAV_ICON_STROKE_WIDTH}
+            aria-hidden="true"
+          />
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <p className="text-foreground truncate text-sm font-medium">
+              {label}
+            </p>
+            {badge && (
+              <span className="border-warning-border bg-warning-surface text-warning rounded border px-1.5 py-0.5 text-[10px] font-semibold leading-none">
+                {badge}
+              </span>
+            )}
+          </div>
+          <p className="text-muted-foreground truncate text-xs">
+            {description}
+          </p>
+        </div>
+      </div>
+      <ChevronRight
+        className="text-muted-foreground relative z-10 size-4 shrink-0"
+        strokeWidth={NAV_ICON_STROKE_WIDTH}
+        aria-hidden="true"
+      />
+    </Link>
   );
 }

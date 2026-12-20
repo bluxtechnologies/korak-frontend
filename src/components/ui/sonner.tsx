@@ -88,7 +88,7 @@ export const Toaster = ({
         loading: (
           <div
             data-testid="toast-icon-loading"
-            className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-slate-500/10 text-slate-600 dark:bg-slate-500/20 dark:text-slate-300"
+            className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
           >
             <Loader2 className="size-[17px] animate-spin" strokeWidth={2.2} />
           </div>

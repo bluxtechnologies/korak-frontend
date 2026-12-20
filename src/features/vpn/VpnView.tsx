@@ -2,9 +2,7 @@
 
 import * as React from "react";
 import {
-  ShieldCheck,
   Server,
-  FileText,
   Activity,
   Lock,
   Globe2,
@@ -102,16 +100,16 @@ export function VpnView({
           <button
             type="button"
             onClick={() => setActiveTab("manager")}
-            className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-xs font-semibold transition-colors ${
+            className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
               activeTab === "manager"
-                ? "text-brand"
-                : "text-text-secondary hover:text-text-primary"
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {activeTab === "manager" && (
               <motion.span
                 layoutId="vpnActiveTabPill"
-                className="absolute inset-0 rounded-sm bg-bg-surface shadow-xs"
+                className="absolute inset-0 rounded-md bg-card shadow-xs"
                 transition={{ type: "spring", stiffness: 450, damping: 35 }}
               />
             )}
@@ -121,16 +119,16 @@ export function VpnView({
           <button
             type="button"
             onClick={() => setActiveTab("logs")}
-            className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-xs font-semibold transition-colors ${
+            className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
               activeTab === "logs"
-                ? "text-brand"
-                : "text-text-secondary hover:text-text-primary"
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {activeTab === "logs" && (
               <motion.span
                 layoutId="vpnActiveTabPill"
-                className="absolute inset-0 rounded-sm bg-bg-surface shadow-xs"
+                className="absolute inset-0 rounded-md bg-card shadow-xs"
                 transition={{ type: "spring", stiffness: 450, damping: 35 }}
               />
             )}
@@ -163,7 +161,7 @@ export function VpnView({
           {subscription && (
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Active Dedicated Tunnel
                 </span>
               </div>
@@ -192,44 +190,44 @@ export function VpnView({
           </div>
 
           {/* Value Props & Trust Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-border-subtle">
-            <div className="rounded-md border border-border-subtle bg-bg-surface p-4 flex items-start gap-3">
-              <div className="size-8 rounded-md bg-brand-subtle flex items-center justify-center text-brand shrink-0">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-border">
+            <div className="rounded-xl border border-border bg-card p-4 flex items-start gap-3">
+              <div className="size-8 rounded-lg bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex items-center justify-center shrink-0">
                 <Globe2 className="size-4" />
               </div>
               <div>
-                <h2 className="text-xs font-semibold text-text-primary">
+                <h2 className="text-xs font-semibold text-foreground">
                   Static Residential Egress
                 </h2>
-                <p className="text-[11px] text-text-muted mt-0.5">
+                <p className="text-[11px] text-muted-foreground mt-0.5">
                   Single-tenant IP address not shared with any other customer, preventing CAPTCHAs.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-md border border-border-subtle bg-bg-surface p-4 flex items-start gap-3">
-              <div className="size-8 rounded-md bg-brand-subtle flex items-center justify-center text-brand shrink-0">
+            <div className="rounded-xl border border-border bg-card p-4 flex items-start gap-3">
+              <div className="size-8 rounded-lg bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex items-center justify-center shrink-0">
                 <Gauge className="size-4" />
               </div>
               <div>
-                <h2 className="text-xs font-semibold text-text-primary">
+                <h2 className="text-xs font-semibold text-foreground">
                   10 Gbps Unthrottled Ports
                 </h2>
-                <p className="text-[11px] text-text-muted mt-0.5">
+                <p className="text-[11px] text-muted-foreground mt-0.5">
                   Ultra-low ping ChaCha20-Poly1305 encryption tuned for high throughput.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-md border border-border-subtle bg-bg-surface p-4 flex items-start gap-3">
-              <div className="size-8 rounded-md bg-brand-subtle flex items-center justify-center text-brand shrink-0">
+            <div className="rounded-xl border border-border bg-card p-4 flex items-start gap-3">
+              <div className="size-8 rounded-lg bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex items-center justify-center shrink-0">
                 <Lock className="size-4" />
               </div>
               <div>
-                <h2 className="text-xs font-semibold text-text-primary">
+                <h2 className="text-xs font-semibold text-foreground">
                   Strict Zero-Logs Policy
                 </h2>
-                <p className="text-[11px] text-text-muted mt-0.5">
+                <p className="text-[11px] text-muted-foreground mt-0.5">
                   RAM-only diskless servers ensure zero session payload or browsing telemetry is stored.
                 </p>
               </div>
