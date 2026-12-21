@@ -21,6 +21,8 @@ import {
   ChevronRight,
   ArrowLeft,
   Wifi,
+  Wallet,
+  X,
 } from "lucide-react";
 import {
   Card,
@@ -162,6 +164,10 @@ export function DataPurchaseForm({
   const selectedPlanId = form.watch("plan_id");
   const enteredPhone = form.watch("phone");
 
+  const [activeValidityTab, setActiveValidityTab] = React.useState<
+    "all" | "Daily" | "Weekly" | "Monthly" | "Mega"
+  >("all");
+
   const currentNetworkInfo = React.useMemo(() => {
     return (
       networks.find((n) => n.id === selectedNetwork) ||
@@ -244,6 +250,24 @@ export function DataPurchaseForm({
       availablePlans[0]
     );
   }, [availablePlans, selectedPlanId]);
+
+  const filteredGridPlans = React.useMemo(() => {
+    const base =
+      activeValidityTab === "all"
+        ? availablePlans
+        : availablePlans.filter(
+            (p) => getPlanValidityCategory(p) === activeValidityTab
+          );
+    const list = base.slice(0, 9);
+    if (
+      activePlan &&
+      base.some((p) => p.id === activePlan.id) &&
+      !list.some((p) => p.id === activePlan.id)
+    ) {
+      return [activePlan, ...list.slice(0, 8)];
+    }
+    return list;
+  }, [availablePlans, activeValidityTab, activePlan]);
 
   // Notify parent of state changes
   React.useEffect(() => {
@@ -568,42 +592,52 @@ export function DataPurchaseForm({
   }
 
   return (
-    <div className={cn("space-y-6", className)} data-testid="data-purchase-card">
+    <div className={cn("space-y-4", className)} data-testid="data-purchase-card">
       <span className="sr-only">Buy Data Bundles</span>
 
       <Form {...form}>
-        <form onSubmit={handleValidateForConfirm} className="space-y-6" noValidate>
+        <form onSubmit={handleValidateForConfirm} className="space-y-4" noValidate>
           {rootError && (
-            <Alert variant="destructive" className="flex items-start gap-2 rounded-[8px]">
+            <Alert variant="destructive" className="flex items-start gap-2 rounded-[12px]">
               <AlertCircle className="mt-0.5 size-4 shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
               <span className="text-xs">{rootError}</span>
             </Alert>
           )}
 
-          {/* 4.B Section 1: Recipient Phone Number & Carrier */}
-          <div className="space-y-2">
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-foreground">
-                1. Recipient Phone Number & Carrier
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Select your carrier and enter the mobile number to top up.
-              </p>
+          {/* Card 1: Recipient Phone & Carrier + Wallet Balance Bar */}
+          <div className="rounded-[16px] border border-border bg-card p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Recipient
+              </span>
+              <div
+                className="flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs"
+                data-testid="data-order-summary"
+              >
+                <Wallet
+                  className="size-3.5 text-muted-foreground"
+                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+                />
+                <span className="text-muted-foreground">Balance:</span>
+                <span className="font-mono font-bold text-foreground tabular-nums">
+                  {formatNaira(walletBalance / 100)}
+                </span>
+              </div>
             </div>
 
             {/* Combined Carrier + Phone Input Container */}
             <div className="relative">
-              <div className="flex items-center h-12 w-full rounded-[10px] border border-border bg-card transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary shadow-2xs">
+              <div className="flex items-center h-12 w-full rounded-[12px] border border-border bg-background transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20">
                 {/* Carrier Dropdown Trigger Button */}
                 <button
                   type="button"
                   onClick={() => setIsCarrierDropdownOpen((prev) => !prev)}
-                  className="flex items-center gap-2 h-full px-3.5 hover:bg-muted/40 transition-colors rounded-l-[9px] focus:outline-none shrink-0"
+                  className="flex items-center gap-2 h-full px-3 hover:bg-muted/40 transition-colors rounded-l-[11px] focus:outline-none shrink-0"
                   aria-label="Toggle network carrier dropdown"
                   aria-haspopup="listbox"
                   aria-expanded={isCarrierDropdownOpen}
                 >
-                  <div className="flex size-6 shrink-0 items-center justify-center rounded-[4px] bg-background p-0.5">
+                  <div className="flex size-5 shrink-0 items-center justify-center">
                     <img
                       src={currentNetworkInfo.logo}
                       alt={currentNetworkInfo.name}
@@ -631,12 +665,25 @@ export function DataPurchaseForm({
                           type="tel"
                           placeholder="08031234567"
                           autoComplete="tel"
-                          className="w-full h-full border-none bg-transparent px-3.5 text-xs sm:text-sm font-mono text-foreground placeholder:text-muted-foreground focus:outline-none"
+                          className="w-full h-full border-none bg-transparent px-3 text-sm font-mono font-medium text-foreground placeholder:text-muted-foreground focus:outline-none"
                         />
                       </FormControl>
                     </FormItem>
                   )}
                 />
+
+                {enteredPhone.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      form.setValue("phone", "", { shouldValidate: true })
+                    }
+                    aria-label="Clear phone number"
+                    className="mr-2 flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                  >
+                    <X className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+                  </button>
+                )}
               </div>
 
               {/* Validation error message if phone invalid */}
@@ -695,126 +742,166 @@ export function DataPurchaseForm({
                 </>
               )}
             </div>
+
+            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+              <span>{currentNetworkInfo.fullName}</span>
+              <span>Instant bundle delivery · ₦0.00 fee</span>
+            </div>
           </div>
 
-          {/* 4.C Section 2: Select Data Plan */}
-          <div className="space-y-3">
-            <div>
+          {/* Card 2: Data Plans Tabs & Tile Grid + Bottom Pay Bar */}
+          <div className="rounded-[16px] border border-border bg-card p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm sm:text-base font-bold text-foreground">
-                2. Select Data Plan
+                Data Plans
               </h2>
-              <p className="text-xs text-muted-foreground">
-                Choose a data bundle that fits your needs.
-              </p>
+              <button
+                type="button"
+                onClick={() => setIsPlanModalOpen(true)}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary-text hover:underline"
+              >
+                <span>All Plans ({availablePlans.length})</span>
+                <ChevronRight className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+              </button>
             </div>
 
-            {/* Prominent Selected Plan Component */}
-            {activePlan ? (
-              <div
-                onClick={() => setIsPlanModalOpen(true)}
-                className="choice-surface group relative flex cursor-pointer items-center justify-between rounded-xl border border-primary/30 bg-primary/[0.03] p-4 sm:p-5 hover:border-primary/60"
-              >
-                <div className="space-y-1 pr-3">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-[4px] bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
-                      {getPlanValidityCategory(activePlan)} PLAN
-                    </span>
-                    <span className="text-xs text-muted-foreground font-medium">
-                      {activePlan.validity}
-                    </span>
-                  </div>
+            {/* Category Filter Tabs */}
+            <div
+              className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"
+              role="tablist"
+              aria-label="Data plan duration categories"
+            >
+              {(["all", "Daily", "Weekly", "Monthly", "Mega"] as const).map((tab) => {
+                const isActive = activeValidityTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveValidityTab(tab)}
+                    className={cn(
+                      "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
+                      isActive
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    {tab === "all" ? "All" : tab}
+                  </button>
+                );
+              })}
+            </div>
 
-                  <h3 className="text-sm sm:text-base font-bold text-foreground group-hover:text-primary transition-colors">
-                    {activePlan.name}
-                  </h3>
-
-                  <p className="text-xs text-muted-foreground">
-                    Allowance: {getPlanAllowance(activePlan)}
-                  </p>
-                </div>
-
-                <div className="text-right flex items-center gap-3">
-                  <div>
-                    <span className="font-mono text-base sm:text-lg font-bold text-foreground block">
-                      {formatNaira(activePlan.price)}
-                    </span>
+            {/* 3-Column Selectable Plan Tiles */}
+            {filteredGridPlans.length > 0 ? (
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                {filteredGridPlans.map((plan) => {
+                  const isSelected = activePlan?.id === plan.id;
+                  return (
                     <button
+                      key={plan.id}
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsPlanModalOpen(true);
+                      onClick={() => {
+                        form.setValue("plan_id", plan.id, { shouldValidate: true });
+                        form.setValue("plan_type", plan.plan_type, {
+                          shouldValidate: true,
+                        });
                       }}
-                      className="text-xs font-semibold text-primary group-hover:underline"
+                      aria-pressed={isSelected}
+                      className={cn(
+                        "choice-surface flex flex-col items-center justify-between rounded-[12px] border p-3 text-center transition-all focus:outline-none",
+                        isSelected
+                          ? "border-primary bg-primary/[0.06] ring-1 ring-primary/20"
+                          : "border-border bg-background/60 hover:border-primary/30 hover:bg-card"
+                      )}
                     >
-                      Change Plan
+                      <span className="text-sm font-bold text-foreground tabular-nums sm:text-base leading-tight">
+                        {getPlanAllowance(plan)}
+                      </span>
+                      <span className="mt-1 text-[10px] font-medium text-muted-foreground line-clamp-1">
+                        {plan.validity}
+                      </span>
+                      <span
+                        className={cn(
+                          "mt-2 font-mono text-xs font-bold tabular-nums",
+                          isSelected ? "text-primary-text" : "text-foreground"
+                        )}
+                      >
+                        {formatNaira(plan.price)}
+                      </span>
                     </button>
-                  </div>
-
-                  <div className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors shrink-0">
-                    <ChevronRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                  </div>
-                </div>
+                  );
+                })}
               </div>
             ) : (
-              <div
-                onClick={() => setIsPlanModalOpen(true)}
-                className="flex items-center justify-between w-full rounded-[10px] border-2 border-dashed border-border bg-card p-4 sm:p-5 text-left transition-colors hover:border-primary/50 hover:bg-muted/20 cursor-pointer"
-              >
-                <div>
-                  <span className="text-sm font-semibold text-foreground block">
-                    No data plan selected
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    Click to browse and choose an available bundle
-                  </span>
-                </div>
+              <div className="rounded-[12px] border border-dashed border-border bg-background/50 p-4 text-center space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">
+                  No plans in this category for {currentNetworkInfo.name}.
+                </p>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsPlanModalOpen(true);
-                  }}
-                  className="rounded-[6px] text-xs font-semibold"
+                  onClick={() => setIsPlanModalOpen(true)}
+                  className="rounded-[8px] text-xs font-semibold"
                 >
-                  Choose Plan
+                  Browse All Plans
                 </Button>
               </div>
             )}
-          </div>
 
-          {/* 4.E Wallet Balance Warning */}
-          {isInsufficient && (
-            <div className="rounded-[10px] border border-destructive/30 bg-destructive/[0.04] p-3 text-xs flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-2 text-destructive font-medium">
-                <AlertCircle className="size-4 shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                <span>Insufficient wallet balance. Your wallet balance is insufficient for this purchase.</span>
-              </div>
-              <div className="flex items-center gap-3">
+            {/* Selected Plan Summary Strip */}
+            {activePlan && (
+              <div className="flex items-center justify-between gap-3 rounded-[10px] bg-muted/30 px-3 py-2.5 text-xs">
+                <div className="min-w-0">
+                  <span className="font-semibold text-foreground block truncate">
+                    {activePlan.name}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    {getPlanValidityCategory(activePlan)} · {activePlan.validity}
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setIsPlanModalOpen(true)}
-                  className="font-semibold text-foreground underline hover:text-primary transition-colors"
+                  className="shrink-0 font-semibold text-primary-text hover:underline"
                 >
                   Change Plan
                 </button>
-                <Link
-                  href={ROUTES.WALLET}
-                  className="font-semibold text-primary underline hover:opacity-80 transition-opacity"
-                >
-                  Add Money
-                </Link>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* 4.F Continue to Review Action Button */}
-          <div className="pt-2">
+            {/* Wallet Balance Warning */}
+            {isInsufficient && (
+              <div className="rounded-[10px] border border-destructive/30 bg-destructive/[0.04] p-3 text-xs flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2 text-destructive font-medium">
+                  <AlertCircle className="size-4 shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+                  <span>Insufficient wallet balance for this bundle.</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsPlanModalOpen(true)}
+                    className="font-semibold text-foreground underline hover:text-primary transition-colors"
+                  >
+                    Change Plan
+                  </button>
+                  <Link
+                    href={ROUTES.WALLET}
+                    className="font-semibold text-primary-text underline hover:opacity-80 transition-opacity"
+                  >
+                    Add Money
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {/* Bottom Pay CTA */}
             <Button
               type="submit"
               disabled={isSubmitting || !activePlan || isInsufficient}
-              className="w-full h-12 rounded-[10px] bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-xs"
+              className="w-full h-12 rounded-[12px] bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-2 shadow-none disabled:opacity-50"
               aria-label="Review Order"
             >
               {isSubmitting ? (
@@ -824,8 +911,11 @@ export function DataPurchaseForm({
                 </>
               ) : (
                 <>
-                  <span>Continue to Review</span>
-                  <span className="sr-only">Review Order</span>
+                  <span>
+                    {activePlan
+                      ? `Pay ${formatNaira(activePlan.price)}`
+                      : "Select a Data Plan"}
+                  </span>
                   <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} />
                 </>
               )}

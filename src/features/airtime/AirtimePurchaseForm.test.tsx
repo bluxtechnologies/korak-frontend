@@ -22,8 +22,8 @@ describe("AirtimePurchaseForm (F16.1 & F16.4 & Integration Guide)", () => {
     render(<AirtimePurchaseForm walletBalance={500000} />);
 
     expect(screen.getByTestId("airtime-purchase-card")).toBeInTheDocument();
-    expect(screen.getByText("1. Recipient Phone Number & Carrier")).toBeInTheDocument();
-    expect(screen.getByText("2. Select Amount")).toBeInTheDocument();
+    expect(screen.getByText("Recipient")).toBeInTheDocument();
+    expect(screen.getByText("Top up Airtime")).toBeInTheDocument();
     expect(screen.getByTestId("airtime-order-summary")).toBeInTheDocument();
 
     // Network selector button
@@ -76,7 +76,7 @@ describe("AirtimePurchaseForm (F16.1 & F16.4 & Integration Guide)", () => {
 
     expect(screen.getByText(/Insufficient balance/i)).toBeInTheDocument();
 
-    const submitBtn = screen.getByRole("button", { name: /Continue to Review/i });
+    const submitBtn = screen.getByRole("button", { name: /Top up ₦/i });
     expect(submitBtn).toBeDisabled();
   });
 
@@ -107,8 +107,8 @@ describe("AirtimePurchaseForm (F16.1 & F16.4 & Integration Guide)", () => {
     const phoneInput = screen.getByPlaceholderText("08012345678");
     await user.type(phoneInput, "08031234567");
 
-    // Click Continue to Review
-    const submitBtn = screen.getByRole("button", { name: /Continue to Review/i });
+    // Click Top up button
+    const submitBtn = screen.getByRole("button", { name: /Top up ₦/i });
     expect(submitBtn).not.toBeDisabled();
     await user.click(submitBtn);
 
@@ -153,7 +153,7 @@ describe("AirtimePurchaseForm (F16.1 & F16.4 & Integration Guide)", () => {
     const phoneInput = screen.getByPlaceholderText("08012345678");
     await user.type(phoneInput, "08021234567");
 
-    const submitBtn = screen.getByRole("button", { name: /Continue to Review/i });
+    const submitBtn = screen.getByRole("button", { name: /Top up ₦/i });
     await user.click(submitBtn);
 
     const payButton = screen.getByRole("button", { name: /Pay ₦/i });
@@ -188,7 +188,7 @@ describe("AirtimePurchaseForm (F16.1 & F16.4 & Integration Guide)", () => {
     const phoneInput = screen.getByPlaceholderText("08012345678");
     await user.type(phoneInput, "08051234567");
 
-    const submitBtn = screen.getByRole("button", { name: /Continue to Review/i });
+    const submitBtn = screen.getByRole("button", { name: /Top up ₦/i });
     await user.click(submitBtn);
 
     const payButton = screen.getByRole("button", { name: /Pay ₦/i });
@@ -227,14 +227,14 @@ describe("AirtimePurchaseForm (F16.1 & F16.4 & Integration Guide)", () => {
     await user.type(phoneInput, "08031234567");
 
     // Attempt 1 (₦500)
-    await user.click(screen.getByRole("button", { name: /Continue to Review/i }));
+    await user.click(screen.getByRole("button", { name: /Top up ₦/i }));
     await user.click(screen.getByRole("button", { name: /Pay ₦500/i }));
     await waitFor(() => expect(airtimeApi.purchaseAirtime).toHaveBeenCalledTimes(1));
     const firstKey = vi.mocked(airtimeApi.purchaseAirtime).mock.calls[0][0].idempotency_key;
     expect(firstKey).toEqual(expect.stringMatching(/\S+/));
 
     // Attempt 2 — exact same payload retry reuses firstKey
-    await user.click(screen.getByRole("button", { name: /Continue to Review/i }));
+    await user.click(screen.getByRole("button", { name: /Top up ₦/i }));
     await user.click(screen.getByRole("button", { name: /Pay ₦500/i }));
     await waitFor(() => expect(airtimeApi.purchaseAirtime).toHaveBeenCalledTimes(2));
     const secondKey = vi.mocked(airtimeApi.purchaseAirtime).mock.calls[1][0].idempotency_key;
@@ -242,7 +242,7 @@ describe("AirtimePurchaseForm (F16.1 & F16.4 & Integration Guide)", () => {
 
     // Attempt 3 — change amount to ₦1,000 rotates idempotency_key
     await user.click(screen.getByRole("button", { name: "₦1,000" }));
-    await user.click(screen.getByRole("button", { name: /Continue to Review/i }));
+    await user.click(screen.getByRole("button", { name: /Top up ₦/i }));
     await user.click(screen.getByRole("button", { name: /Pay ₦1,000/i }));
     await waitFor(() => expect(airtimeApi.purchaseAirtime).toHaveBeenCalledTimes(3));
     const thirdKey = vi.mocked(airtimeApi.purchaseAirtime).mock.calls[2][0].idempotency_key;

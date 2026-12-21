@@ -51,7 +51,7 @@ describe("DataView (F16)", () => {
       screen.getByRole("link", { name: "Back to Services" })
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Mobile Data/i })).toBeInTheDocument();
-    expect(screen.getByText("Choose a data bundle for your recipient.")).toBeInTheDocument();
+    expect(screen.getByText("Instant data bundles across all networks.")).toBeInTheDocument();
     expect(screen.getByTestId("data-purchase-card")).toBeInTheDocument();
     expect(screen.getByTestId("data-order-summary")).toBeInTheDocument();
 

@@ -18,6 +18,7 @@ import {
   Lock,
   Clock,
   ArrowRight,
+  X,
 } from "lucide-react";
 import {
   Form,
@@ -459,162 +460,191 @@ export function AirtimePurchaseForm({
 
   return (
     <div
-      className={cn("grid grid-cols-1 gap-8 lg:grid-cols-12 items-start", className)}
+      className={cn("space-y-4", className)}
       data-testid="airtime-purchase-card"
     >
-      {/* ============================================================ */}
-      {/* Left Column: Airtime Purchase Form (lg:col-span-7 xl:col-span-8) */}
-      {/* ============================================================ */}
-      <div className="space-y-8 lg:col-span-7 xl:col-span-8">
-        <Form {...form}>
-          <form onSubmit={handleValidateForConfirm} className="space-y-7" noValidate>
-            {rootError && (
-              <div className="flex items-start gap-2.5 rounded-[10px] border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
-                <AlertCircle className="mt-0.5 size-4 shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                <span>{rootError}</span>
+      <Form {...form}>
+        <form onSubmit={handleValidateForConfirm} className="space-y-4" noValidate>
+          {rootError && (
+            <div className="flex items-start gap-2.5 rounded-[12px] border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
+              <AlertCircle className="mt-0.5 size-4 shrink-0" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+              <span>{rootError}</span>
+            </div>
+          )}
+
+          {/* Card 1: Recipient Phone & Carrier + Wallet Balance Bar */}
+          <div className="rounded-[16px] border border-border bg-card p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Recipient
+              </span>
+              <div
+                className="flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs"
+                data-testid="airtime-order-summary"
+              >
+                <Wallet
+                  className="size-3.5 text-muted-foreground"
+                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+                />
+                <span className="text-muted-foreground">Balance:</span>
+                <span className="font-mono font-bold text-foreground tabular-nums">
+                  {formatCurrency(walletBalance, "NGN")}
+                </span>
               </div>
-            )}
-
-            {/* Section 1: Recipient Phone Number & Carrier */}
-            <div className="space-y-2">
-              <h2 className="text-sm font-bold text-foreground sm:text-base">
-                1. Recipient Phone Number & Carrier
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Select your network carrier and enter the recipient mobile number.
-              </p>
-
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem className="space-y-1.5 pt-1">
-                    <FormControl>
-                      {/* Combined Input Container */}
-                      <div className="flex items-center rounded-[10px] border border-border bg-card transition-all focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20">
-                        {/* Network Selector Dropdown */}
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              type="button"
-                              className="flex items-center gap-2.5 px-3.5 py-3 hover:bg-muted/40 transition-colors focus:outline-none rounded-l-[10px] shrink-0"
-                              aria-label={`Select network carrier. Currently selected: ${activeNetworkInfo.name}`}
-                            >
-                              <div className="size-5 shrink-0 flex items-center justify-center">
-                                <Image
-                                  src={activeNetworkInfo.logo}
-                                  alt={activeNetworkInfo.name}
-                                  width={20}
-                                  height={20}
-                                  className="size-4.5 object-contain"
-                                  unoptimized
-                                />
-                              </div>
-                              <span className="text-xs sm:text-sm font-bold text-foreground">
-                                {activeNetworkInfo.name}
-                              </span>
-                              <ChevronDown
-                                className="size-3.5 text-muted-foreground"
-                                strokeWidth={NAV_ICON_STROKE_WIDTH}
-                              />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="start"
-                            className="w-56 p-1.5 rounded-[10px] border-border bg-card shadow-lg"
-                          >
-                            {networks.map((net) => (
-                              <DropdownMenuItem
-                                key={net.id}
-                                onClick={() =>
-                                  form.setValue("network", net.id, {
-                                    shouldValidate: true,
-                                  })
-                                }
-                                className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-[8px] cursor-pointer text-xs sm:text-sm"
-                              >
-                                <div className="flex items-center gap-2.5">
-                                  <div className="size-5 shrink-0 flex items-center justify-center">
-                                    <Image
-                                      src={net.logo}
-                                      alt={net.name}
-                                      width={20}
-                                      height={20}
-                                      className="size-4.5 object-contain"
-                                      unoptimized
-                                    />
-                                  </div>
-                                  <span className="font-semibold text-foreground">
-                                    {net.name}
-                                  </span>
-                                </div>
-                                {selectedNetwork === net.id && (
-                                  <Check
-                                    className="size-4 text-primary"
-                                    strokeWidth={NAV_ICON_STROKE_WIDTH}
-                                  />
-                                )}
-                              </DropdownMenuItem>
-                            ))}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-
-                        {/* Subtle Vertical Divider */}
-                        <div className="h-6 w-px bg-border shrink-0" aria-hidden="true" />
-
-                        {/* Recipient Phone Input */}
-                        <input
-                          {...field}
-                          type="tel"
-                          inputMode="numeric"
-                          placeholder="08012345678"
-                          maxLength={11}
-                          className="w-full bg-transparent px-3.5 py-3 text-xs sm:text-sm font-mono text-foreground placeholder:text-muted-foreground focus:outline-none rounded-r-[10px]"
-                        />
-                      </div>
-                    </FormControl>
-                    <FormMessage className="text-xs" />
-                  </FormItem>
-                )}
-              />
             </div>
 
-            {/* Section 2: Select Amount */}
-            <div className="space-y-2 pt-1">
-              <h2 className="text-sm font-bold text-foreground sm:text-base">
-                2. Select Amount
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Choose a quick amount or enter a custom amount.
-              </p>
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem className="space-y-1.5">
+                  <FormControl>
+                    <div className="flex items-center rounded-[12px] border border-border bg-background transition-all focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20">
+                      {/* Network Selector Dropdown */}
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            className="flex items-center gap-2 px-3 py-3 hover:bg-muted/40 transition-colors focus:outline-none rounded-l-[12px] shrink-0"
+                            aria-label={`Select network carrier. Currently selected: ${activeNetworkInfo.name}`}
+                          >
+                            <div className="size-5 shrink-0 flex items-center justify-center">
+                              <Image
+                                src={activeNetworkInfo.logo}
+                                alt={activeNetworkInfo.name}
+                                width={20}
+                                height={20}
+                                className="size-4.5 object-contain"
+                                unoptimized
+                              />
+                            </div>
+                            <span className="text-xs sm:text-sm font-bold text-foreground">
+                              {activeNetworkInfo.name}
+                            </span>
+                            <ChevronDown
+                              className="size-3.5 text-muted-foreground"
+                              strokeWidth={NAV_ICON_STROKE_WIDTH}
+                            />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="start"
+                          className="w-56 p-1.5 rounded-[10px] border-border bg-card shadow-lg"
+                        >
+                          {networks.map((net) => (
+                            <DropdownMenuItem
+                              key={net.id}
+                              onClick={() =>
+                                form.setValue("network", net.id, {
+                                  shouldValidate: true,
+                                })
+                              }
+                              className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-[8px] cursor-pointer text-xs sm:text-sm"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <div className="size-5 shrink-0 flex items-center justify-center">
+                                  <Image
+                                    src={net.logo}
+                                    alt={net.name}
+                                    width={20}
+                                    height={20}
+                                    className="size-4.5 object-contain"
+                                    unoptimized
+                                  />
+                                </div>
+                                <span className="font-semibold text-foreground">
+                                  {net.name}
+                                </span>
+                              </div>
+                              {selectedNetwork === net.id && (
+                                <Check
+                                  className="size-4 text-primary"
+                                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+                                />
+                              )}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
 
-              {/* 3-Column Preset Amount Grid */}
-              <div className="grid grid-cols-3 gap-3 pt-1">
-                {QUICK_AIRTIME_AMOUNTS.map((amt) => {
-                  const isSelected = enteredAmount === amt;
-                  return (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => handleSelectPreset(amt)}
-                      className={cn(
-                        "choice-surface h-12 rounded-xl border text-xs font-bold focus:outline-none sm:text-sm",
-                        isSelected
-                          ? "border-primary bg-primary/[0.06] text-primary-text"
-                          : "border-border bg-card text-foreground hover:border-primary/30"
+                      <div className="h-6 w-px bg-border shrink-0" aria-hidden="true" />
+
+                      {/* Recipient Phone Input */}
+                      <input
+                        {...field}
+                        type="tel"
+                        inputMode="numeric"
+                        placeholder="08012345678"
+                        maxLength={11}
+                        className="w-full min-w-0 bg-transparent px-3 py-3 text-sm font-mono font-medium text-foreground placeholder:text-muted-foreground focus:outline-none"
+                      />
+
+                      {enteredPhone.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            form.setValue("phone", "", { shouldValidate: true })
+                          }
+                          aria-label="Clear phone number"
+                          className="mr-2 flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                        >
+                          <X className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+                        </button>
                       )}
-                      aria-pressed={isSelected}
-                    >
-                      ₦{amt.toLocaleString()}
-                    </button>
-                  );
-                })}
-              </div>
+                    </div>
+                  </FormControl>
+                  <FormMessage className="text-xs" />
+                </FormItem>
+              )}
+            />
 
-              {/* Custom Amount Input */}
-              <div className="space-y-1 pt-2">
-                <div className="relative flex items-center rounded-[10px] border border-border bg-card transition-all focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20">
-                  <div className="pointer-events-none flex items-center pl-4 text-xs sm:text-sm font-bold text-muted-foreground">
+            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+              <span>{activeNetworkInfo.fullName}</span>
+              <span>Instant top-up · ₦0.00 fee</span>
+            </div>
+          </div>
+
+          {/* Card 2: Top up Airtime Grid + Inline Amount & Pay Bar */}
+          <div className="rounded-[16px] border border-border bg-card p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-foreground sm:text-base">
+                Top up Airtime
+              </h2>
+              <span className="text-[11px] text-muted-foreground">
+                Min ₦100 · Max ₦50,000
+              </span>
+            </div>
+
+            {/* 3-Column Preset Amount Grid */}
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+              {QUICK_AIRTIME_AMOUNTS.map((amt) => {
+                const isSelected = enteredAmount === amt;
+                return (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => handleSelectPreset(amt)}
+                    className={cn(
+                      "choice-surface flex flex-col items-center justify-center rounded-[12px] border py-3 px-2 focus:outline-none transition-all",
+                      isSelected
+                        ? "border-primary bg-primary/[0.06] text-primary-text ring-1 ring-primary/20"
+                        : "border-border bg-background/60 text-foreground hover:border-primary/30 hover:bg-card"
+                    )}
+                    aria-pressed={isSelected}
+                  >
+                    <span className="text-sm font-bold tabular-nums sm:text-base">
+                      ₦{amt.toLocaleString()}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Inline Custom Amount & Pay Action Row */}
+            <div className="pt-2 border-t border-border/60 space-y-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <div className="relative flex flex-1 items-center rounded-[12px] border border-border bg-background transition-all focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20">
+                  <div className="pointer-events-none flex items-center pl-3.5 text-sm font-bold text-muted-foreground">
                     ₦
                   </div>
                   <input
@@ -622,172 +652,101 @@ export function AirtimePurchaseForm({
                     inputMode="numeric"
                     min={100}
                     max={50000}
-                    placeholder="500"
+                    placeholder="Enter amount (100 - 50,000)"
                     value={customAmountInput}
                     onChange={handleCustomAmountChange}
-                    className="w-full bg-transparent py-3 pl-2.5 pr-4 text-xs sm:text-sm font-bold text-foreground placeholder:text-muted-foreground focus:outline-none"
+                    className="w-full bg-transparent py-3 pl-2 pr-3.5 text-sm font-mono font-bold text-foreground placeholder:font-sans placeholder:font-normal placeholder:text-muted-foreground focus:outline-none"
                     aria-label="Custom airtime amount"
                   />
                 </div>
-                <div className="flex justify-end pr-1">
-                  <span className="text-[11px] text-muted-foreground">
-                    Min: ₦100 | Max: ₦50,000
+
+                <Button
+                  type="submit"
+                  disabled={!isBalanceSufficient || !isFormValid}
+                  className="h-11.5 sm:h-12 sm:min-w-[168px] rounded-[12px] bg-primary px-5 text-primary-foreground font-semibold text-sm shadow-none hover:bg-primary-hover transition-colors disabled:opacity-50"
+                >
+                  <span>Top up {formatCurrency(enteredAmount * 100, "NGN")}</span>
+                  <ArrowRight
+                    className="size-4"
+                    strokeWidth={NAV_ICON_STROKE_WIDTH}
+                    aria-hidden="true"
+                  />
+                </Button>
+              </div>
+
+              {form.formState.errors.amount && (
+                <p className="text-xs font-medium text-destructive">
+                  {form.formState.errors.amount.message}
+                </p>
+              )}
+
+              {/* Compact Exact-Value Summary Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-muted/30 px-3 py-2 text-xs">
+                <div className="flex items-center gap-3 text-muted-foreground">
+                  <span>
+                    Face Value:{" "}
+                    <strong
+                      className="font-mono text-foreground"
+                      data-testid="summary-airtime-amount"
+                    >
+                      {formatCurrency(enteredAmount * 100, "NGN")}
+                    </strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Total:{" "}
+                    <strong
+                      className="font-mono text-foreground"
+                      data-testid="summary-total-amount"
+                    >
+                      {formatCurrency(enteredAmount * 100, "NGN")}
+                    </strong>
                   </span>
                 </div>
-                {form.formState.errors.amount && (
-                  <p className="text-xs font-medium text-destructive">
-                    {form.formState.errors.amount.message}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Section 3: Continue to Review Action */}
-            <Button
-              type="submit"
-              disabled={!isBalanceSufficient || !isFormValid}
-              className="mt-6 h-12 w-full rounded-lg bg-primary text-primary-foreground font-semibold text-xs sm:text-sm shadow-none hover:bg-primary-hover transition-colors disabled:opacity-50"
-            >
-              <span>Continue to Review</span>
-              <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
-            </Button>
-          </form>
-        </Form>
-      </div>
-
-      {/* ============================================================ */}
-      {/* Right Column: Order Summary Panel (lg:col-span-5 xl:col-span-4) */}
-      {/* ============================================================ */}
-      <div className="lg:col-span-5 xl:col-span-4">
-        <div
-          className="rounded-[16px] border border-border bg-card p-6 shadow-none space-y-6"
-          data-testid="airtime-order-summary"
-        >
-          <h3 className="text-sm font-bold text-foreground sm:text-base">
-            Order Summary
-          </h3>
-
-          {/* A. Selected Network Card */}
-          <div className="flex items-center gap-3.5 rounded-[12px] border border-border/70 bg-muted/20 p-3.5">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-[8px] border border-border/50 bg-white p-1.5 shadow-2xs">
-              <Image
-                src={activeNetworkInfo.logo}
-                alt={activeNetworkInfo.fullName}
-                width={36}
-                height={36}
-                className="size-8 object-contain"
-                unoptimized
-              />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-xs sm:text-sm font-bold text-foreground truncate">
-                {activeNetworkInfo.fullName}
-              </h4>
-              <p className="text-[11px] text-muted-foreground">Airtime</p>
-            </div>
-          </div>
-
-          {/* B. Purchase Information Rows */}
-          <div className="space-y-3 text-xs sm:text-sm">
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Recipient</span>
-              <span className="font-mono font-medium text-foreground">
-                {enteredPhone.trim() ? enteredPhone : "—"}
-              </span>
-            </div>
-
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Airtime Amount</span>
-              <span
-                className="font-mono font-medium text-foreground"
-                data-testid="summary-airtime-amount"
-              >
-                {formatCurrency(enteredAmount * 100, "NGN")}
-              </span>
-            </div>
-
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Service Fee</span>
-              <span className="font-mono font-medium text-foreground">₦0.00</span>
-            </div>
-
-            <div className="border-t border-border/80 pt-3 flex justify-between items-center">
-              <span className="text-xs sm:text-sm font-bold text-foreground">
-                Total
-              </span>
-              <span
-                className="font-mono text-sm sm:text-base font-bold text-foreground"
-                data-testid="summary-total-amount"
-              >
-                {formatCurrency(enteredAmount * 100, "NGN")}
-              </span>
-            </div>
-          </div>
-
-          {/* C. Wallet Balance Component */}
-          <div className="flex items-center justify-between rounded-[12px] border border-border/70 bg-muted/20 p-3.5">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-muted-foreground">
-                <Wallet className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-semibold text-muted-foreground block leading-tight">
-                  Wallet Balance
-                </span>
-                <span className="font-mono text-xs font-bold text-foreground">
-                  {formatCurrency(walletBalance, "NGN")}
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  After:{" "}
+                  <strong
+                    className={cn(
+                      isBalanceSufficient ? "text-foreground" : "text-destructive"
+                    )}
+                  >
+                    {isBalanceSufficient
+                      ? formatCurrency(
+                          Math.max(0, walletBalance - finalChargeMinor),
+                          "NGN"
+                        )
+                      : "₦0.00"}
+                  </strong>
                 </span>
               </div>
-            </div>
 
-            <div className="text-right">
-              <span className="text-[10px] uppercase font-semibold text-muted-foreground block leading-tight">
-                After purchase
-              </span>
-              <span
-                className={cn(
-                  "font-mono text-xs font-bold",
-                  isBalanceSufficient
-                    ? "text-foreground"
-                    : "text-destructive"
-                )}
-              >
-                {isBalanceSufficient
-                  ? formatCurrency(Math.max(0, walletBalance - finalChargeMinor), "NGN")
-                  : "₦0.00"}
-              </span>
+              {/* Insufficient Balance Alert */}
+              {!isBalanceSufficient && (
+                <div className="flex items-center justify-between rounded-[10px] border border-rose-500/20 bg-rose-500/5 px-3.5 py-2.5 text-xs">
+                  <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400">
+                    <AlertCircle
+                      className="size-4 shrink-0"
+                      strokeWidth={NAV_ICON_STROKE_WIDTH}
+                    />
+                    <span className="font-medium">Insufficient balance</span>
+                  </div>
+                  <Link
+                    href={ROUTES.WALLET}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary-text hover:underline"
+                  >
+                    <span>Add Money</span>
+                    <ArrowRight
+                      className="size-3.5"
+                      strokeWidth={NAV_ICON_STROKE_WIDTH}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
-
-          {/* D. Insufficient Balance Notification */}
-          {!isBalanceSufficient ? (
-            <div className="flex items-center justify-between rounded-[10px] border border-rose-500/20 bg-rose-500/5 px-3.5 py-2.5 text-xs">
-              <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400">
-                <AlertCircle
-                  className="size-4 shrink-0"
-                  strokeWidth={NAV_ICON_STROKE_WIDTH}
-                />
-                <span className="font-medium">Insufficient balance</span>
-              </div>
-              <Link
-                href={ROUTES.WALLET}
-                className="inline-flex items-center gap-1 text-xs font-bold text-primary-text hover:underline"
-              >
-                <span>Add Money</span>
-                <ArrowRight className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
-              </Link>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 rounded-[10px] border border-emerald-500/20 bg-emerald-500/5 px-3.5 py-2.5 text-xs text-emerald-700 dark:text-emerald-400">
-              <CheckCircle2
-                className="size-4 shrink-0"
-                strokeWidth={NAV_ICON_STROKE_WIDTH}
-              />
-              <span className="font-medium">Available balance covers this order</span>
-            </div>
-          )}
-        </div>
-      </div>
+        </form>
+      </Form>
 
       {/* Confirmation Dialog Step */}
       <ConfirmDialog

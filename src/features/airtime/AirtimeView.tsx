@@ -41,13 +41,12 @@ export function AirtimeView({ className }: AirtimeViewProps) {
   }, []);
 
   const handleOrderCompleted = (order: AirtimeOrderResult) => {
-    // Deduct from wallet balance locally
     setWalletBalance((prev) => Math.max(0, prev - order.final_amount * 100));
   };
 
   if (isUnavailable) {
     return (
-      <div className={cn("space-y-6 sm:space-y-8", className)} data-testid="airtime-view">
+      <div className={cn("mx-auto w-full max-w-xl space-y-5", className)} data-testid="airtime-view">
         <ServiceUnavailable
           headline={unavailableInfo?.headline}
           message={unavailableInfo?.message}
@@ -59,16 +58,14 @@ export function AirtimeView({ className }: AirtimeViewProps) {
   }
 
   return (
-    <div className={cn("space-y-6 sm:space-y-8", className)} data-testid="airtime-view">
-      {/* 1. Standardised Subpage Header */}
+    <div className={cn("mx-auto w-full max-w-xl space-y-5", className)} data-testid="airtime-view">
       <SubpageHeader
         title="Airtime"
-        description="Buy airtime for any supported network."
+        description="Instant airtime top-up across all networks."
         fallbackHref={ROUTES.SERVICES}
         backLabel="Back to Services"
       />
 
-      {/* 2. Main 2-Column Content Area */}
       <AirtimePurchaseForm
         walletBalance={walletBalance}
         onOrderCompleted={handleOrderCompleted}

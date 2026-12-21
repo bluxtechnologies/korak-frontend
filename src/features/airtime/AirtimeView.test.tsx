@@ -41,7 +41,7 @@ describe("AirtimeView (F16)", () => {
       screen.getByRole("link", { name: "Back to Services" })
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Airtime" })).toBeInTheDocument();
-    expect(screen.getByText("Buy airtime for any supported network.")).toBeInTheDocument();
+    expect(screen.getByText("Instant airtime top-up across all networks.")).toBeInTheDocument();
 
     expect(screen.getByTestId("airtime-purchase-card")).toBeInTheDocument();
     expect(screen.getByTestId("airtime-order-summary")).toBeInTheDocument();

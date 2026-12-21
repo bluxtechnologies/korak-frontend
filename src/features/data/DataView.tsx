@@ -8,17 +8,12 @@ import { cn } from "@/lib/utils";
 import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import { useServiceAvailability } from "@/features/services";
 import { DataPurchaseForm } from "./DataPurchaseForm";
-import { DataOrderSummary } from "./DataOrderSummary";
-import {
-  type DataOrderResult,
-  type DataBundlePlan,
-} from "./api";
+import { type DataOrderResult } from "./api";
 import {
   getOverviewData,
   type OverviewData,
   MOCK_OVERVIEW_DATA,
 } from "@/features/overview/api";
-import { TELECOM_NETWORKS, type NetworkInfo } from "@/features/airtime/api";
 
 export interface DataViewProps {
   className?: string;
@@ -37,15 +32,6 @@ export function DataView({ className }: DataViewProps) {
     message:
       "Mobile data bundles are currently undergoing scheduled maintenance. Please check back shortly.",
   });
-
-  // Sync state between form and summary
-  const [selectedNetwork, setSelectedNetwork] = React.useState<NetworkInfo>(
-    TELECOM_NETWORKS[0]
-  );
-  const [selectedPlan, setSelectedPlan] = React.useState<DataBundlePlan | undefined>(
-    undefined
-  );
-  const [recipientPhone, setRecipientPhone] = React.useState<string>("");
 
   React.useEffect(() => {
     getOverviewData()
@@ -79,41 +65,24 @@ export function DataView({ className }: DataViewProps) {
   }
 
   return (
-    <div className={cn("space-y-6 sm:space-y-8", className)} data-testid="data-view">
+    <div
+      className={cn("mx-auto w-full max-w-xl space-y-5", className)}
+      data-testid="data-view"
+    >
       {/* 1. Standardised Subpage Header */}
       <SubpageHeader
         title="Mobile Data"
-        description="Choose a data bundle for your recipient."
+        description="Instant data bundles across all networks."
         fallbackHref={ROUTES.SERVICES}
         backLabel="Back to Services"
       />
 
-      {/* Main 2-Column Interface (Reference 1) */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
-        {/* Left Column: Purchase Form */}
-        <div className="lg:col-span-7 xl:col-span-8">
-          <DataPurchaseForm
-            walletBalance={walletBalance}
-            onOrderCompleted={handleOrderCompleted}
-            onServiceUnavailable={handleApiError}
-            onSelectionChange={({ network, plan, phone }) => {
-              setSelectedNetwork(network);
-              setSelectedPlan(plan);
-              setRecipientPhone(phone);
-            }}
-          />
-        </div>
-
-        {/* Right Column: Order Summary Panel */}
-        <div className="lg:col-span-5 xl:col-span-4">
-          <DataOrderSummary
-            network={selectedNetwork}
-            plan={selectedPlan}
-            recipientPhone={recipientPhone}
-            walletBalance={walletBalance}
-          />
-        </div>
-      </div>
+      {/* 2. Single-Column App-Like Purchase Card */}
+      <DataPurchaseForm
+        walletBalance={walletBalance}
+        onOrderCompleted={handleOrderCompleted}
+        onServiceUnavailable={handleApiError}
+      />
     </div>
   );
 }
