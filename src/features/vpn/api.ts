@@ -3,10 +3,206 @@
  * Adheres to docs/14-wallet-and-payments.md, docs/06-api-standards.md,
  * and docs/09-frontend-standards.md.
  */
-import { api } from "@/lib/api";
+import { api, apiClient } from "@/lib/api";
 import { unwrapApiResponse } from "@/lib/api/errors";
 import { isMockModeEnabled } from "@/lib/api/mock-mode";
-import type { ApiResponse } from "@/lib/api/types";
+import type { ApiResponse, PaginationMeta } from "@/lib/api/types";
+
+// ==========================================
+// VPN Plans, Orders & Audited Reveal API (korak-api v1)
+// ==========================================
+
+export type VpnFulfillmentType = "provider" | "stock";
+
+export type VpnOrderStatus =
+  | "pending"
+  | "active"
+  | "renewed"
+  | "expired"
+  | "failed"
+  | "cancelled"
+  | "refunded";
+
+export interface VpnPlan {
+  id: string;
+  name: string;
+  slug: string;
+  brand: string;
+  duration_label: string;
+  duration_months: number | null;
+  fulfillment_type: VpnFulfillmentType;
+  price_kobo: number;
+  price_ngn: string;
+  description: string | null;
+  features: string[];
+  in_stock: boolean;
+  available_stock: number | null;
+  is_active: boolean;
+}
+
+export interface VpnOrder {
+  id: string;
+  reference: string;
+  status: VpnOrderStatus;
+  fulfillment_type: VpnFulfillmentType;
+  delivery_email: string | null;
+  amount_kobo: number;
+  amount_ngn: string;
+  refunded_amount_kobo: number;
+  currency: string;
+  has_deliverables: boolean;
+  is_revealed: boolean;
+  reveal_count: number;
+  revealed_at: string | null;
+  failure_reason: string | null;
+  plan?: Pick<VpnPlan, "id" | "name" | "slug" | "brand" | "duration_label">;
+  completed_at: string | null;
+  refunded_at: string | null;
+  created_at: string;
+}
+
+export interface VpnDeliverables {
+  delivery_method: "credentials" | "email";
+  email?: string;
+  username?: string;
+  password?: string;
+  activation_code?: string;
+  license_key?: string;
+  notes?: string;
+}
+
+export interface VpnRevealResponse {
+  reference: string;
+  status: VpnOrderStatus | string;
+  deliverables: VpnDeliverables;
+  reveal_count: number;
+}
+
+export interface VpnOrdersListResponse {
+  data: VpnOrder[];
+  meta?: PaginationMeta;
+}
+
+export interface PurchaseVpnOrderPayload {
+  plan_id: string;
+  email?: string;
+  idempotency_key?: string;
+}
+
+export function generateVpnIdempotencyKey(): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return `vpn-${crypto.randomUUID()}`;
+  }
+  return `vpn-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * List all active VPN plans (provider & encrypted stock).
+ * GET /api/v1/vpn/plans
+ */
+export async function getVpnPlans(brand?: string): Promise<VpnPlan[]> {
+  const { data } = await apiClient.get<{ data: VpnPlan[] }>("/api/v1/vpn/plans", {
+    params: brand ? { brand } : undefined,
+  });
+  return Array.isArray(data?.data) ? data.data : [];
+}
+
+/**
+ * Purchase a VPN plan (debits NGN wallet).
+ * POST /api/v1/vpn/orders
+ */
+export async function purchaseVpn(
+  payload: PurchaseVpnOrderPayload
+): Promise<VpnOrder> {
+  const idempotencyKey = payload.idempotency_key || generateVpnIdempotencyKey();
+  const body: PurchaseVpnOrderPayload = {
+    plan_id: payload.plan_id,
+    idempotency_key: idempotencyKey,
+    ...(payload.email?.trim() ? { email: payload.email.trim() } : {}),
+  };
+
+  const { data } = await apiClient.post<{ data: VpnOrder }>(
+    "/api/v1/vpn/orders",
+    body,
+    {
+      headers: {
+        "Idempotency-Key": idempotencyKey,
+      },
+    }
+  );
+  return data.data;
+}
+
+/**
+ * List authenticated customer's VPN orders (deliverables always omitted/masked).
+ * GET /api/v1/vpn/orders
+ */
+export async function getVpnOrders(
+  perPage = 15,
+  page = 1
+): Promise<VpnOrdersListResponse> {
+  const { data } = await apiClient.get<VpnOrdersListResponse>(
+    "/api/v1/vpn/orders",
+    {
+      params: { per_page: perPage, page },
+    }
+  );
+  return {
+    data: Array.isArray(data?.data) ? data.data : [],
+    meta: data?.meta,
+  };
+}
+
+/**
+ * Fetch a single VPN order by reference (deliverables always omitted/masked).
+ * GET /api/v1/vpn/orders/{reference}
+ */
+export async function getVpnOrder(reference: string): Promise<VpnOrder> {
+  const { data } = await apiClient.get<{ data: VpnOrder }>(
+    `/api/v1/vpn/orders/${encodeURIComponent(reference)}`
+  );
+  return data.data;
+}
+
+/**
+ * Explicitly reveal decrypted credentials or email delivery confirmation
+ * and log an audit trail on the backend.
+ * POST /api/v1/vpn/orders/{reference}/reveal
+ */
+export async function revealVpnDeliverables(
+  reference: string
+): Promise<VpnRevealResponse> {
+  const { data } = await apiClient.post<{ data: VpnRevealResponse }>(
+    `/api/v1/vpn/orders/${encodeURIComponent(reference)}/reveal`
+  );
+  return data.data;
+}
+
+export function formatVpnBrand(brand: string): string {
+  const normalized = brand.trim().toLowerCase();
+  const brandMap: Record<string, string> = {
+    purevpn: "PureVPN",
+    expressvpn: "ExpressVPN",
+    surfshark: "Surfshark",
+    nordvpn: "NordVPN",
+    cyberghost: "CyberGhost",
+    protonvpn: "Proton VPN",
+    mullvad: "Mullvad",
+    pia: "PIA VPN",
+    windscribe: "Windscribe",
+  };
+  if (brandMap[normalized]) {
+    return brandMap[normalized];
+  }
+  return brand
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
 
 export interface VpnServerNode {
   id: string;

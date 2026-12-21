@@ -3,31 +3,69 @@ import { describe, expect, it, vi } from "vitest";
 import VpnLogsPage, { metadata } from "./page";
 import * as vpnApi from "@/features/vpn/api";
 
-vi.mock("next/server", () => ({
-  connection: vi.fn().mockResolvedValue(undefined),
-}));
+vi.mock("@/features/services", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/features/services")>();
+  return {
+    ...actual,
+    fetchServiceStatus: vi.fn().mockResolvedValue({
+      code: "vpn",
+      name: "VPN Subscriptions",
+      is_active: true,
+    }),
+  };
+});
 
 vi.mock("@/features/vpn/api", async (importOriginal) => {
   const actual = await importOriginal<typeof vpnApi>();
   return {
     ...actual,
-    getVpnNodes: vi.fn().mockResolvedValue(actual.VPN_SERVER_NODES),
-    getActiveVpnSubscription: vi.fn().mockResolvedValue(actual.MOCK_ACTIVE_VPN_SUBSCRIPTION),
-    getVpnSessionLogs: vi.fn().mockResolvedValue(actual.MOCK_VPN_SESSION_LOGS),
+    getVpnPlans: vi.fn().mockResolvedValue([]),
+    getVpnOrders: vi.fn().mockResolvedValue({
+      data: [
+        {
+          id: "01JMCZ99F22R33E893P14E0Y2D",
+          reference: "VPN-A1B2C3D4E5F6",
+          status: "active",
+          fulfillment_type: "stock",
+          delivery_email: "customer@example.com",
+          amount_kobo: 750000,
+          amount_ngn: "7500.00",
+          refunded_amount_kobo: 0,
+          currency: "NGN",
+          has_deliverables: true,
+          is_revealed: false,
+          reveal_count: 0,
+          revealed_at: null,
+          failure_reason: null,
+          plan: {
+            id: "01JMCZ88E11R33E893P14D9X1C",
+            name: "Surfshark 1 Month",
+            slug: "surfshark-1-month-stock",
+            brand: "surfshark",
+            duration_label: "1 Month",
+          },
+          completed_at: "2026-12-21T20:00:00+00:00",
+          refunded_at: null,
+          created_at: "2026-12-21T20:00:00+00:00",
+        },
+      ],
+    }),
   };
 });
 
-describe("VpnLogsPage (Phase 4)", () => {
+describe("VpnLogsPage", () => {
   it("defines correct page metadata", () => {
-    expect(metadata.title).toBe("VPN Session Logs & Audit | Korak Digitals");
-    expect(metadata.description).toContain("Review connection sessions");
+    expect(metadata.title).toBe("My VPN Orders | Korak Digitals");
+    expect(metadata.description).toContain("encrypted credentials");
   });
 
-  it("renders VPN session logs view", async () => {
-    const el = await VpnLogsPage();
-    render(el);
+  it("renders My Orders tab and customer VPN orders", async () => {
+    render(<VpnLogsPage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: /Dedicated VPN Service/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Export Audit Logs/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "VPN Subscriptions" })
+    ).toBeInTheDocument();
+    expect(await screen.findByText("Surfshark 1 Month")).toBeInTheDocument();
+    expect(screen.getByText("Tap to reveal")).toBeInTheDocument();
   });
 });
