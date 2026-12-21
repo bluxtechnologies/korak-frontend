@@ -3,119 +3,153 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  Smartphone,
-  Wifi,
-  Hash,
-  Shield,
-  Users,
-  Sparkles,
-  Wallet,
+  Gift,
+  Headphones,
+  MessageSquareText,
   Package,
-  ArrowRight,
-  ShieldCheck,
+  ReceiptText,
+  Search,
+  Shield,
+  Smartphone,
+  Sparkles,
+  Users,
+  Wallet,
+  Wifi,
+  type LucideIcon,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
-import { Badge } from "@/components/ui/badge";
-import { ROUTES } from "@/config/navigation";
+import { Input } from "@/components/ui/input";
+import { RippleSpans, useRipple } from "@/components/ui/ripple";
+import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
+import { MOTION_VARIANTS } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 import { fetchAllServicesStatus } from "./api";
 
-interface ServiceCatalogItem {
+export interface AppServiceItem {
   id: string;
   serviceCode?: string;
   title: string;
-  category: string;
-  description: string;
   href: string;
-  icon: typeof Smartphone;
-  badgeText?: string;
+  icon: LucideIcon;
+  keywords?: string;
 }
 
-const ALL_SERVICES: ServiceCatalogItem[] = [
+interface AppServiceSection {
+  id: string;
+  label: string;
+  items: AppServiceItem[];
+}
+
+const SERVICE_SECTIONS: AppServiceSection[] = [
   {
-    id: "airtime",
-    serviceCode: "airtime",
-    title: "Airtime Recharge",
-    category: "Telecom VTU",
-    description:
-      "Instant automated airtime top-up for MTN, Airtel, Glo, and 9mobile with up to 3% cashback.",
-    href: ROUTES.AIRTIME,
-    icon: Smartphone,
-    badgeText: "Instant",
+    id: "telecom",
+    label: "Telecom & Connectivity",
+    items: [
+      {
+        id: "airtime",
+        serviceCode: "airtime",
+        title: "Airtime",
+        href: ROUTES.AIRTIME,
+        icon: Smartphone,
+        keywords: "recharge topup mtn airtel glo 9mobile",
+      },
+      {
+        id: "data",
+        serviceCode: "data",
+        title: "Data",
+        href: ROUTES.DATA,
+        icon: Wifi,
+        keywords: "bundles internet sme gifting",
+      },
+      {
+        id: "numbers",
+        serviceCode: "sms",
+        title: "Virtual Numbers",
+        href: ROUTES.VIRTUAL_NUMBERS,
+        icon: MessageSquareText,
+        keywords: "sms otp verification whatsapp telegram",
+      },
+      {
+        id: "vpn",
+        title: "VPN",
+        href: ROUTES.VPN,
+        icon: Shield,
+        keywords: "wireguard openvpn privacy tunnel",
+      },
+    ],
   },
   {
-    id: "data",
-    serviceCode: "data",
-    title: "Data Bundles",
-    category: "Telecom SME",
-    description:
-      "Affordable SME, corporate gifting, and direct data bundles with instant SIM loading.",
-    href: ROUTES.DATA,
-    icon: Wifi,
-    badgeText: "Best Value",
+    id: "marketplace",
+    label: "Social & Marketplace",
+    items: [
+      {
+        id: "social-buy",
+        title: "Buy Accounts",
+        href: ROUTES.SOCIAL_MEDIA_BUY,
+        icon: Users,
+        keywords: "instagram tiktok twitter youtube verified",
+      },
+      {
+        id: "social-boost",
+        title: "Social Boost",
+        href: ROUTES.SOCIAL_MEDIA_BOOST,
+        icon: Sparkles,
+        keywords: "followers likes views engagement",
+      },
+      {
+        id: "gift-cards",
+        title: "Gift Cards",
+        href: ROUTES.SERVICES,
+        icon: Gift,
+        keywords: "vouchers cards redeem",
+      },
+    ],
   },
   {
-    id: "numbers",
-    serviceCode: "sms",
-    title: "Virtual Numbers & OTP",
-    category: "Verification",
-    description:
-      "One-time SMS activation numbers and long-term rental lines for WhatsApp, Telegram, and Google.",
-    href: ROUTES.NUMBERS,
-    icon: Hash,
-    badgeText: "Automated",
-  },
-  {
-    id: "vpn",
-    title: "WireGuard & OpenVPN",
-    category: "Privacy & Tunnel",
-    description:
-      "Encrypted, dedicated egress gateways with WireGuard config files and QR mobile setup.",
-    href: ROUTES.VPN,
-    icon: Shield,
-    badgeText: "Dedicated",
-  },
-  {
-    id: "social-buy",
-    title: "Buy Verified Accounts",
-    category: "Social Marketplace",
-    description:
-      "Acquire organic, aged creator accounts on Instagram, X, TikTok, and YouTube with audited credential transfer.",
-    href: ROUTES.SOCIAL_MEDIA_BUY,
-    icon: Users,
-    badgeText: "Escrow Protected",
-  },
-  {
-    id: "social-boost",
-    title: "Social Growth & Boosting",
-    category: "Social Engagement",
-    description:
-      "High-retention followers, post likes, video views, and impressions with gradual drip-feed options.",
-    href: ROUTES.SOCIAL_MEDIA_BOOST,
-    icon: Sparkles,
-    badgeText: "High Retention",
-  },
-  {
-    id: "wallet",
-    title: "Wallet Management",
-    category: "Fintech",
-    description:
-      "View real-time balance, statement ledgers, currency conversions, and automated audit trails.",
-    href: ROUTES.WALLET,
-    icon: Wallet,
-  },
-  {
-    id: "orders",
-    title: "Orders & Receipts",
-    category: "History",
-    description:
-      "Access official digital receipts, delivered verification codes, and unmasked credentials.",
-    href: ROUTES.ORDERS,
-    icon: Package,
+    id: "account",
+    label: "Account & Finance",
+    items: [
+      {
+        id: "wallet",
+        title: "Wallet",
+        href: ROUTES.WALLET,
+        icon: Wallet,
+        keywords: "balance fund deposit bank account",
+      },
+      {
+        id: "orders",
+        title: "Orders",
+        href: ROUTES.ORDERS,
+        icon: Package,
+        keywords: "purchases receipts history",
+      },
+      {
+        id: "transactions",
+        title: "Transactions",
+        href: ROUTES.TRANSACTIONS,
+        icon: ReceiptText,
+        keywords: "ledger statement payments",
+      },
+      {
+        id: "support",
+        title: "Support",
+        href: ROUTES.SUPPORT,
+        icon: Headphones,
+        keywords: "help ticket customer care",
+      },
+    ],
   },
 ];
 
+/**
+ * App-inspired Services Catalog (/services).
+ * Matches the Quick Actions icon tile aesthetic (butter/crimson-tinted rounded icon box,
+ * touch ripple, subtle hover/tap motion, and concise label underneath).
+ */
 export function ServicesCatalogView() {
   const [inactiveCodes, setInactiveCodes] = React.useState<Record<string, boolean>>({});
+  const [searchQuery, setSearchQuery] = React.useState("");
 
   React.useEffect(() => {
     let ignore = false;
@@ -138,85 +172,141 @@ export function ServicesCatalogView() {
     };
   }, []);
 
+  const filteredSections = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return SERVICE_SECTIONS;
+
+    return SERVICE_SECTIONS.map((section) => ({
+      ...section,
+      items: section.items.filter((item) => {
+        const hay = `${item.title} ${section.label} ${item.keywords ?? ""}`.toLowerCase();
+        return hay.includes(q);
+      }),
+    })).filter((section) => section.items.length > 0);
+  }, [searchQuery]);
+
   return (
-    <>
+    <div className="mx-auto w-full max-w-3xl space-y-6" data-testid="services-catalog-view">
       <SubpageHeader
-        title="Services Catalog"
-        description="Comprehensive directory of telecom, privacy, verification, and digital social services."
+        title="Services"
+        description="Tap any service to get started."
         fallbackHref={ROUTES.OVERVIEW}
         backLabel="Back to Home"
       />
 
-      <div className="mt-6 space-y-6">
-        {/* Trust Banner */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-          <div className="flex items-center gap-2.5">
-            <ShieldCheck className="size-5 text-primary" />
-            <div>
-              <h3 className="text-xs font-bold text-foreground">
-                Automated Infrastructure & Escrow Protection
-              </h3>
-              <p className="text-[11px] text-muted-foreground">
-                All transactions are processed through authenticated APIs with instant wallet debits and automatic refunds on provider timeout.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Services Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {ALL_SERVICES.map((srv) => {
-            const Icon = srv.icon;
-            const isOffline = Boolean(srv.serviceCode && inactiveCodes[srv.serviceCode]);
-            return (
-              <Link
-                key={srv.id}
-                href={srv.href}
-                className="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-all hover:border-primary/50 hover:bg-muted/10"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex size-9 items-center justify-center rounded-lg border border-border bg-muted/30 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                      <Icon className="size-4" />
-                    </div>
-                    {isOffline ? (
-                      <Badge
-                        variant="outline"
-                        className="border-warning-border bg-warning-surface text-warning text-[11px]"
-                      >
-                        Maintenance
-                      </Badge>
-                    ) : (
-                      srv.badgeText && (
-                        <Badge variant="outline" className="text-[11px]">
-                          {srv.badgeText}
-                        </Badge>
-                      )
-                    )}
-                  </div>
-
-                  <div className="mt-4">
-                    <span className="text-[10px] uppercase tracking-wider font-semibold text-primary">
-                      {srv.category}
-                    </span>
-                    <h4 className="mt-0.5 text-sm font-bold text-foreground group-hover:text-primary transition-colors">
-                      {srv.title}
-                    </h4>
-                    <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed line-clamp-2">
-                      {srv.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 flex items-center gap-1 text-xs font-semibold text-primary border-t border-border/40 pt-3">
-                  <span>{isOffline ? "View Status" : "Open Service"}</span>
-                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+      {/* App-Launcher Search Input */}
+      <div className="relative">
+        <Search
+          className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+          strokeWidth={NAV_ICON_STROKE_WIDTH}
+          aria-hidden="true"
+        />
+        <Input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search services..."
+          aria-label="Search services"
+          className="bg-card h-11 rounded-[10px] pl-10 text-sm"
+        />
       </div>
-    </>
+
+      {/* Categorized App-Grid Sections */}
+      {filteredSections.length === 0 ? (
+        <div className="border-border bg-card rounded-[10px] border p-8 text-center">
+          <p className="text-foreground text-sm font-semibold">No services found</p>
+          <p className="text-muted-foreground mt-1 text-xs">
+            Try a different search term like Airtime, Data, or Virtual Numbers.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {filteredSections.map((section) => (
+            <section
+              key={section.id}
+              aria-labelledby={`service-section-${section.id}`}
+              className="border-border bg-card space-y-4 rounded-[10px] border p-4 sm:p-5"
+            >
+              <h2
+                id={`service-section-${section.id}`}
+                className="text-muted-foreground text-xs font-bold uppercase tracking-wider"
+              >
+                {section.label}
+              </h2>
+
+              <motion.div
+                variants={MOTION_VARIANTS.staggerContainer}
+                initial="initial"
+                animate="animate"
+                className="grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-4"
+              >
+                {section.items.map((item) => (
+                  <AppServiceTile
+                    key={item.id}
+                    item={item}
+                    isOffline={Boolean(
+                      item.serviceCode && inactiveCodes[item.serviceCode]
+                    )}
+                  />
+                ))}
+              </motion.div>
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AppServiceTile({
+  item,
+  isOffline,
+}: {
+  item: AppServiceItem;
+  isOffline: boolean;
+}) {
+  const Icon = item.icon;
+  const { ripples, triggerRipple } = useRipple(420);
+
+  return (
+    <motion.div
+      variants={MOTION_VARIANTS.staggerItem}
+      whileHover={{ y: -2, transition: { duration: 0.14 } }}
+      whileTap={{ scale: 0.96 }}
+    >
+      <Link
+        href={item.href}
+        onPointerDown={(e) => triggerRipple(e)}
+        className="group focus-visible:ring-ring relative flex flex-col items-center justify-start gap-2 rounded-lg py-1 text-center transition-colors focus-visible:ring-2 focus-visible:outline-none"
+      >
+        <div
+          className={cn(
+            "bg-butter text-charcoal group-hover:bg-primary/25 dark:bg-primary/15 dark:text-primary dark:group-hover:bg-primary/25 relative flex size-13 items-center justify-center overflow-hidden rounded-[10px] transition-all duration-200 group-hover:scale-105 sm:size-15",
+            isOffline && "opacity-65"
+          )}
+        >
+          <RippleSpans
+            ripples={ripples}
+            className="korak-nav-ripple bg-charcoal/15 dark:bg-primary/25 pointer-events-none absolute z-0 rounded-full"
+          />
+          <Icon
+            className="relative z-10 size-5 sm:size-6"
+            strokeWidth={NAV_ICON_STROKE_WIDTH}
+            aria-hidden="true"
+          />
+        </div>
+        <span className="text-foreground text-[11px] leading-tight font-semibold sm:text-xs">
+          {item.title}
+        </span>
+        {isOffline && (
+          <span
+            className="border-warning-border bg-warning-surface text-warning rounded border px-1.5 py-0.5 text-[9px] font-semibold leading-none"
+            data-testid={`service-offline-badge-${item.id}`}
+          >
+            Maintenance
+          </span>
+        )}
+      </Link>
+    </motion.div>
   );
 }
