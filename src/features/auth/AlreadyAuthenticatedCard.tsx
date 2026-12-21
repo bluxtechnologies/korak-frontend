@@ -2,13 +2,12 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { showToast } from "@/components/ui/sonner";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { logout, resolveRealName, type AuthUser } from "./api";
-import { getSafeRedirectPath } from "./LoginForm";
 
 export interface AlreadyAuthenticatedCardProps {
   user: AuthUser;
@@ -38,16 +37,10 @@ function getInitials(name?: string, email?: string): string {
  */
 export function AlreadyAuthenticatedCard({
   user,
-  initialIntended,
   onSignedOut,
 }: AlreadyAuthenticatedCardProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [isSigningOut, setIsSigningOut] = React.useState(false);
-
-  const rawIntended = initialIntended ?? searchParams?.get("intended") ?? null;
-  const targetPath = getSafeRedirectPath(rawIntended);
-  const hasCustomIntended = targetPath !== ROUTES.OVERVIEW;
 
   const displayName =
     resolveRealName(user) || user.name || user.username || "Korak Customer";
@@ -137,12 +130,8 @@ export function AlreadyAuthenticatedCard({
           asChild
           className="bg-primary text-primary-foreground hover:bg-primary/90 h-11 w-full rounded-[10px] text-sm font-semibold"
         >
-          <Link href={targetPath}>
-            <span>
-              {hasCustomIntended
-                ? "Continue to previous page"
-                : "Continue to Dashboard"}
-            </span>
+          <Link href={ROUTES.OVERVIEW}>
+            <span>Go to Dashboard</span>
             <ArrowRight
               className="ml-1.5 size-4"
               strokeWidth={NAV_ICON_STROKE_WIDTH}

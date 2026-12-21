@@ -52,31 +52,31 @@ describe("AlreadyAuthenticatedCard", () => {
     mockIntendedParam = null;
   });
 
-  it("renders authenticated user details and links to /overview by default", () => {
+  it("renders authenticated user details and links to /overview with Go to Dashboard", () => {
     render(<AlreadyAuthenticatedCard user={activeUser} />);
 
     expect(screen.getByText(/you are already authenticated/i)).toBeInTheDocument();
     expect(screen.getByText("Collins Obaseki")).toBeInTheDocument();
     expect(screen.getByText("collins@example.com")).toBeInTheDocument();
 
-    const continueLink = screen.getByRole("link", { name: /continue to dashboard/i });
-    expect(continueLink).toHaveAttribute("href", "/overview");
+    const dashboardLink = screen.getByRole("link", { name: /go to dashboard/i });
+    expect(dashboardLink).toHaveAttribute("href", "/overview");
   });
 
-  it("honors a safe intended redirect query param", () => {
+  it("always links to /overview with Go to Dashboard even if intended query param is present", () => {
     mockIntendedParam = "/wallet?tab=funding";
     render(<AlreadyAuthenticatedCard user={activeUser} />);
 
-    const continueLink = screen.getByRole("link", { name: /continue to previous page/i });
-    expect(continueLink).toHaveAttribute("href", "/wallet?tab=funding");
+    const dashboardLink = screen.getByRole("link", { name: /go to dashboard/i });
+    expect(dashboardLink).toHaveAttribute("href", "/overview");
   });
 
-  it("ignores unsafe external intended redirect params and falls back to /overview", () => {
+  it("ignores unsafe external intended redirect params and links to /overview", () => {
     mockIntendedParam = "https://evil.example/phish";
     render(<AlreadyAuthenticatedCard user={activeUser} />);
 
-    const continueLink = screen.getByRole("link", { name: /continue to dashboard/i });
-    expect(continueLink).toHaveAttribute("href", "/overview");
+    const dashboardLink = screen.getByRole("link", { name: /go to dashboard/i });
+    expect(dashboardLink).toHaveAttribute("href", "/overview");
   });
 
   it("calls logout and refreshes route when clicking Sign out to switch account", async () => {

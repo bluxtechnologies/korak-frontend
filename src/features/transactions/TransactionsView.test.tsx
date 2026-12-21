@@ -9,7 +9,7 @@ describe("TransactionsView (F15.1 & F15.2)", () => {
     vi.clearAllMocks();
   });
 
-  it("renders search input, direction and type filters, and transaction rows", () => {
+  it("renders search input, direction and type filters, and date-grouped transaction rows", () => {
     render(
       <TransactionsView
         initialData={{
@@ -24,10 +24,15 @@ describe("TransactionsView (F15.1 & F15.2)", () => {
         /search by reference, description, or order ref/i
       )
     ).toBeInTheDocument();
-    expect(screen.getByText("All Directions")).toBeInTheDocument();
-    expect(screen.getByText("Type")).toBeInTheDocument();
     expect(
-      screen.getByText(apiModule.MOCK_TRANSACTION_RECORDS[0].reference)
+      screen.getByRole("tablist", { name: /transaction direction filter/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/filter by transaction type/i)
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("transactions-date-list")).toBeInTheDocument();
+    expect(
+      screen.getByText(apiModule.MOCK_TRANSACTION_RECORDS[0].description)
     ).toBeInTheDocument();
   });
 
@@ -41,10 +46,10 @@ describe("TransactionsView (F15.1 & F15.2)", () => {
       />
     );
 
-    const refBtn = screen.getByText(
-      apiModule.MOCK_TRANSACTION_RECORDS[0].reference
+    const rowBtn = screen.getByText(
+      apiModule.MOCK_TRANSACTION_RECORDS[0].description
     );
-    fireEvent.click(refBtn);
+    fireEvent.click(rowBtn);
 
     expect(
       await screen.findByTestId("transaction-detail-modal")

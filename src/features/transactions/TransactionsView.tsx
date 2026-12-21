@@ -1,13 +1,28 @@
 "use client";
 
 import * as React from "react";
-import { RefreshCw } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Receipt,
+  RefreshCw,
+  Search,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FilterPanel, type FilterDefinition, type FilterValues } from "@/components/shared/FilterPanel";
+import { Input } from "@/components/ui/input";
+import { RippleSpans, useRipple } from "@/components/ui/ripple";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { ErrorState } from "@/components/shared/ErrorState";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
-import { ROUTES } from "@/config/navigation";
+import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatCurrency } from "@/lib/formatters";
+import { getSafeErrorMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import type { ApiPaginatedResponse, PaginationMeta } from "@/lib/api/types";
 import {
@@ -18,7 +33,6 @@ import {
 } from "./api";
 import { TransactionDetailModal } from "./TransactionDetailModal";
 import { TransactionReceiptModal } from "./TransactionReceiptModal";
-import { TransactionsTable } from "./TransactionsTable";
 
 export interface TransactionsViewProps {
   initialData?: ApiPaginatedResponse<TransactionRecord>;
@@ -26,33 +40,53 @@ export interface TransactionsViewProps {
   showHeader?: boolean;
 }
 
-const FILTER_DEFINITIONS: FilterDefinition[] = [
-  {
-    key: "direction",
-    label: "Direction",
-    allLabel: "All Directions",
-    options: [
-      { label: "Credit (+)", value: "credit" },
-      { label: "Debit (-)", value: "debit" },
-    ],
-  },
-  {
-    key: "type",
-    label: "Type",
-    allLabel: "All Types",
-    options: [
-      { label: "Wallet Funding", value: "wallet_funding" },
-      { label: "Order Payment", value: "order_payment" },
-      { label: "Order Refund", value: "order_refund" },
-      { label: "Adjustment", value: "manual_adjustment" },
-    ],
-  },
+const TYPE_OPTIONS = [
+  { label: "All Types", value: "" },
+  { label: "Wallet Funding", value: "wallet_funding" },
+  { label: "Order Payment", value: "order_payment" },
+  { label: "Order Refund", value: "order_refund" },
+  { label: "Adjustment", value: "manual_adjustment" },
 ];
+
+function formatDateGroupLabel(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return "Recent";
+
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfTarget = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  );
+  const diffDays = Math.round(
+    (startOfToday.getTime() - startOfTarget.getTime()) / (1000 * 60 * 60 * 24)
+  );
+
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function formatTimeOnly(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
 
 /**
  * TransactionsView (F15.1 & F15.2).
- * Complete customer ledger history view with search, filter, sort, pagination,
- * financial overview metrics, and immutable transaction detail/receipt inspection.
+ * OPay-inspired date-grouped, zero-horizontal-scroll ledger list using
+ * KORAK Design System v1.0 tokens.
  */
 export function TransactionsView({
   initialData,
@@ -75,10 +109,11 @@ export function TransactionsView({
 
   // Filters & Query state
   const [search, setSearch] = React.useState("");
-  const [filterValues, setFilterValues] = React.useState<FilterValues>({});
-  const [sort, setSort] = React.useState<string | null>("-created_at");
+  const [directionFilter, setDirectionFilter] = React.useState<
+    "" | "credit" | "debit"
+  >("");
+  const [typeFilter, setTypeFilter] = React.useState("");
   const [currentPage, setCurrentPage] = React.useState(1);
-  const [perPage, setPerPage] = React.useState(15);
 
   // Modals state
   const [selectedTransaction, setSelectedTransaction] =
@@ -87,29 +122,42 @@ export function TransactionsView({
     React.useState<TransactionRecord | null>(null);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-  // Financial summary metrics calculated from loaded records
   const metrics = React.useMemo(
     () => calculateTransactionMetrics(transactions),
     [transactions]
   );
 
-  // Direction tab counts
-  const directionCounts = React.useMemo(() => {
-    return {
+  const directionCounts = React.useMemo(
+    () => ({
       all: transactions.length,
       credit: transactions.filter((t) => t.direction === "credit").length,
       debit: transactions.filter((t) => t.direction === "debit").length,
-    };
-  }, [transactions]);
-
-  // Active filter calculation
-  const hasActiveFilters = Boolean(
-    search.trim() ||
-      (filterValues.direction && filterValues.direction !== "") ||
-      (filterValues.type && filterValues.type !== "")
+    }),
+    [transactions]
   );
 
-  // Track initial render to skip duplicate fetch when initialData is supplied
+  const groupedByDate = React.useMemo(() => {
+    const groups: { label: string; items: TransactionRecord[] }[] = [];
+    const map = new Map<string, TransactionRecord[]>();
+
+    for (const tx of transactions) {
+      const label = formatDateGroupLabel(tx.created_at);
+      const existing = map.get(label);
+      if (existing) {
+        existing.push(tx);
+      } else {
+        const list = [tx];
+        map.set(label, list);
+        groups.push({ label, items: list });
+      }
+    }
+    return groups;
+  }, [transactions]);
+
+  const hasActiveFilters = Boolean(
+    search.trim() || directionFilter !== "" || typeFilter !== ""
+  );
+
   const isInitialMount = React.useRef(true);
 
   const fetchTransactions = React.useCallback(
@@ -132,7 +180,6 @@ export function TransactionsView({
     []
   );
 
-  // Effect to load / update transactions when query params change
   React.useEffect(() => {
     if (isInitialMount.current && initialData) {
       isInitialMount.current = false;
@@ -142,19 +189,17 @@ export function TransactionsView({
 
     fetchTransactions({
       page: currentPage,
-      per_page: perPage,
+      per_page: 15,
       search: search || undefined,
-      sort: sort || undefined,
-      direction: filterValues.direction,
-      type: filterValues.type,
+      sort: "-created_at",
+      direction: directionFilter || undefined,
+      type: typeFilter || undefined,
     });
   }, [
     currentPage,
-    perPage,
     search,
-    sort,
-    filterValues.direction,
-    filterValues.type,
+    directionFilter,
+    typeFilter,
     fetchTransactions,
     initialData,
   ]);
@@ -164,36 +209,20 @@ export function TransactionsView({
     setCurrentPage(1);
   };
 
-  const handleFilterChange = (newValues: FilterValues) => {
-    setFilterValues(newValues);
+  const handleDirectionTabChange = (direction: "" | "credit" | "debit") => {
+    setDirectionFilter(direction);
     setCurrentPage(1);
   };
 
-  const handleDirectionTabChange = (direction: "" | "credit" | "debit") => {
-    setFilterValues((prev) => ({
-      ...prev,
-      direction: direction === "" ? undefined : direction,
-    }));
+  const handleTypeChange = (type: string) => {
+    setTypeFilter(type);
     setCurrentPage(1);
   };
 
   const handleResetFilters = () => {
     setSearch("");
-    setFilterValues({});
-    setCurrentPage(1);
-  };
-
-  const handleSortChange = (newSort: string | undefined) => {
-    setSort(newSort ?? null);
-    setCurrentPage(1);
-  };
-
-  const handlePageChange = (newPage: number) => {
-    setCurrentPage(newPage);
-  };
-
-  const handlePerPageChange = (newPerPage: number) => {
-    setPerPage(newPerPage);
+    setDirectionFilter("");
+    setTypeFilter("");
     setCurrentPage(1);
   };
 
@@ -205,11 +234,11 @@ export function TransactionsView({
   const handleRetry = () => {
     fetchTransactions({
       page: currentPage,
-      per_page: perPage,
+      per_page: 15,
       search: search || undefined,
-      sort: sort || undefined,
-      direction: filterValues.direction,
-      type: filterValues.type,
+      sort: "-created_at",
+      direction: directionFilter || undefined,
+      type: typeFilter || undefined,
     });
   };
 
@@ -270,84 +299,210 @@ export function TransactionsView({
         </div>
       </div>
 
-      {/* 3. Direction Segmented Filter Tabs */}
-      <div
-        role="tablist"
-        aria-label="Transaction direction filter"
-        className="border-border bg-muted/60 inline-flex flex-wrap items-center gap-1 rounded-lg border p-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!filterValues.direction}
-          onClick={() => handleDirectionTabChange("")}
-          className={cn(
-            "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-            !filterValues.direction
-              ? "bg-card text-foreground shadow-2xs"
-              : "text-muted-foreground hover:text-foreground"
+      {/* 3. Compact Filter Bar (Direction Tabs + Type Select + Search) */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div
+            role="tablist"
+            aria-label="Transaction direction filter"
+            className="border-border bg-muted/60 inline-flex items-center gap-1 rounded-lg border p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={directionFilter === ""}
+              onClick={() => handleDirectionTabChange("")}
+              className={cn(
+                "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                directionFilter === ""
+                  ? "bg-card text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              All ({directionCounts.all})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={directionFilter === "credit"}
+              onClick={() => handleDirectionTabChange("credit")}
+              className={cn(
+                "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                directionFilter === "credit"
+                  ? "bg-card text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Money In ({directionCounts.credit})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={directionFilter === "debit"}
+              onClick={() => handleDirectionTabChange("debit")}
+              className={cn(
+                "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                directionFilter === "debit"
+                  ? "bg-card text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Money Out ({directionCounts.debit})
+            </button>
+          </div>
+
+          <select
+            aria-label="Filter by transaction type"
+            value={typeFilter}
+            onChange={(e) => handleTypeChange(e.target.value)}
+            className="border-border bg-card text-foreground focus-visible:ring-ring h-9 rounded-lg border px-3 text-xs font-medium focus-visible:ring-2 focus-visible:outline-none"
+          >
+            {TYPE_OPTIONS.map((opt) => (
+              <option key={opt.value || "all"} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="relative">
+          <Search
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+            strokeWidth={NAV_ICON_STROKE_WIDTH}
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            placeholder="Search by reference, description, or order ref..."
+            className="border-border bg-card placeholder:text-muted-foreground h-10 rounded-lg pr-9 pl-10 text-xs sm:text-sm"
+          />
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              aria-label="Clear filters"
+              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
+            >
+              <X className="size-4" />
+            </button>
           )}
-        >
-          All ({directionCounts.all})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={filterValues.direction === "credit"}
-          onClick={() => handleDirectionTabChange("credit")}
-          className={cn(
-            "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-            filterValues.direction === "credit"
-              ? "bg-card text-foreground shadow-2xs"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          Money In (+{directionCounts.credit})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={filterValues.direction === "debit"}
-          onClick={() => handleDirectionTabChange("debit")}
-          className={cn(
-            "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-            filterValues.direction === "debit"
-              ? "bg-card text-foreground shadow-2xs"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          Money Out (-{directionCounts.debit})
-        </button>
+        </div>
       </div>
 
-      {/* 4. Search & Filter Toolbar (surface-first, no extra card wrapper) */}
-      <FilterPanel
-        search={search}
-        onSearchChange={handleSearchChange}
-        searchPlaceholder="Search by reference, description, or order ref..."
-        filters={FILTER_DEFINITIONS}
-        values={filterValues}
-        onValuesChange={handleFilterChange}
-        onReset={handleResetFilters}
-      />
+      {/* 4. OPay-Inspired Date-Grouped Transaction List */}
+      {isLoading ? (
+        <div className="space-y-3" aria-busy="true">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex items-center justify-between py-3">
+              <div className="flex items-center gap-3">
+                <Skeleton className="size-10 rounded-xl" />
+                <div className="space-y-1.5">
+                  <Skeleton className="h-3.5 w-40" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </div>
+              <Skeleton className="h-4 w-20" />
+            </div>
+          ))}
+        </div>
+      ) : error ? (
+        <ErrorState
+          title="Unable to load transactions"
+          message={getSafeErrorMessage(
+            error,
+            "We could not load your transaction history right now."
+          )}
+          onRetry={handleRetry}
+        />
+      ) : groupedByDate.length === 0 ? (
+        <EmptyState
+          icon={Receipt}
+          title={
+            hasActiveFilters ? "No matching transactions" : "No transactions yet"
+          }
+          description={
+            hasActiveFilters
+              ? "No ledger records matched your active search or filter criteria."
+              : "Your wallet activities will appear here when you fund your wallet or make a purchase."
+          }
+          action={
+            hasActiveFilters ? (
+              <Button variant="outline" size="sm" onClick={handleResetFilters}>
+                Reset filters
+              </Button>
+            ) : (
+              <Button asChild size="sm" className="rounded-lg text-xs font-semibold">
+                <Link href={ROUTES.WALLET}>Fund Wallet</Link>
+              </Button>
+            )
+          }
+        />
+      ) : (
+        <div className="space-y-5" data-testid="transactions-date-list">
+          {groupedByDate.map((group) => (
+            <div key={group.label} className="space-y-1.5">
+              {/* Date Section Header */}
+              <div className="flex items-center justify-between px-1 py-1">
+                <h2 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                  {group.label}
+                </h2>
+                <span className="text-muted-foreground text-[11px]">
+                  {group.items.length}{" "}
+                  {group.items.length === 1 ? "entry" : "entries"}
+                </span>
+              </div>
 
-      {/* 5. Transactions Table */}
-      <TransactionsTable
-        transactions={transactions}
-        pagination={pagination}
-        sort={sort}
-        onSortChange={handleSortChange}
-        onPageChange={handlePageChange}
-        onPerPageChange={handlePerPageChange}
-        isLoading={isLoading}
-        error={error}
-        onRetry={handleRetry}
-        onSelectTransaction={handleSelectTransaction}
-        onResetFilters={handleResetFilters}
-        hasActiveFilters={hasActiveFilters}
-      />
+              {/* Date Group Rows */}
+              <div className="divide-border/70 divide-y">
+                {group.items.map((tx) => (
+                  <TransactionDateRow
+                    key={tx.id}
+                    tx={tx}
+                    onSelect={() => handleSelectTransaction(tx)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
 
-      {/* 6. Transaction Detail Modal */}
+          {/* Pagination */}
+          {pagination.last_page > 1 && (
+            <div className="border-border flex items-center justify-between border-t pt-4">
+              <span className="text-muted-foreground text-xs">
+                Page {pagination.current_page} of {pagination.last_page}
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={pagination.current_page <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  className="h-8 gap-1 rounded-lg px-2.5 text-xs"
+                >
+                  <ChevronLeft className="size-3.5" />
+                  Previous
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={pagination.current_page >= pagination.last_page}
+                  onClick={() => setCurrentPage((p) => p + 1)}
+                  className="h-8 gap-1 rounded-lg px-2.5 text-xs"
+                >
+                  Next
+                  <ChevronRight className="size-3.5" />
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Transaction Detail Modal */}
       <TransactionDetailModal
         transaction={selectedTransaction}
         open={isModalOpen}
@@ -355,7 +510,7 @@ export function TransactionsView({
         onViewReceipt={(tx) => setReceiptTransaction(tx)}
       />
 
-      {/* 7. Printable Transaction Receipt Modal */}
+      {/* Printable Transaction Receipt Modal */}
       <TransactionReceiptModal
         transaction={receiptTransaction}
         open={Boolean(receiptTransaction)}
@@ -393,4 +548,87 @@ export function TransactionsView({
   }
 
   return content;
+}
+
+function TransactionDateRow({
+  tx,
+  onSelect,
+}: {
+  tx: TransactionRecord;
+  onSelect: () => void;
+}) {
+  const isCredit = tx.direction === "credit";
+  const formattedAmount = formatCurrency(tx.amount, tx.currency);
+  const timeStr = formatTimeOnly(tx.created_at);
+  const status = tx.status ?? "successful";
+  const { ripples, triggerRipple } = useRipple(420);
+
+  const statusColorClass =
+    status === "successful"
+      ? "text-success"
+      : status === "pending"
+        ? "text-warning"
+        : "text-destructive";
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      onPointerDown={(e) => triggerRipple(e)}
+      className="hover:bg-muted/40 focus-visible:ring-ring relative flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-lg px-1.5 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+    >
+      <RippleSpans
+        ripples={ripples}
+        className="korak-nav-ripple bg-charcoal/10 dark:bg-primary/20 pointer-events-none absolute z-0 rounded-full"
+      />
+      <div className="relative z-10 flex min-w-0 items-center gap-3">
+        <div
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-xl",
+            isCredit
+              ? "bg-success-surface text-success"
+              : "bg-muted text-muted-foreground"
+          )}
+        >
+          {isCredit ? (
+            <ArrowDownLeft
+              className="size-4.5"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
+          ) : (
+            <ArrowUpRight
+              className="size-4.5"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
+          )}
+        </div>
+
+        <div className="min-w-0">
+          <p className="text-foreground truncate text-xs font-semibold sm:text-sm">
+            {tx.description}
+          </p>
+          <p className="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-[11px]">
+            {timeStr && <span>{timeStr}</span>}
+            {timeStr && <span aria-hidden="true">·</span>}
+            <span className={cn("font-medium capitalize", statusColorClass)}>
+              {status}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div className="relative z-10 shrink-0 text-right">
+        <p
+          className={cn(
+            "font-mono text-xs font-semibold tabular-nums sm:text-sm",
+            isCredit ? "text-success" : "text-foreground"
+          )}
+        >
+          {isCredit ? `+${formattedAmount}` : `-${formattedAmount}`}
+        </p>
+      </div>
+    </button>
+  );
 }

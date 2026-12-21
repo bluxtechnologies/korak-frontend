@@ -118,11 +118,13 @@ export function TransactionDetailModal({
         </div>
 
         {/* Key-Value Details */}
-        <dl className="divide-border/70 divide-y text-xs">
-          <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-muted-foreground shrink-0">Reference ID</dt>
-            <dd className="flex min-w-0 items-center gap-1.5">
-              <span className="text-foreground truncate font-mono font-semibold">
+        <dl className="divide-border/70 min-w-0 divide-y text-xs">
+          <div className="flex items-start justify-between gap-4 py-2.5">
+            <dt className="text-muted-foreground shrink-0 pt-0.5">
+              Reference ID
+            </dt>
+            <dd className="flex min-w-0 flex-1 items-start justify-end gap-1.5">
+              <span className="text-foreground text-right font-mono font-semibold break-all">
                 {transaction.reference}
               </span>
               <button
@@ -143,9 +145,9 @@ export function TransactionDetailModal({
             </dd>
           </div>
 
-          <div className="flex items-center justify-between gap-4 py-2.5">
+          <div className="flex items-start justify-between gap-4 py-2.5">
             <dt className="text-muted-foreground shrink-0">Timestamp</dt>
-            <dd className="text-foreground text-right font-medium">
+            <dd className="text-foreground text-right font-medium break-words">
               {formatDate(transaction.created_at)}
             </dd>
           </div>
@@ -158,9 +160,9 @@ export function TransactionDetailModal({
           </div>
 
           {transaction.originating_reference && (
-            <div className="flex items-center justify-between gap-4 py-2.5">
+            <div className="flex items-start justify-between gap-4 py-2.5">
               <dt className="text-muted-foreground shrink-0">Order Ref</dt>
-              <dd className="text-foreground truncate font-mono font-medium">
+              <dd className="text-foreground min-w-0 text-right font-mono font-medium break-all">
                 {transaction.originating_reference}
               </dd>
             </div>
@@ -168,11 +170,11 @@ export function TransactionDetailModal({
         </dl>
 
         {/* Description */}
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1">
           <span className="text-muted-foreground block text-[11px] font-medium">
             Description
           </span>
-          <div className="border-border bg-muted/35 text-foreground rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed">
+          <div className="border-border bg-muted/35 text-foreground rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed break-words">
             {transaction.description}
           </div>
         </div>
