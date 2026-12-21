@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { Loader2, WifiLow, WifiOff, X } from "lucide-react";
+import { Loader2, WifiOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { showToast } from "@/components/ui/sonner";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
@@ -361,7 +361,7 @@ export function NetworkStatusMonitor() {
               strokeWidth={NAV_ICON_STROKE_WIDTH}
             />
           ) : (
-            <WifiLow
+            <WifiOff
               className="size-5"
               strokeWidth={NAV_ICON_STROKE_WIDTH}
             />
