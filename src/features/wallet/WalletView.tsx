@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   FolderOpen,
   Search,
-  ShieldCheck,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { RippleSpans, useRipple } from "@/components/ui/ripple";
@@ -289,16 +288,6 @@ export function WalletView({ initialData, className }: WalletViewProps) {
           </div>
         )}
       </section>
-
-      {/* Quiet security note */}
-      <p className="text-muted-foreground flex items-center justify-center gap-1.5 pt-1 text-center text-[11px]">
-        <ShieldCheck
-          className="text-success size-3.5 shrink-0"
-          strokeWidth={NAV_ICON_STROKE_WIDTH}
-          aria-hidden="true"
-        />
-        <span>Protected on an immutable append-only wallet ledger.</span>
-      </p>
 
       {/* Transaction Detail Modal */}
       <TransactionDetailModal

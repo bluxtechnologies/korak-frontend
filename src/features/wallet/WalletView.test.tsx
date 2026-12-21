@@ -64,15 +64,15 @@ describe("WalletView Component", () => {
     expect(screen.getByText("Fund Your Wallet")).toBeInTheDocument();
   });
 
-  it("renders back to home link and concise ledger security note", () => {
+  it("renders back to home link and omits ledger security note", () => {
     render(<WalletView initialData={MOCK_WALLET_PAGE_DATA} />);
 
     const backLink = screen.getByRole("link", { name: /back to home/i });
     expect(backLink).toHaveAttribute("href", "/overview");
 
     expect(
-      screen.getByText(/immutable append-only wallet ledger/i)
-    ).toBeInTheDocument();
+      screen.queryByText(/immutable append-only wallet ledger/i)
+    ).not.toBeInTheDocument();
   });
 
   it("filters transactions when searching in the search bar", async () => {
