@@ -26,13 +26,12 @@ import { getSafeErrorMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import type { ApiPaginatedResponse, PaginationMeta } from "@/lib/api/types";
 import {
+  cacheTransactions,
   calculateTransactionMetrics,
   getTransactions,
   type TransactionQueryParams,
   type TransactionRecord,
 } from "./api";
-import { TransactionDetailModal } from "./TransactionDetailModal";
-import { TransactionReceiptModal } from "./TransactionReceiptModal";
 
 export interface TransactionsViewProps {
   initialData?: ApiPaginatedResponse<TransactionRecord>;
@@ -115,12 +114,12 @@ export function TransactionsView({
   const [typeFilter, setTypeFilter] = React.useState("");
   const [currentPage, setCurrentPage] = React.useState(1);
 
-  // Modals state
-  const [selectedTransaction, setSelectedTransaction] =
-    React.useState<TransactionRecord | null>(null);
-  const [receiptTransaction, setReceiptTransaction] =
-    React.useState<TransactionRecord | null>(null);
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
+  // Keep session cache warm so clicking any row renders /transactions/[id] immediately
+  React.useEffect(() => {
+    if (transactions.length > 0) {
+      cacheTransactions(transactions);
+    }
+  }, [transactions]);
 
   const metrics = React.useMemo(
     () => calculateTransactionMetrics(transactions),
@@ -224,11 +223,6 @@ export function TransactionsView({
     setDirectionFilter("");
     setTypeFilter("");
     setCurrentPage(1);
-  };
-
-  const handleSelectTransaction = (transaction: TransactionRecord) => {
-    setSelectedTransaction(transaction);
-    setIsModalOpen(true);
   };
 
   const handleRetry = () => {
@@ -457,11 +451,7 @@ export function TransactionsView({
               {/* Date Group Rows */}
               <div className="divide-border/70 divide-y">
                 {group.items.map((tx) => (
-                  <TransactionDateRow
-                    key={tx.id}
-                    tx={tx}
-                    onSelect={() => handleSelectTransaction(tx)}
-                  />
+                  <TransactionDateRow key={tx.id} tx={tx} />
                 ))}
               </div>
             </div>
@@ -501,21 +491,6 @@ export function TransactionsView({
           )}
         </div>
       )}
-
-      {/* Transaction Detail Modal */}
-      <TransactionDetailModal
-        transaction={selectedTransaction}
-        open={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        onViewReceipt={(tx) => setReceiptTransaction(tx)}
-      />
-
-      {/* Printable Transaction Receipt Modal */}
-      <TransactionReceiptModal
-        transaction={receiptTransaction}
-        open={Boolean(receiptTransaction)}
-        onOpenChange={(open) => !open && setReceiptTransaction(null)}
-      />
     </div>
   );
 
@@ -550,18 +525,13 @@ export function TransactionsView({
   return content;
 }
 
-function TransactionDateRow({
-  tx,
-  onSelect,
-}: {
-  tx: TransactionRecord;
-  onSelect: () => void;
-}) {
+function TransactionDateRow({ tx }: { tx: TransactionRecord }) {
   const isCredit = tx.direction === "credit";
   const formattedAmount = formatCurrency(tx.amount, tx.currency);
   const timeStr = formatTimeOnly(tx.created_at);
   const status = tx.status ?? "successful";
   const { ripples, triggerRipple } = useRipple(420);
+  const href = `${ROUTES.TRANSACTIONS}/${encodeURIComponent(tx.id)}`;
 
   const statusColorClass =
     status === "successful"
@@ -571,11 +541,11 @@ function TransactionDateRow({
         : "text-destructive";
 
   return (
-    <button
-      type="button"
-      onClick={onSelect}
+    <Link
+      href={href}
       onPointerDown={(e) => triggerRipple(e)}
-      className="hover:bg-muted/40 focus-visible:ring-ring relative flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-lg px-1.5 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+      data-testid={`transaction-row-${tx.id}`}
+      className="hover:bg-muted/40 focus-visible:ring-ring relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-lg px-1.5 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
     >
       <RippleSpans
         ripples={ripples}
@@ -619,7 +589,7 @@ function TransactionDateRow({
         </div>
       </div>
 
-      <div className="relative z-10 shrink-0 text-right">
+      <div className="relative z-10 flex shrink-0 items-center gap-1.5 text-right">
         <p
           className={cn(
             "font-mono text-xs font-semibold tabular-nums sm:text-sm",
@@ -628,7 +598,12 @@ function TransactionDateRow({
         >
           {isCredit ? `+${formattedAmount}` : `-${formattedAmount}`}
         </p>
+        <ChevronRight
+          className="text-muted-foreground size-4 shrink-0"
+          strokeWidth={NAV_ICON_STROKE_WIDTH}
+          aria-hidden="true"
+        />
       </div>
-    </button>
+    </Link>
   );
 }

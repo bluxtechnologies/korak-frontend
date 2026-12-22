@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as apiModule from "./api";
@@ -36,7 +36,7 @@ describe("TransactionsView (F15.1 & F15.2)", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens transaction detail modal when a transaction row is selected", async () => {
+  it("links each transaction row to its dedicated transaction details page", () => {
     render(
       <TransactionsView
         initialData={{
@@ -46,17 +46,9 @@ describe("TransactionsView (F15.1 & F15.2)", () => {
       />
     );
 
-    const rowBtn = screen.getByText(
-      apiModule.MOCK_TRANSACTION_RECORDS[0].description
-    );
-    fireEvent.click(rowBtn);
-
-    expect(
-      await screen.findByTestId("transaction-detail-modal")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/immutable append-only ledger entry/i)
-    ).toBeInTheDocument();
+    const firstTx = apiModule.MOCK_TRANSACTION_RECORDS[0];
+    const rowLink = screen.getByTestId(`transaction-row-${firstTx.id}`);
+    expect(rowLink).toHaveAttribute("href", `/transactions/${firstTx.id}`);
   });
 
   it("handles search queries and triggers api call", async () => {

@@ -24,6 +24,7 @@ import { EmptyWalletIllustration } from "@/components/shared/KorakIllustrations"
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatCurrency, formatDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import { cacheTransactions } from "@/features/transactions/api";
 import type { OverviewTransaction } from "./api";
 
 export interface RecentTransactionsCardProps {
@@ -88,6 +89,13 @@ export function RecentTransactionsCard({
     [transactions]
   );
 
+  // Warm transaction detail cache so clicking an item navigates cleanly without a 404 or flash
+  React.useEffect(() => {
+    if (transactions.length > 0) {
+      cacheTransactions(transactions);
+    }
+  }, [transactions]);
+
   return (
     <section
       className={cn("space-y-3.5", className)}
@@ -142,7 +150,7 @@ export function RecentTransactionsCard({
                 return (
                   <Link
                     key={tx.id}
-                    href={`${ROUTES.TRANSACTIONS}/${tx.id}`}
+                    href={`${ROUTES.TRANSACTIONS}/${encodeURIComponent(tx.id)}`}
                     className="hover:bg-muted/40 flex items-center justify-between rounded-lg px-1 py-3 transition-colors"
                   >
                     <div className="flex min-w-0 items-center gap-3">
@@ -291,7 +299,7 @@ export function RecentTransactionsCard({
                         {/* Action Chevron */}
                         <TableCell className="px-2 py-3.5 text-right">
                           <Link
-                            href={`${ROUTES.TRANSACTIONS}/${tx.id}`}
+                            href={`${ROUTES.TRANSACTIONS}/${encodeURIComponent(tx.id)}`}
                             aria-label={`View details for transaction ${tx.reference}`}
                             className="text-muted-foreground hover:text-foreground inline-flex items-center"
                           >

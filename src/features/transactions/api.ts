@@ -321,6 +321,54 @@ export function filterMockTransactions(
   };
 }
 
+const transactionCache = new Map<string, TransactionRecord>();
+
+function normalizeLookupKey(value: string): string {
+  try {
+    return decodeURIComponent(value).trim().toLowerCase();
+  } catch {
+    return value.trim().toLowerCase();
+  }
+}
+
+/**
+ * Populates the in-memory transaction session cache so navigating from
+ * Overview or Transactions to `/transactions/[id]` renders immediately.
+ */
+export function cacheTransactions(records: readonly Partial<TransactionRecord>[]): void {
+  for (const raw of records) {
+    if (!raw || !raw.id) continue;
+    const record: TransactionRecord = {
+      id: String(raw.id),
+      reference: raw.reference ?? String(raw.id),
+      wallet_id: raw.wallet_id ?? "",
+      direction: raw.direction === "credit" ? "credit" : "debit",
+      type: (raw.type as TransactionType) ?? "order_payment",
+      description: raw.description ?? "",
+      amount: typeof raw.amount === "number" ? raw.amount : 0,
+      currency: raw.currency ?? "NGN",
+      balance_after: typeof raw.balance_after === "number" ? raw.balance_after : 0,
+      status: raw.status,
+      originating_reference: raw.originating_reference,
+      originating_order_id: raw.originating_order_id,
+      idempotency_key: raw.idempotency_key,
+      created_at: raw.created_at ?? new Date().toISOString(),
+    };
+    transactionCache.set(normalizeLookupKey(record.id), record);
+    if (record.reference) {
+      transactionCache.set(normalizeLookupKey(record.reference), record);
+    }
+  }
+}
+
+export function getCachedTransaction(idOrReference: string): TransactionRecord | null {
+  return transactionCache.get(normalizeLookupKey(idOrReference)) ?? null;
+}
+
+export function clearTransactionCache(): void {
+  transactionCache.clear();
+}
+
 /**
  * Fetches paginated transaction ledger history (F15.1 & Doc 25 §3.10).
  * Connects to `/api/v1/wallet/transactions`. For new/empty accounts,
@@ -336,6 +384,9 @@ export async function getTransactions(
       "/api/v1/wallet/transactions",
       { params: queryParams }
     );
+    if (Array.isArray(response?.data)) {
+      cacheTransactions(response.data);
+    }
     return response;
   } catch {
     try {
@@ -343,6 +394,9 @@ export async function getTransactions(
         "/api/v1/transactions",
         { params: queryParams }
       );
+      if (Array.isArray(response?.data)) {
+        cacheTransactions(response.data);
+      }
       return response;
     } catch {
       // For empty or pending accounts, cleanly return zero-count pagination without mock fallbacks
@@ -361,27 +415,69 @@ export async function getTransactions(
 
 /**
  * Fetches an individual transaction ledger entry by ID or Reference (F15.2).
+ * Tries direct detail endpoints first, and falls back to the paginated ledger
+ * list when the backend only exposes list search.
  */
-export async function getTransactionById(id: string): Promise<TransactionRecord> {
+export async function getTransactionById(
+  id: string
+): Promise<TransactionRecord> {
+  const targetKey = normalizeLookupKey(id);
+  const decodedId = (() => {
+    try {
+      return decodeURIComponent(id).trim();
+    } catch {
+      return id.trim();
+    }
+  })();
+
+  let primaryError: unknown = null;
+
   try {
     const response = await api.get<ApiResponse<TransactionRecord>>(
-      `/api/v1/wallet/transactions/${encodeURIComponent(id)}`
+      `/api/v1/wallet/transactions/${encodeURIComponent(decodedId)}`
     );
-    return unwrapApiResponse(response);
+    const tx = unwrapApiResponse(response);
+    cacheTransactions([tx]);
+    return tx;
   } catch (err) {
-    try {
-      const response = await api.get<ApiResponse<TransactionRecord>>(
-        `/api/v1/transactions/${encodeURIComponent(id)}`
+    primaryError = err;
+  }
+
+  try {
+    const response = await api.get<ApiResponse<TransactionRecord>>(
+      `/api/v1/transactions/${encodeURIComponent(decodedId)}`
+    );
+    const tx = unwrapApiResponse(response);
+    cacheTransactions([tx]);
+    return tx;
+  } catch {
+    // Fallback: look up from the customer's wallet transaction list
+    const listCandidates = [
+      await getTransactions({ search: decodedId, per_page: 50 }),
+      await getTransactions({ per_page: 50 }),
+    ];
+
+    for (const listRes of listCandidates) {
+      const match = listRes.data?.find(
+        (tx) =>
+          normalizeLookupKey(tx.id) === targetKey ||
+          normalizeLookupKey(tx.reference) === targetKey
       );
-      return unwrapApiResponse(response);
-    } catch {
-      if (isMockModeEnabled()) {
-        const mock = MOCK_TRANSACTION_RECORDS.find(
-          (t) => t.id === id || t.reference === id
-        );
-        if (mock) return mock;
+      if (match) {
+        cacheTransactions([match]);
+        return match;
       }
-      throw err;
     }
+
+    if (isMockModeEnabled()) {
+      const mock = MOCK_TRANSACTION_RECORDS.find(
+        (t) =>
+          normalizeLookupKey(t.id) === targetKey ||
+          normalizeLookupKey(t.reference) === targetKey
+      );
+      if (mock) return mock;
+    }
+
+    throw primaryError ?? new Error("Transaction not found");
   }
 }
