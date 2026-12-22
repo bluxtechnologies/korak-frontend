@@ -1,16 +1,15 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   AlertCircle,
-  Check,
   ChevronLeft,
   ChevronRight,
   KeyRound,
   Mail,
   RefreshCw,
   Shield,
-  ShieldCheck,
 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -19,15 +18,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ServiceUnavailable } from "@/components/shared/ServiceUnavailable";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
-import { useOptionalAuthUser } from "@/components/layout/DashboardShell";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
-import { customerApi } from "@/lib/api/customer";
 import { getSafeErrorMessage } from "@/lib/api/errors";
 import { formatCurrency } from "@/lib/formatters";
 import type { PaginationMeta } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { useServiceAvailability } from "@/features/services";
-import { useOptionalWallet } from "@/features/wallet/context";
 import {
   formatVpnBrand,
   getVpnOrders,
@@ -39,7 +35,6 @@ import {
   getVpnStatusBadgeClass,
   VpnOrderRevealModal,
 } from "./VpnOrderRevealModal";
-import { VpnPurchaseModal } from "./VpnPurchaseModal";
 
 export type VpnViewTab = "plans" | "orders";
 
@@ -97,11 +92,8 @@ function formatTimeOnly(isoDate: string): string {
 
 /**
  * VpnView.
- * Customer VPN Subscriptions & Encrypted Orders experience backed by:
- * - GET /api/v1/vpn/plans
- * - POST /api/v1/vpn/orders
- * - GET /api/v1/vpn/orders
- * - POST /api/v1/vpn/orders/{reference}/reveal
+ * Clean, classic, app-like VPN catalog & orders directory.
+ * Tapping a plan opens its dedicated details & checkout route (`/vpn/[slug]`).
  */
 export function VpnView({
   initialTab = "plans",
@@ -110,8 +102,6 @@ export function VpnView({
   initialOrdersMeta,
   className,
 }: VpnViewProps) {
-  const authUser = useOptionalAuthUser();
-  const walletContext = useOptionalWallet();
   const {
     isUnavailable,
     isRetrying: isCheckingAvailability,
@@ -143,16 +133,7 @@ export function VpnView({
   const [isLoadingOrders, setIsLoadingOrders] = React.useState(!initialOrders);
   const [ordersError, setOrdersError] = React.useState<string | null>(null);
 
-  // Wallet balance state
-  const [fallbackBalance, setFallbackBalance] = React.useState<number | null>(
-    null
-  );
-  const walletBalanceKobo =
-    walletContext?.wallet?.balance ?? fallbackBalance;
-
-  // Modals state
-  const [selectedPlan, setSelectedPlan] = React.useState<VpnPlan | null>(null);
-  const [isPurchaseOpen, setIsPurchaseOpen] = React.useState(false);
+  // Order detail modal state
   const [selectedOrder, setSelectedOrder] = React.useState<VpnOrder | null>(
     null
   );
@@ -217,27 +198,6 @@ export function VpnView({
     void Promise.resolve().then(() => loadOrders(ordersPage));
   }, [initialOrders, ordersPage, loadOrders]);
 
-  // Hydrate wallet balance if WalletProvider isn't already populated
-  React.useEffect(() => {
-    if (walletContext?.wallet?.balance !== undefined) return;
-    let ignore = false;
-    if (typeof customerApi?.getWallet === "function") {
-      customerApi
-        .getWallet()
-        .then((wallet) => {
-          if (!ignore && wallet && typeof wallet.balance === "number") {
-            setFallbackBalance(wallet.balance);
-          }
-        })
-        .catch(() => {
-          // Non-blocking: backend enforces wallet balance authoritatively
-        });
-    }
-    return () => {
-      ignore = true;
-    };
-  }, [walletContext?.wallet?.balance]);
-
   const brands = React.useMemo(() => {
     const unique = new Set<string>();
     for (const plan of plans) {
@@ -254,6 +214,28 @@ export function VpnView({
       (plan) => plan.brand.trim().toLowerCase() === selectedBrand
     );
   }, [plans, selectedBrand]);
+
+  const groupedPlans = React.useMemo(() => {
+    const groups: { brandKey: string; label: string; items: VpnPlan[] }[] = [];
+    const map = new Map<string, VpnPlan[]>();
+
+    for (const plan of filteredPlans) {
+      const key = plan.brand.trim().toLowerCase() || "other";
+      const existing = map.get(key);
+      if (existing) {
+        existing.push(plan);
+      } else {
+        const list = [plan];
+        map.set(key, list);
+        groups.push({
+          brandKey: key,
+          label: formatVpnBrand(plan.brand),
+          items: list,
+        });
+      }
+    }
+    return groups;
+  }, [filteredPlans]);
 
   const groupedOrders = React.useMemo(() => {
     const groups: { label: string; items: VpnOrder[] }[] = [];
@@ -279,25 +261,6 @@ export function VpnView({
     } else {
       void loadOrders(ordersPage);
     }
-  };
-
-  const handleOrderCreated = (order: VpnOrder) => {
-    setOrders((prev) => [
-      order,
-      ...prev.filter((item) => item.reference !== order.reference),
-    ]);
-    if (walletContext?.refreshWallet) {
-      void walletContext.refreshWallet();
-    } else if (fallbackBalance !== null) {
-      setFallbackBalance((prev) =>
-        prev !== null ? Math.max(0, prev - order.amount_kobo) : null
-      );
-    }
-    // Refresh plans to keep stock counts accurate
-    void loadPlans();
-    setActiveTab("orders");
-    setSelectedOrder(order);
-    setIsRevealOpen(true);
   };
 
   const handleOrderRevealed = (reference: string, revealCount: number) => {
@@ -327,27 +290,27 @@ export function VpnView({
 
   const isRefreshing =
     activeTab === "plans" ? isLoadingPlans : isLoadingOrders;
+  const totalOrdersCount = ordersMeta?.total ?? orders.length;
 
   return (
-    <div className={cn("space-y-6", className)} data-testid="vpn-view">
-      {/* 1. Standardised Subpage Header */}
+    <div className={cn("space-y-5", className)} data-testid="vpn-view">
+      {/* 1. Clean Subpage Header */}
       <SubpageHeader
         title="VPN Subscriptions"
-        description="Buy instant VPN plans with encrypted credential delivery or automated email activation."
         fallbackHref={ROUTES.SERVICES}
         backLabel="Back to Services"
         rightAction={
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="icon"
             onClick={handleRefresh}
             disabled={isRefreshing}
             aria-label="Refresh VPN data"
-            className="size-10 rounded-lg"
+            className="text-muted-foreground hover:text-foreground size-10 rounded-full"
           >
             <RefreshCw
-              className={cn("size-4", isRefreshing && "animate-spin")}
+              className={cn("size-4.5", isRefreshing && "animate-spin")}
               strokeWidth={NAV_ICON_STROKE_WIDTH}
             />
           </Button>
@@ -363,81 +326,81 @@ export function VpnView({
         />
       ) : (
         <>
-          {/* 2. Tab Switcher (Plans vs My Orders) */}
-          <div className="flex justify-center">
-            <div
-              role="tablist"
-              aria-label="VPN view switcher"
-              className="border-border bg-muted/60 inline-flex items-center gap-1 rounded-lg border p-1"
+          {/* 2. Classic Underline Navigation Tabs */}
+          <div
+            role="tablist"
+            aria-label="VPN view switcher"
+            className="border-border grid grid-cols-2 border-b"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "plans"}
+              onClick={() => setActiveTab("plans")}
+              className={cn(
+                "relative flex cursor-pointer items-center justify-center gap-1.5 py-3 text-sm font-semibold transition-colors",
+                activeTab === "plans"
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "plans"}
-                onClick={() => setActiveTab("plans")}
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors",
-                  activeTab === "plans"
-                    ? "bg-card text-foreground shadow-2xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Shield
-                  className="size-3.5"
-                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+              <span>Plans</span>
+              {activeTab === "plans" && (
+                <span
                   aria-hidden="true"
+                  className="bg-charcoal dark:bg-primary absolute inset-x-6 bottom-0 h-0.5 rounded-full"
                 />
-                <span>VPN Plans</span>
-              </button>
+              )}
+            </button>
 
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "orders"}
-                onClick={() => setActiveTab("orders")}
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors",
-                  activeTab === "orders"
-                    ? "bg-card text-foreground shadow-2xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <KeyRound
-                  className="size-3.5"
-                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "orders"}
+              onClick={() => setActiveTab("orders")}
+              className={cn(
+                "relative flex cursor-pointer items-center justify-center gap-1.5 py-3 text-sm font-semibold transition-colors",
+                activeTab === "orders"
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <span>My Orders</span>
+              {totalOrdersCount > 0 && (
+                <span className="bg-muted text-muted-foreground inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
+                  {totalOrdersCount}
+                </span>
+              )}
+              {activeTab === "orders" && (
+                <span
                   aria-hidden="true"
+                  className="bg-charcoal dark:bg-primary absolute inset-x-6 bottom-0 h-0.5 rounded-full"
                 />
-                <span>My Orders</span>
-                {orders.length > 0 && (
-                  <span className="bg-butter text-charcoal dark:bg-primary/20 dark:text-primary inline-flex min-w-4 items-center justify-center rounded px-1 text-[10px] font-bold tabular-nums">
-                    {ordersMeta?.total ?? orders.length}
-                  </span>
-                )}
-              </button>
-            </div>
+              )}
+            </button>
           </div>
 
           {/* 3. Tab Panel: VPN Plans */}
           {activeTab === "plans" ? (
             <section className="space-y-4" data-testid="vpn-plans-section">
-              {/* Brand Filter Chips */}
+              {/* Minimal Single-Row Brand Filter */}
               {brands.length > 1 && (
                 <div
                   role="group"
                   aria-label="Filter VPN plans by brand"
-                  className="flex flex-wrap items-center gap-2"
+                  className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5"
                 >
                   <button
                     type="button"
                     onClick={() => setSelectedBrand("all")}
                     className={cn(
-                      "cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                      "shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                       selectedBrand === "all"
-                        ? "bg-charcoal text-white dark:bg-primary dark:text-primary-foreground"
-                        : "border-border bg-card text-muted-foreground hover:text-foreground border"
+                        ? "bg-charcoal text-white dark:bg-white dark:text-charcoal"
+                        : "bg-muted/70 text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    All Brands
+                    All
                   </button>
                   {brands.map((brand) => {
                     const isSelected = selectedBrand === brand;
@@ -447,10 +410,10 @@ export function VpnView({
                         type="button"
                         onClick={() => setSelectedBrand(brand)}
                         className={cn(
-                          "cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                          "shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                           isSelected
-                            ? "bg-charcoal text-white dark:bg-primary dark:text-primary-foreground"
-                            : "border-border bg-card text-muted-foreground hover:text-foreground border"
+                            ? "bg-charcoal text-white dark:bg-white dark:text-charcoal"
+                            : "bg-muted/70 text-muted-foreground hover:text-foreground"
                         )}
                       >
                         {formatVpnBrand(brand)}
@@ -487,25 +450,20 @@ export function VpnView({
 
               {/* Loading Skeletons */}
               {isLoadingPlans ? (
-                <div
-                  className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-                  aria-busy="true"
-                >
-                  {Array.from({ length: 4 }).map((_, i) => (
+                <div className="divide-border/60 divide-y" aria-busy="true">
+                  {Array.from({ length: 5 }).map((_, i) => (
                     <div
                       key={i}
-                      className="border-border bg-card space-y-4 rounded-2xl border p-5"
+                      className="flex items-center justify-between gap-3 py-3.5"
                     >
-                      <div className="flex items-center justify-between">
-                        <Skeleton className="h-5 w-24" />
-                        <Skeleton className="h-5 w-28" />
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="size-10 rounded-xl" />
+                        <div className="space-y-1.5">
+                          <Skeleton className="h-3.5 w-36" />
+                          <Skeleton className="h-3 w-28" />
+                        </div>
                       </div>
-                      <Skeleton className="h-6 w-48" />
-                      <Skeleton className="h-4 w-full" />
-                      <div className="flex items-center justify-between pt-2">
-                        <Skeleton className="h-7 w-24" />
-                        <Skeleton className="h-10 w-28 rounded-lg" />
-                      </div>
+                      <Skeleton className="h-4 w-20" />
                     </div>
                   ))}
                 </div>
@@ -537,16 +495,27 @@ export function VpnView({
                   }
                 />
               ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {filteredPlans.map((plan) => (
-                    <VpnPlanCard
-                      key={plan.id}
-                      plan={plan}
-                      onSelect={() => {
-                        setSelectedPlan(plan);
-                        setIsPurchaseOpen(true);
-                      }}
-                    />
+                <div className="space-y-5" data-testid="vpn-plans-list">
+                  {groupedPlans.map((group) => (
+                    <div key={group.brandKey} className="space-y-1">
+                      {selectedBrand === "all" && groupedPlans.length > 1 && (
+                        <div className="flex items-center justify-between px-1 py-1">
+                          <h2 className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
+                            {group.label}
+                          </h2>
+                          <span className="text-muted-foreground text-[11px] tabular-nums">
+                            {group.items.length}{" "}
+                            {group.items.length === 1 ? "plan" : "plans"}
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="divide-border/60 divide-y">
+                        {group.items.map((plan) => (
+                          <VpnPlanRow key={plan.id} plan={plan} />
+                        ))}
+                      </div>
+                    </div>
                   ))}
                 </div>
               )}
@@ -579,11 +548,11 @@ export function VpnView({
               )}
 
               {isLoadingOrders ? (
-                <div className="space-y-3" aria-busy="true">
+                <div className="divide-border/60 divide-y" aria-busy="true">
                   {Array.from({ length: 3 }).map((_, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between py-3"
+                      className="flex items-center justify-between py-3.5"
                     >
                       <div className="flex items-center gap-3">
                         <Skeleton className="size-10 rounded-xl" />
@@ -615,18 +584,18 @@ export function VpnView({
               ) : (
                 <div className="space-y-5" data-testid="vpn-orders-date-list">
                   {groupedOrders.map((group) => (
-                    <div key={group.label} className="space-y-1.5">
+                    <div key={group.label} className="space-y-1">
                       <div className="flex items-center justify-between px-1 py-1">
-                        <h2 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                        <h2 className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
                           {group.label}
                         </h2>
-                        <span className="text-muted-foreground text-[11px]">
+                        <span className="text-muted-foreground text-[11px] tabular-nums">
                           {group.items.length}{" "}
                           {group.items.length === 1 ? "order" : "orders"}
                         </span>
                       </div>
 
-                      <div className="divide-border/70 divide-y">
+                      <div className="divide-border/60 divide-y">
                         {group.items.map((order) => (
                           <VpnOrderRow
                             key={order.id}
@@ -683,18 +652,6 @@ export function VpnView({
         </>
       )}
 
-      {/* Purchase Confirmation Modal */}
-      <VpnPurchaseModal
-        plan={selectedPlan}
-        open={isPurchaseOpen}
-        onOpenChange={setIsPurchaseOpen}
-        walletBalanceKobo={walletBalanceKobo}
-        accountEmail={authUser?.email ?? null}
-        onOrderCreated={handleOrderCreated}
-        onOutOfStock={() => void loadPlans()}
-        onServiceUnavailable={handleApiError}
-      />
-
       {/* Order Details & Audited Reveal Modal */}
       <VpnOrderRevealModal
         order={selectedOrder}
@@ -706,125 +663,79 @@ export function VpnView({
   );
 }
 
-function VpnPlanCard({
-  plan,
-  onSelect,
-}: {
-  plan: VpnPlan;
-  onSelect: () => void;
-}) {
+function VpnPlanRow({ plan }: { plan: VpnPlan }) {
+  const { ripples, triggerRipple } = useRipple();
   const isProvider = plan.fulfillment_type === "provider";
   const isOutOfStock = !plan.in_stock;
+  const href = `${ROUTES.VPN}/${encodeURIComponent(plan.slug)}`;
 
   return (
-    <article
-      data-testid={`vpn-plan-card-${plan.slug}`}
+    <Link
+      href={href}
+      onPointerDown={triggerRipple}
+      data-testid={`vpn-plan-row-${plan.slug}`}
       className={cn(
-        "border-border bg-card flex flex-col justify-between gap-4 rounded-2xl border p-5 shadow-2xs transition-[border-color,box-shadow] duration-200",
-        isOutOfStock ? "opacity-75" : "hover:border-border-strong hover:shadow-xs"
+        "hover:bg-muted/45 active:bg-muted/65 focus-visible:ring-ring relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-xl px-2 py-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none sm:px-3",
+        isOutOfStock && "opacity-65"
       )}
     >
-      <div className="space-y-3">
-        {/* Top Row: Brand & Delivery Mode */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold">
-            <ShieldCheck
-              className="size-3.5"
+      <RippleSpans ripples={ripples} />
+
+      <div className="relative z-10 flex min-w-0 flex-1 items-center gap-3">
+        <div
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-xl",
+            isOutOfStock
+              ? "bg-muted text-muted-foreground"
+              : "bg-muted/80 text-foreground"
+          )}
+        >
+          {isProvider ? (
+            <Shield
+              className="size-4.5"
               strokeWidth={NAV_ICON_STROKE_WIDTH}
               aria-hidden="true"
             />
-            {formatVpnBrand(plan.brand)}
-          </span>
-
-          <span className="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium">
-            {isProvider ? (
-              <>
-                <Mail
-                  className="size-3.5"
-                  strokeWidth={NAV_ICON_STROKE_WIDTH}
-                  aria-hidden="true"
-                />
-                <span>Email delivery</span>
-              </>
-            ) : (
-              <>
-                <KeyRound
-                  className="size-3.5"
-                  strokeWidth={NAV_ICON_STROKE_WIDTH}
-                  aria-hidden="true"
-                />
-                <span>Instant credentials</span>
-              </>
-            )}
-          </span>
-        </div>
-
-        {/* Plan Name & Description */}
-        <div className="space-y-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-foreground text-base font-bold tracking-tight">
-              {plan.name}
-            </h2>
-            <span className="text-muted-foreground shrink-0 text-xs font-medium">
-              {plan.duration_label}
-            </span>
-          </div>
-          {plan.description && (
-            <p className="text-muted-foreground text-xs leading-relaxed">
-              {plan.description}
-            </p>
+          ) : (
+            <KeyRound
+              className="size-4.5"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
           )}
         </div>
 
-        {/* Optional Features List */}
-        {Array.isArray(plan.features) && plan.features.length > 0 && (
-          <ul className="space-y-1 pt-0.5 text-xs">
-            {plan.features.slice(0, 4).map((feature, idx) => (
-              <li
-                key={idx}
-                className="text-muted-foreground flex items-start gap-1.5"
-              >
-                <Check
-                  className="text-success mt-0.5 size-3.5 shrink-0"
-                  strokeWidth={NAV_ICON_STROKE_WIDTH}
-                  aria-hidden="true"
-                />
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      {/* Bottom Row: Price, Stock & CTA */}
-      <div className="border-border/70 flex items-center justify-between gap-3 border-t pt-4">
-        <div className="min-w-0">
-          <div className="text-foreground font-mono text-lg font-bold tracking-tight tabular-nums sm:text-xl">
-            {formatCurrency(plan.price_kobo, "NGN")}
-          </div>
-          <p className="text-muted-foreground text-[11px]">
-            {isOutOfStock ? (
-              <span className="text-destructive font-medium">Out of stock</span>
-            ) : plan.fulfillment_type === "stock" &&
-              plan.available_stock !== null ? (
-              <span>{plan.available_stock} available</span>
-            ) : (
-              <span>Available now</span>
-            )}
+        <div className="min-w-0 flex-1">
+          <p className="text-foreground truncate text-sm font-semibold">
+            {plan.name}
+          </p>
+          <p className="text-muted-foreground mt-0.5 truncate text-xs">
+            {plan.duration_label} ·{" "}
+            {isOutOfStock
+              ? "Out of stock"
+              : isProvider
+                ? "Email delivery"
+                : "Instant credentials"}
           </p>
         </div>
-
-        <Button
-          type="button"
-          size="sm"
-          disabled={isOutOfStock}
-          onClick={onSelect}
-          className="h-10 shrink-0 rounded-lg px-4 text-xs font-semibold sm:text-sm"
-        >
-          {isOutOfStock ? "Out of Stock" : "Buy Plan"}
-        </Button>
       </div>
-    </article>
+
+      <div className="relative z-10 flex shrink-0 items-center gap-2">
+        <span
+          className={cn(
+            "text-sm font-bold tracking-tight tabular-nums",
+            isOutOfStock ? "text-muted-foreground" : "text-foreground"
+          )}
+        >
+          {formatCurrency(plan.price_kobo, "NGN")}
+        </span>
+        <ChevronRight
+          className="text-muted-foreground size-4 shrink-0"
+          strokeWidth={NAV_ICON_STROKE_WIDTH}
+          aria-hidden="true"
+        />
+      </div>
+    </Link>
   );
 }
 
@@ -835,24 +746,22 @@ function VpnOrderRow({
   order: VpnOrder;
   onSelect: () => void;
 }) {
-  const { ripples, triggerRipple } = useRipple(420);
+  const { ripples, triggerRipple } = useRipple();
   const isProvider = order.fulfillment_type === "provider";
-  const timeStr = formatTimeOnly(order.created_at);
-  const planTitle = order.plan?.name || order.reference;
+  const planTitle = order.plan?.name || "VPN Subscription";
 
   return (
     <button
       type="button"
       onClick={onSelect}
-      onPointerDown={(e) => triggerRipple(e)}
-      className="hover:bg-muted/40 focus-visible:ring-ring relative flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-lg px-1.5 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+      onPointerDown={triggerRipple}
+      data-testid={`vpn-order-row-${order.reference}`}
+      className="hover:bg-muted/45 active:bg-muted/65 focus-visible:ring-ring relative flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-xl px-2 py-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none sm:px-3"
     >
-      <RippleSpans
-        ripples={ripples}
-        className="korak-nav-ripple bg-charcoal/10 dark:bg-primary/20 pointer-events-none absolute z-0 rounded-full"
-      />
-      <div className="relative z-10 flex min-w-0 items-center gap-3">
-        <div className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+      <RippleSpans ripples={ripples} />
+
+      <div className="relative z-10 flex min-w-0 flex-1 items-center gap-3">
+        <div className="bg-muted/80 text-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
           {isProvider ? (
             <Mail
               className="size-4.5"
@@ -868,34 +777,42 @@ function VpnOrderRow({
           )}
         </div>
 
-        <div className="min-w-0">
-          <p className="text-foreground truncate text-xs font-semibold sm:text-sm">
+        <div className="min-w-0 flex-1">
+          <p className="text-foreground truncate text-sm font-semibold">
             {planTitle}
           </p>
-          <p className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-            {timeStr && <span>{timeStr}</span>}
-            {timeStr && <span aria-hidden="true">·</span>}
-            <span
-              className={cn(
-                "inline-flex items-center rounded border px-1.5 py-0.2 text-[10px] font-semibold capitalize",
-                getVpnStatusBadgeClass(order.status)
-              )}
-            >
-              {order.status}
-            </span>
+          <p className="text-muted-foreground mt-0.5 truncate text-xs">
+            <span>{formatTimeOnly(order.created_at)}</span>
+            <span aria-hidden="true"> · </span>
+            {order.has_deliverables ? (
+              <span
+                className={
+                  order.is_revealed
+                    ? undefined
+                    : "text-foreground/80 font-medium"
+                }
+              >
+                {order.is_revealed ? "Viewed" : "Tap to reveal"}
+              </span>
+            ) : (
+              <span className="font-mono">{order.reference}</span>
+            )}
           </p>
         </div>
       </div>
 
-      <div className="relative z-10 shrink-0 text-right">
-        <p className="text-foreground font-mono text-xs font-semibold tabular-nums sm:text-sm">
+      <div className="relative z-10 flex shrink-0 flex-col items-end gap-1">
+        <span className="text-foreground text-sm font-bold tracking-tight tabular-nums">
           {formatCurrency(order.amount_kobo, order.currency || "NGN")}
-        </p>
-        {order.has_deliverables && (
-          <span className="text-primary-text mt-0.5 block text-[10px] font-semibold">
-            {order.is_revealed ? "View details" : "Tap to reveal"}
-          </span>
-        )}
+        </span>
+        <span
+          className={cn(
+            "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize",
+            getVpnStatusBadgeClass(order.status)
+          )}
+        >
+          {order.status}
+        </span>
       </div>
     </button>
   );

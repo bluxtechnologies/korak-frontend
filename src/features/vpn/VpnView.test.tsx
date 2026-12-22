@@ -1,10 +1,9 @@
 import * as React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { VpnView } from "./VpnView";
 import * as vpnApi from "./api";
-import { ApiClientError } from "@/lib/api/client";
 
 vi.mock("@/features/services", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/features/services")>();
@@ -17,17 +16,6 @@ vi.mock("@/features/services", async (importOriginal) => {
     }),
   };
 });
-
-vi.mock("@/lib/api/customer", () => ({
-  customerApi: {
-    getWallet: vi.fn().mockResolvedValue({
-      id: "wal_1",
-      currency: "NGN",
-      balance: 2500000, // ₦25,000
-      updated_at: "2026-12-21T20:00:00Z",
-    }),
-  },
-}));
 
 vi.mock("@/components/ui/sonner", () => ({
   showToast: {
@@ -148,82 +136,30 @@ describe("VpnView Component", () => {
     vi.clearAllMocks();
   });
 
-  it("renders active VPN plans, brand filters, and disables out-of-stock plans", async () => {
+  it("renders clean plan list rows linking to dedicated detail pages and supports brand filters", async () => {
     const user = userEvent.setup();
     render(<VpnView initialPlans={MOCK_PLANS} initialOrders={MOCK_ORDERS} />);
 
     expect(
       screen.getByRole("heading", { level: 1, name: "VPN Subscriptions" })
     ).toBeInTheDocument();
+
+    const pureRow = screen.getByTestId("vpn-plan-row-purevpn-3-months-provider");
+    expect(pureRow).toHaveAttribute("href", "/vpn/purevpn-3-months-provider");
     expect(screen.getByText("PureVPN 3 Months")).toBeInTheDocument();
     expect(screen.getByText("Surfshark 1 Month")).toBeInTheDocument();
     expect(screen.getByText("ExpressVPN 1 Month")).toBeInTheDocument();
+    expect(screen.getByText(/out of stock/i)).toBeInTheDocument();
 
-    // Out of stock button is disabled
+    // Descriptions and inline Buy Plan buttons are moved to the details page
     expect(
-      screen.getByRole("button", { name: "Out of Stock" })
-    ).toBeDisabled();
+      screen.queryByRole("button", { name: "Buy Plan" })
+    ).not.toBeInTheDocument();
 
     // Filter by PureVPN brand
     await user.click(screen.getByRole("button", { name: "PureVPN" }));
     expect(screen.getByText("PureVPN 3 Months")).toBeInTheDocument();
     expect(screen.queryByText("Surfshark 1 Month")).not.toBeInTheDocument();
-  });
-
-  it("shows optional delivery email input for provider plans and submits purchase", async () => {
-    const user = userEvent.setup();
-    const purchaseSpy = vi
-      .spyOn(vpnApi, "purchaseVpn")
-      .mockResolvedValueOnce(MOCK_ORDERS[1]);
-    vi.spyOn(vpnApi, "getVpnPlans").mockResolvedValue(MOCK_PLANS);
-
-    render(<VpnView initialPlans={MOCK_PLANS} initialOrders={[]} />);
-
-    const buyButtons = screen.getAllByRole("button", { name: "Buy Plan" });
-    await user.click(buyButtons[0]); // PureVPN (provider)
-
-    expect(screen.getByTestId("vpn-purchase-modal")).toBeInTheDocument();
-    const emailInput = screen.getByLabelText(/delivery email/i);
-    await user.type(emailInput, "buyer@example.com");
-
-    await user.click(screen.getByRole("button", { name: /pay ₦8,500\.00/i }));
-
-    await waitFor(() => {
-      expect(purchaseSpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          plan_id: MOCK_PLANS[0].id,
-          email: "buyer@example.com",
-        })
-      );
-    });
-
-    // Switches to orders and opens reveal modal
-    expect(
-      await screen.findByTestId("vpn-order-reveal-modal")
-    ).toBeInTheDocument();
-  });
-
-  it("handles insufficient_balance error with Fund Wallet link", async () => {
-    const user = userEvent.setup();
-    vi.spyOn(vpnApi, "purchaseVpn").mockRejectedValueOnce(
-      new ApiClientError("Insufficient balance", 422, "insufficient_balance")
-    );
-
-    render(<VpnView initialPlans={[MOCK_PLANS[1]]} initialOrders={[]} />);
-
-    await user.click(screen.getByRole("button", { name: "Buy Plan" }));
-    // Stock plan should NOT render delivery email input
-    expect(screen.queryByLabelText(/delivery email/i)).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: /pay ₦7,500\.00/i }));
-
-    expect(
-      await screen.findByTestId("vpn-purchase-error")
-    ).toHaveTextContent(/wallet balance is too low/i);
-    expect(screen.getByRole("link", { name: /fund wallet/i })).toHaveAttribute(
-      "href",
-      "/wallet"
-    );
   });
 
   it("reveals stock credentials and email delivery confirmation via audited reveal endpoint", async () => {

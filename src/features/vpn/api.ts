@@ -99,6 +99,27 @@ export function generateVpnIdempotencyKey(): string {
   return `vpn-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+let cachedVpnPlans: VpnPlan[] | null = null;
+
+/**
+ * Returns a previously fetched VPN plan from the in-memory session cache
+ * so navigating from /vpn to /vpn/[slug] renders immediately.
+ */
+export function getCachedVpnPlan(slugOrId: string): VpnPlan | null {
+  if (!cachedVpnPlans) return null;
+  const decoded = decodeURIComponent(slugOrId).trim().toLowerCase();
+  return (
+    cachedVpnPlans.find(
+      (plan) =>
+        plan.slug.toLowerCase() === decoded || plan.id.toLowerCase() === decoded
+    ) ?? null
+  );
+}
+
+export function clearVpnPlansCache(): void {
+  cachedVpnPlans = null;
+}
+
 /**
  * List all active VPN plans (provider & encrypted stock).
  * GET /api/v1/vpn/plans
@@ -107,7 +128,32 @@ export async function getVpnPlans(brand?: string): Promise<VpnPlan[]> {
   const { data } = await apiClient.get<{ data: VpnPlan[] }>("/api/v1/vpn/plans", {
     params: brand ? { brand } : undefined,
   });
-  return Array.isArray(data?.data) ? data.data : [];
+  const list = Array.isArray(data?.data) ? data.data : [];
+  if (!brand) {
+    cachedVpnPlans = list;
+  }
+  return list;
+}
+
+/**
+ * Resolve a single VPN plan by slug or ID via GET /api/v1/vpn/plans.
+ */
+export async function getVpnPlanBySlug(
+  slugOrId: string,
+  options?: { forceRefresh?: boolean }
+): Promise<VpnPlan | null> {
+  if (!options?.forceRefresh) {
+    const cached = getCachedVpnPlan(slugOrId);
+    if (cached) return cached;
+  }
+  const plans = await getVpnPlans();
+  const decoded = decodeURIComponent(slugOrId).trim().toLowerCase();
+  return (
+    plans.find(
+      (plan) =>
+        plan.slug.toLowerCase() === decoded || plan.id.toLowerCase() === decoded
+    ) ?? null
+  );
 }
 
 /**
