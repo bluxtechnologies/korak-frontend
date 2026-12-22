@@ -108,12 +108,12 @@ export function SettingsView({
   }, [initialProfile]);
 
   return (
-    <div className={cn("space-y-6", className)} data-testid="settings-view">
-      {/* Tab Navigation Navigation Controls with Spring Sliding Pill Indicator */}
+    <div className={cn("space-y-4", className)} data-testid="settings-view">
+      {/* App-Like Segmented Control with Spring Sliding Pill */}
       <div
         role="tablist"
         aria-label="Settings sections"
-        className="flex flex-wrap gap-1 p-1 border border-border bg-surface rounded-md max-w-fit"
+        className="grid grid-cols-3 gap-1 rounded-[14px] border border-border bg-muted/50 p-1"
       >
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -130,7 +130,7 @@ export function SettingsView({
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "relative flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors",
+                "relative flex items-center justify-center gap-1.5 px-2.5 py-2 text-[11px] sm:text-xs font-medium rounded-[10px] transition-colors",
                 isSelected
                   ? "text-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"
@@ -139,12 +139,12 @@ export function SettingsView({
               {isSelected && (
                 <motion.span
                   layoutId="settingsActiveTabPill"
-                  className="absolute inset-0 rounded-md bg-card border border-border/80 shadow-xs"
+                  className="absolute inset-0 rounded-[10px] bg-card border border-border/80 shadow-xs"
                   transition={{ type: "spring", stiffness: 450, damping: 35 }}
                 />
               )}
-              <Icon className="h-3.5 w-3.5 relative z-10" />
-              <span className="relative z-10">{tab.label}</span>
+              <Icon className="h-3.5 w-3.5 shrink-0 relative z-10" />
+              <span className="relative z-10 truncate">{tab.label}</span>
             </button>
           );
         })}
@@ -153,13 +153,13 @@ export function SettingsView({
       {/* Loading Skeleton */}
       {isLoading && (
         <div className="space-y-4" data-testid="settings-loading-skeleton">
-          <Skeleton className="h-64 w-full rounded-md" />
+          <Skeleton className="h-64 w-full rounded-[16px]" />
         </div>
       )}
 
       {/* Tab Panels */}
       {!isLoading && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Profile Tab Panel (F13.1) */}
           <div
             role="tabpanel"
@@ -183,7 +183,7 @@ export function SettingsView({
             hidden={activeTab !== "security"}
           >
             {activeTab === "security" && (
-              <div className="space-y-6">
+              <div className="space-y-4">
                 <DeviceVerificationCard
                   enabled={profile?.device_verification_enabled ?? false}
                   onStatusChanged={(newVal) => {
@@ -211,7 +211,7 @@ export function SettingsView({
             hidden={activeTab !== "sessions"}
           >
             {activeTab === "sessions" && (
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {sessions && <ActiveSessionsCard sessions={sessions} />}
                 {devices && <TrustedDevicesCard devices={devices} />}
               </div>

@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { getSafeErrorMessage } from "@/lib/api/errors";
 import { toggleDeviceVerification } from "./api";
 
@@ -77,22 +78,28 @@ export function DeviceVerificationCard({
   };
 
   return (
-    <Card className={className} data-testid="device-verification-card">
-      <CardHeader className="pb-4 border-b border-border/60">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
+    <Card
+      className={cn(
+        "rounded-[16px] border-border bg-card shadow-none overflow-hidden",
+        className
+      )}
+      data-testid="device-verification-card"
+    >
+      <CardHeader className="p-4 sm:p-5 pb-4 border-b border-border/60">
+        <div className="flex items-start sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
             <div
               aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-primary"
+              className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-primary/20 bg-primary/10 text-primary-text"
             >
-              <Smartphone className="h-4 w-4" />
+              <Smartphone className="size-4.5" />
             </div>
-            <div>
-              <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-                Device Verification (OTP)
+            <div className="min-w-0">
+              <CardTitle className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2 flex-wrap">
+                <span>Device Verification (OTP)</span>
                 <Badge
                   variant={enabled ? "success" : "secondary"}
-                  className="text-[10px] font-medium tracking-tight uppercase"
+                  className="text-[10px] font-semibold tracking-tight uppercase"
                 >
                   {enabled ? "Active" : "Disabled"}
                 </Badge>
@@ -103,7 +110,7 @@ export function DeviceVerificationCard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0 pt-0.5 sm:pt-0">
             {isLoading && (
               <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />
             )}
@@ -119,10 +126,10 @@ export function DeviceVerificationCard({
         </div>
       </CardHeader>
 
-      <CardContent className="pt-4 text-xs text-muted-foreground space-y-2">
-        <div className="flex items-start gap-2">
-          <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-          <p>
+      <CardContent className="p-4 sm:p-5 pt-4 text-xs text-muted-foreground">
+        <div className="flex items-start gap-2.5 rounded-[12px] bg-muted/40 p-3">
+          <ShieldCheck className="h-4 w-4 text-primary-text shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
             When turned <strong>ON</strong>, any login from a new computer, phone, or browser will send a secure 6-digit confirmation code to your email address before granting access.
           </p>
         </div>

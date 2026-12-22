@@ -12,15 +12,15 @@ export const metadata: Metadata = {
 
 export default function SecuritySettingsPage() {
   return (
-    <PageContainer>
-      <SubpageHeader
-        title="Password & Security"
-        description="Configure two-factor email OTP device verification, update your password, and monitor security activity."
-        fallbackHref={ROUTES.SETTINGS}
-        backLabel="Back to Settings"
-      />
+    <PageContainer className="py-4 sm:py-8">
+      <div className="mx-auto w-full max-w-xl space-y-5">
+        <SubpageHeader
+          title="Password & Security"
+          description="Protect your account with OTP verification, password updates, and activity logs."
+          fallbackHref={ROUTES.SETTINGS}
+          backLabel="Back to Settings"
+        />
 
-      <div className="mt-6">
         <SettingsView defaultTab="security" />
       </div>
     </PageContainer>

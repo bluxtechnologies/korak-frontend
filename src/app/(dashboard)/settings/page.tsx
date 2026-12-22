@@ -12,15 +12,15 @@ export const metadata: Metadata = {
 
 export default function SettingsPage() {
   return (
-    <PageContainer>
-      <SubpageHeader
-        title="Settings & Security"
-        description="Manage your account profile, password, active sessions, and remembered devices."
-        fallbackHref={ROUTES.MENU}
-        backLabel="Back to Menu"
-      />
+    <PageContainer className="py-4 sm:py-8">
+      <div className="mx-auto w-full max-w-xl space-y-5">
+        <SubpageHeader
+          title="Settings & Security"
+          description="Manage your profile, security, and connected devices."
+          fallbackHref={ROUTES.MENU}
+          backLabel="Back to Menu"
+        />
 
-      <div className="mt-6">
         <SettingsView defaultTab="profile" />
       </div>
     </PageContainer>

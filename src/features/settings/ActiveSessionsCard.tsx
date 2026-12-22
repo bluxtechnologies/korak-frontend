@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/formatters";
 import { revokeOtherSessions, type ActiveSession } from "./api";
 
@@ -65,10 +66,16 @@ export function ActiveSessionsCard({
 
   return (
     <>
-      <Card className={className} data-testid="active-sessions-card">
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 space-y-2 sm:space-y-0 border-b border-border/60">
+      <Card
+        className={cn(
+          "rounded-[16px] border-border bg-card shadow-none overflow-hidden",
+          className
+        )}
+        data-testid="active-sessions-card"
+      >
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 sm:p-5 pb-4 space-y-2 sm:space-y-0 border-b border-border/60">
           <div>
-            <CardTitle className="text-base font-semibold text-foreground">
+            <CardTitle className="text-sm sm:text-base font-bold text-foreground">
               Active Sessions
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground mt-0.5">
@@ -82,7 +89,7 @@ export function ActiveSessionsCard({
               variant="outline"
               size="sm"
               onClick={() => setIsConfirmOpen(true)}
-              className="text-destructive hover:bg-destructive-surface hover:text-destructive text-xs h-8"
+              className="rounded-[10px] text-destructive hover:bg-destructive-surface hover:text-destructive text-xs h-8 self-start sm:self-auto"
               data-testid="revoke-others-button"
             >
               Sign out other sessions
@@ -90,41 +97,41 @@ export function ActiveSessionsCard({
           )}
         </CardHeader>
 
-        <CardContent className="pt-4 divide-y divide-border/60">
+        <CardContent className="p-4 sm:p-5 divide-y divide-border/60">
           {sessions.map((session) => {
             const Icon = DEVICE_ICONS[session.device_type] ?? Laptop;
 
             return (
               <div
                 key={session.id}
-                className="flex items-center justify-between py-3.5 first:pt-0 last:pb-0"
+                className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
                 data-testid={`session-item-${session.id}`}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div
                     aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-muted-foreground"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-border bg-muted/50 text-muted-foreground"
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className="size-4.5" />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-xs font-medium text-foreground">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-xs font-semibold text-foreground truncate">
                         {session.browser}
                       </p>
                       {session.is_current && (
                         <Badge variant="success">Current Session</Badge>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-0.5">
+                    <p className="text-xs text-muted-foreground mt-0.5 truncate">
                       {session.ip_address}
                       {session.location ? ` • ${session.location}` : ""}
                     </p>
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <span className="text-xs text-muted-foreground block">
+                <div className="text-right shrink-0">
+                  <span className="text-[11px] font-medium text-muted-foreground block">
                     {session.is_current
                       ? "Active now"
                       : `Last active ${formatDate(session.last_active_at, {

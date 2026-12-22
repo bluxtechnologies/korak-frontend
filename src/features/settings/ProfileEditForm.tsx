@@ -30,6 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getSafeErrorMessage } from "@/lib/api/errors";
 import { ApiClientError } from "@/lib/api/client";
+import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/formatters";
 import { updateProfile, type UserProfile } from "./api";
 
@@ -161,26 +162,32 @@ export function ProfileEditForm({
   const isVerified = Boolean(profile?.email_verified_at);
 
   return (
-    <Card className={className} data-testid="profile-edit-form-card">
-      <CardHeader className="pb-4 border-b border-border/60">
+    <Card
+      className={cn(
+        "rounded-[16px] border-border bg-card shadow-none overflow-hidden",
+        className
+      )}
+      data-testid="profile-edit-form-card"
+    >
+      <CardHeader className="p-4 sm:p-5 pb-4 border-b border-border/60">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3.5">
             <div
               aria-hidden="true"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-primary font-semibold text-lg"
+              className="flex size-12 shrink-0 items-center justify-center rounded-[14px] border border-primary/20 bg-primary/10 text-primary-text font-bold text-base"
             >
-              {initials || <User className="h-6 w-6" />}
+              {initials || <User className="size-5" />}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <CardTitle className="text-base font-semibold text-foreground">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <CardTitle className="text-sm sm:text-base font-bold text-foreground truncate">
                   {displayName}
                 </CardTitle>
                 <Badge variant={isVerified ? "success" : "warning"}>
                   {isVerified ? "Verified" : "Unverified"}
                 </Badge>
               </div>
-              <CardDescription className="text-xs text-muted-foreground mt-0.5">
+              <CardDescription className="text-xs text-muted-foreground mt-0.5 truncate">
                 Member since {profile?.created_at ? formatDate(profile.created_at, { year: "numeric", month: "short" }) : "Recently"} • ID: {profile?.id || "N/A"}
               </CardDescription>
             </div>
@@ -188,7 +195,7 @@ export function ProfileEditForm({
         </div>
       </CardHeader>
 
-      <CardContent className="pt-6">
+      <CardContent className="p-4 sm:p-5 pt-5">
         {serverError && (
           <Alert variant="destructive" className="mb-6">
             <AlertDescription>{serverError}</AlertDescription>
@@ -213,6 +220,7 @@ export function ProfileEditForm({
                       <Input
                         placeholder="e.g. Amara Nwosu"
                         autoComplete="name"
+                        className="h-11 rounded-[12px]"
                         {...field}
                       />
                     </FormControl>
@@ -231,6 +239,7 @@ export function ProfileEditForm({
                       <Input
                         placeholder="e.g. amaranwosu"
                         autoComplete="username"
+                        className="h-11 rounded-[12px]"
                         {...field}
                       />
                     </FormControl>
@@ -255,6 +264,7 @@ export function ProfileEditForm({
                         type="email"
                         placeholder="you@example.com"
                         autoComplete="email"
+                        className="h-11 rounded-[12px]"
                         {...field}
                       />
                     </FormControl>
@@ -274,6 +284,7 @@ export function ProfileEditForm({
                         type="tel"
                         placeholder="e.g. 08023456789"
                         autoComplete="tel"
+                        className="h-11 rounded-[12px]"
                         {...field}
                       />
                     </FormControl>
@@ -289,11 +300,11 @@ export function ProfileEditForm({
         </Form>
       </CardContent>
 
-      <CardFooter className="flex items-center justify-between pt-4 border-t border-border/60">
+      <CardFooter className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5 pt-4 border-t border-border/60 bg-muted/20">
         <p className="text-xs text-muted-foreground">
           {isDirty ? "You have unsaved changes." : "Profile information is up to date."}
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 ml-auto">
           {isDirty && (
             <Button
               type="button"
@@ -301,6 +312,7 @@ export function ProfileEditForm({
               size="sm"
               disabled={isSubmitting}
               onClick={() => form.reset()}
+              className="h-9 rounded-[10px]"
             >
               Discard
             </Button>
@@ -311,6 +323,7 @@ export function ProfileEditForm({
             isLoading={isSubmitting}
             loadingText="Saving changes..."
             disabled={!isDirty || isSubmitting}
+            className="h-9 rounded-[10px] px-4"
           >
             Save Changes
           </SubmitButton>

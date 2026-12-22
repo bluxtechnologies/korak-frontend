@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { KeyRound, ShieldCheck } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   Card,
   CardContent,
@@ -113,17 +114,23 @@ export function ChangePasswordForm({
   };
 
   return (
-    <Card className={className} data-testid="change-password-card">
-      <CardHeader className="pb-4 border-b border-border/60">
+    <Card
+      className={cn(
+        "rounded-[16px] border-border bg-card shadow-none overflow-hidden",
+        className
+      )}
+      data-testid="change-password-card"
+    >
+      <CardHeader className="p-4 sm:p-5 pb-4 border-b border-border/60">
         <div className="flex items-center gap-3">
           <div
             aria-hidden="true"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-primary"
+            className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-primary/20 bg-primary/10 text-primary-text"
           >
-            <KeyRound className="h-5 w-5" />
+            <KeyRound className="size-4.5" />
           </div>
-          <div>
-            <CardTitle className="text-base font-semibold text-foreground">
+          <div className="min-w-0">
+            <CardTitle className="text-sm sm:text-base font-bold text-foreground">
               Change Password
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground mt-0.5">
@@ -133,7 +140,7 @@ export function ChangePasswordForm({
         </div>
       </CardHeader>
 
-      <CardContent className="pt-6">
+      <CardContent className="p-4 sm:p-5 pt-5">
         {serverError && (
           <Alert variant="destructive" className="mb-6">
             <AlertDescription>{serverError}</AlertDescription>
@@ -144,7 +151,7 @@ export function ChangePasswordForm({
           <form
             id="change-password-form"
             onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-4 max-w-md"
+            className="space-y-4"
             noValidate
           >
             <FormField
@@ -157,6 +164,7 @@ export function ChangePasswordForm({
                     <PasswordInput
                       placeholder="Enter current password"
                       autoComplete="current-password"
+                      className="h-11 rounded-[12px]"
                       {...field}
                     />
                   </FormControl>
@@ -175,6 +183,7 @@ export function ChangePasswordForm({
                     <PasswordInput
                       placeholder="Minimum 12 characters"
                       autoComplete="new-password"
+                      className="h-11 rounded-[12px]"
                       {...field}
                     />
                   </FormControl>
@@ -196,6 +205,7 @@ export function ChangePasswordForm({
                     <PasswordInput
                       placeholder="Re-enter new password"
                       autoComplete="new-password"
+                      className="h-11 rounded-[12px]"
                       {...field}
                     />
                   </FormControl>
@@ -207,9 +217,9 @@ export function ChangePasswordForm({
         </Form>
       </CardContent>
 
-      <CardFooter className="flex items-center justify-between pt-4 border-t border-border/60">
+      <CardFooter className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5 pt-4 border-t border-border/60 bg-muted/20">
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <ShieldCheck className="h-4 w-4 text-success" />
+          <ShieldCheck className="h-4 w-4 text-success shrink-0" />
           <span>Passwords are encrypted with bcrypt (cost 12)</span>
         </div>
 
@@ -218,6 +228,7 @@ export function ChangePasswordForm({
           size="sm"
           isLoading={isSubmitting}
           loadingText="Updating..."
+          className="h-9 rounded-[10px] px-4 ml-auto"
         >
           Update Password
         </SubmitButton>

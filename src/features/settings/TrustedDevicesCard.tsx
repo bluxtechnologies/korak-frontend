@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/formatters";
 import { revokeTrustedDevice, type TrustedDevice } from "./api";
 
@@ -61,9 +62,15 @@ export function TrustedDevicesCard({
 
   return (
     <>
-      <Card className={className} data-testid="trusted-devices-card">
-        <CardHeader className="pb-4 border-b border-border/60">
-          <CardTitle className="text-base font-semibold text-foreground">
+      <Card
+        className={cn(
+          "rounded-[16px] border-border bg-card shadow-none overflow-hidden",
+          className
+        )}
+        data-testid="trusted-devices-card"
+      >
+        <CardHeader className="p-4 sm:p-5 pb-4 border-b border-border/60">
+          <CardTitle className="text-sm sm:text-base font-bold text-foreground">
             Trusted Devices
           </CardTitle>
           <CardDescription className="text-xs text-muted-foreground mt-0.5">
@@ -71,7 +78,7 @@ export function TrustedDevicesCard({
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="pt-0">
+        <CardContent className="p-4 sm:p-5 pt-0">
           {devices.length === 0 ? (
             <EmptyState
               icon={Shield}
@@ -85,21 +92,21 @@ export function TrustedDevicesCard({
               {devices.map((device) => (
                 <div
                   key={device.id}
-                  className="flex items-center justify-between py-3.5 first:pt-4"
+                  className="flex items-center justify-between gap-3 py-3.5 first:pt-4 last:pb-0"
                   data-testid={`trusted-device-${device.id}`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div
                       aria-hidden="true"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-muted-foreground"
+                      className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-border bg-muted/50 text-muted-foreground"
                     >
-                      <Smartphone className="h-4 w-4" />
+                      <Smartphone className="size-4.5" />
                     </div>
-                    <div>
-                      <p className="text-xs font-medium text-foreground">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-foreground truncate">
                         {device.device_name}
                       </p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
+                      <p className="text-xs text-muted-foreground mt-0.5 truncate">
                         {device.ip_address} • Trusted on{" "}
                         {formatDate(device.trusted_at, {
                           month: "short",
@@ -115,10 +122,10 @@ export function TrustedDevicesCard({
                     variant="ghost"
                     size="sm"
                     onClick={() => setTargetDevice(device)}
-                    className="text-muted-foreground hover:text-destructive hover:bg-destructive-surface h-8 px-2 text-xs gap-1.5"
+                    className="rounded-[10px] text-muted-foreground hover:text-destructive hover:bg-destructive-surface h-8 px-2.5 text-xs gap-1.5 shrink-0"
                     aria-label={`Revoke ${device.device_name}`}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="size-3.5" />
                     <span>Revoke</span>
                   </Button>
                 </div>
