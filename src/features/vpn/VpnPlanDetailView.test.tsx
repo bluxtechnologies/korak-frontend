@@ -87,8 +87,9 @@ describe("VpnPlanDetailView Component", () => {
     vpnApi.clearVpnPlansCache();
   });
 
-  it("renders provider plan details, accepts optional delivery email, submits purchase, and reveals delivery confirmation", async () => {
+  it("opens purchase modal for provider plan, accepts optional email, submits, and opens reveal modal", async () => {
     const user = userEvent.setup();
+    vi.spyOn(vpnApi, "getVpnPlanBySlug").mockResolvedValue(PROVIDER_PLAN);
     const purchaseSpy = vi.spyOn(vpnApi, "purchaseVpn").mockResolvedValueOnce({
       id: "01JMCZ99F22R33E893P14E0Y3E",
       reference: "VPN-X9Y8Z7W6V5U4",
@@ -139,6 +140,12 @@ describe("VpnPlanDetailView Component", () => {
     expect(screen.getByText("PureVPN 3 Months")).toBeInTheDocument();
     expect(screen.getByText("Multi-device support")).toBeInTheDocument();
 
+    // Checkout form should NOT be rendered inline on the page before opening modal
+    expect(screen.queryByLabelText(/delivery email/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Buy Plan" }));
+    expect(screen.getByTestId("vpn-purchase-modal")).toBeInTheDocument();
+
     const emailInput = screen.getByLabelText(/delivery email/i);
     await user.type(emailInput, "buyer@example.com");
 
@@ -154,7 +161,7 @@ describe("VpnPlanDetailView Component", () => {
     });
 
     expect(
-      await screen.findByTestId("vpn-order-confirmation")
+      await screen.findByTestId("vpn-order-reveal-modal")
     ).toBeInTheDocument();
 
     await user.click(
@@ -163,7 +170,7 @@ describe("VpnPlanDetailView Component", () => {
     expect(await screen.findByTestId("vpn-revealed-email")).toBeInTheDocument();
   });
 
-  it("omits delivery email input for stock plans and handles insufficient_balance with Fund Wallet link", async () => {
+  it("omits delivery email input for stock plans in modal and handles insufficient_balance with Fund Wallet link", async () => {
     const user = userEvent.setup();
     vi.spyOn(vpnApi, "purchaseVpn").mockRejectedValueOnce(
       new ApiClientError("Insufficient balance", 422, "insufficient_balance")
@@ -173,6 +180,8 @@ describe("VpnPlanDetailView Component", () => {
       <VpnPlanDetailView slug={STOCK_PLAN.slug} initialPlan={STOCK_PLAN} />
     );
 
+    await user.click(screen.getByRole("button", { name: "Buy Plan" }));
+    expect(screen.getByTestId("vpn-purchase-modal")).toBeInTheDocument();
     expect(screen.queryByLabelText(/delivery email/i)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /pay ₦7,500\.00/i }));
@@ -186,7 +195,7 @@ describe("VpnPlanDetailView Component", () => {
     );
   });
 
-  it("disables checkout button when plan is out of stock", () => {
+  it("disables primary button when plan is out of stock", async () => {
     render(
       <VpnPlanDetailView
         slug={OUT_OF_STOCK_PLAN.slug}
@@ -194,8 +203,10 @@ describe("VpnPlanDetailView Component", () => {
       />
     );
 
-    expect(
-      screen.getByRole("button", { name: "Out of Stock" })
-    ).toBeDisabled();
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Out of Stock" })
+      ).toBeDisabled();
+    });
   });
 });

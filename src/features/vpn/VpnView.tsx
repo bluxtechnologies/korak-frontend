@@ -348,7 +348,7 @@ export function VpnView({
               {activeTab === "plans" && (
                 <span
                   aria-hidden="true"
-                  className="bg-charcoal dark:bg-primary absolute inset-x-6 bottom-0 h-0.5 rounded-full"
+                  className="bg-primary absolute inset-x-8 bottom-0 h-[3px] rounded-t-full"
                 />
               )}
             </button>
@@ -367,14 +367,14 @@ export function VpnView({
             >
               <span>My Orders</span>
               {totalOrdersCount > 0 && (
-                <span className="bg-muted text-muted-foreground inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
+                <span className="bg-butter text-charcoal dark:bg-primary/20 dark:text-primary inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums">
                   {totalOrdersCount}
                 </span>
               )}
               {activeTab === "orders" && (
                 <span
                   aria-hidden="true"
-                  className="bg-charcoal dark:bg-primary absolute inset-x-6 bottom-0 h-0.5 rounded-full"
+                  className="bg-primary absolute inset-x-8 bottom-0 h-[3px] rounded-t-full"
                 />
               )}
             </button>
@@ -396,8 +396,8 @@ export function VpnView({
                     className={cn(
                       "shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                       selectedBrand === "all"
-                        ? "bg-charcoal text-white dark:bg-white dark:text-charcoal"
-                        : "bg-muted/70 text-muted-foreground hover:text-foreground"
+                        ? "bg-primary text-primary-foreground shadow-2xs"
+                        : "border-border/80 bg-card text-muted-foreground hover:text-foreground border"
                     )}
                   >
                     All
@@ -412,8 +412,8 @@ export function VpnView({
                         className={cn(
                           "shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                           isSelected
-                            ? "bg-charcoal text-white dark:bg-white dark:text-charcoal"
-                            : "bg-muted/70 text-muted-foreground hover:text-foreground"
+                            ? "bg-primary text-primary-foreground shadow-2xs"
+                            : "border-border/80 bg-card text-muted-foreground hover:text-foreground border"
                         )}
                       >
                         {formatVpnBrand(brand)}
@@ -687,7 +687,7 @@ function VpnPlanRow({ plan }: { plan: VpnPlan }) {
             "flex size-10 shrink-0 items-center justify-center rounded-xl",
             isOutOfStock
               ? "bg-muted text-muted-foreground"
-              : "bg-muted/80 text-foreground"
+              : "bg-butter text-charcoal dark:bg-primary/15 dark:text-primary"
           )}
         >
           {isProvider ? (
@@ -761,7 +761,7 @@ function VpnOrderRow({
       <RippleSpans ripples={ripples} />
 
       <div className="relative z-10 flex min-w-0 flex-1 items-center gap-3">
-        <div className="bg-muted/80 text-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
+        <div className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
           {isProvider ? (
             <Mail
               className="size-4.5"
