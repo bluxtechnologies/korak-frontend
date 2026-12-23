@@ -135,6 +135,14 @@ describe("VirtualNumbersView", () => {
       expect(screen.getByTestId("summary-price")).toHaveTextContent("₦465.00");
     });
 
+    // Available Stock row is intentionally omitted
+    expect(screen.queryByText(/available stock/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/1,420 available/i)).not.toBeInTheDocument();
+
+    // Brand and country SVG icons render inside the triggers
+    expect(serviceTrigger.querySelector("svg")).not.toBeNull();
+    expect(countryTrigger.querySelector("svg")).not.toBeNull();
+
     await user.click(screen.getByRole("button", { name: /get virtual number/i }));
 
     expect(await screen.findByTestId("active-sms-terminal")).toBeInTheDocument();

@@ -11,6 +11,7 @@ export interface SearchableSelectOption {
   label: string;
   sublabel?: string;
   rightText?: string;
+  icon?: React.ReactNode;
   popular?: boolean;
   disabled?: boolean;
   keywords?: string;
@@ -150,14 +151,18 @@ export function SearchableSelect({
         )}
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <Check
-            className={cn(
-              "size-3.5 shrink-0 transition-opacity",
-              isSelected ? "text-primary-text opacity-100" : "opacity-0"
-            )}
-            strokeWidth={NAV_ICON_STROKE_WIDTH + 0.25}
-            aria-hidden="true"
-          />
+          {opt.icon ? (
+            <span className="shrink-0">{opt.icon}</span>
+          ) : (
+            <Check
+              className={cn(
+                "size-3.5 shrink-0 transition-opacity",
+                isSelected ? "text-primary-text opacity-100" : "opacity-0"
+              )}
+              strokeWidth={NAV_ICON_STROKE_WIDTH + 0.25}
+              aria-hidden="true"
+            />
+          )}
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold sm:text-sm">
               {opt.label}
@@ -170,16 +175,25 @@ export function SearchableSelect({
           </div>
         </div>
 
-        {opt.rightText && (
-          <span
-            className={cn(
-              "shrink-0 text-xs font-bold",
-              isSelected ? "text-primary-text" : "text-foreground"
-            )}
-          >
-            {opt.rightText}
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          {opt.rightText && (
+            <span
+              className={cn(
+                "text-xs font-bold tabular-nums",
+                isSelected ? "text-primary-text" : "text-foreground"
+              )}
+            >
+              {opt.rightText}
+            </span>
+          )}
+          {opt.icon && isSelected && (
+            <Check
+              className="text-primary-text size-3.5 shrink-0"
+              strokeWidth={NAV_ICON_STROKE_WIDTH + 0.25}
+              aria-hidden="true"
+            />
+          )}
+        </div>
       </button>
     );
   };
@@ -201,8 +215,14 @@ export function SearchableSelect({
         )}
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          {leadingIcon && (
-            <span className="text-muted-foreground shrink-0">{leadingIcon}</span>
+          {selectedOption?.icon ? (
+            <span className="shrink-0">{selectedOption.icon}</span>
+          ) : (
+            leadingIcon && (
+              <span className="text-muted-foreground shrink-0">
+                {leadingIcon}
+              </span>
+            )
           )}
           {selectedOption ? (
             <span className="truncate font-medium">{selectedOption.label}</span>

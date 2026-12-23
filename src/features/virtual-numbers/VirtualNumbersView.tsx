@@ -32,6 +32,7 @@ import { getSafeErrorMessage } from "@/lib/api/errors";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { ActiveSmsTerminal } from "./ActiveSmsTerminal";
+import { CountryFlagIcon, ServiceBrandIcon } from "./CatalogIcons";
 import { SearchableSelect, type SearchableSelectOption } from "./SearchableSelect";
 import {
   getServiceUnavailableMessage,
@@ -330,6 +331,7 @@ export function VirtualNumbersView({
       (Array.isArray(services) ? services : []).map((svc) => ({
         value: svc.code,
         label: svc.name,
+        icon: <ServiceBrandIcon code={svc.code} name={svc.name} />,
         popular: isPopularService(svc),
         keywords: svc.code,
       })),
@@ -346,17 +348,14 @@ export function VirtualNumbersView({
       return {
         value: String(country.id),
         label: country.name,
-        sublabel: offer
-          ? `${offer.available_count.toLocaleString()} available`
-          : isLoadingOffers
-            ? "Checking stock..."
-            : undefined,
+        icon: <CountryFlagIcon name={country.name} />,
+        sublabel: outOfStock ? "Unavailable" : undefined,
         rightText: offer ? offer.formatted_price : undefined,
         popular: isPopularCountry(country),
         disabled: outOfStock,
       };
     });
-  }, [countries, selectedService, offersMap, isLoadingOffers]);
+  }, [countries, selectedService, offersMap]);
 
   const currentOffer: SmsOffer | null =
     selectedService && selectedCountry
@@ -591,6 +590,7 @@ export function VirtualNumbersView({
                     searchPlaceholder="Search countries..."
                     emptyMessage="No matching country found."
                     disabled={!selectedService}
+                    isLoading={isLoadingOffers}
                     options={countryOptions}
                     value={selectedCountryId !== null ? String(selectedCountryId) : null}
                     onValueChange={(val) => {
@@ -650,17 +650,9 @@ export function VirtualNumbersView({
                 {/* Compact Price & Wallet Summary */}
                 <div className="border-border bg-muted/40 space-y-2 rounded-[10px] border p-3.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Available Stock</span>
-                    <span className="text-foreground font-semibold">
-                      {currentOffer
-                        ? currentOffer.available_count.toLocaleString()
-                        : "—"}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
                     <span className="text-foreground font-semibold">Total to Pay</span>
                     <span
-                      className="text-primary-text text-base font-bold"
+                      className="text-primary-text text-base font-bold tabular-nums"
                       data-testid="summary-price"
                     >
                       {currentOffer ? currentOffer.formatted_price : "₦0.00"}
@@ -672,7 +664,7 @@ export function VirtualNumbersView({
                         <Wallet className="size-3" aria-hidden="true" />
                         <span>Wallet Balance</span>
                       </span>
-                      <span className="text-foreground font-medium">
+                      <span className="text-foreground font-medium tabular-nums">
                         {formatCurrency(walletBalanceKobo, "NGN")}
                       </span>
                     </div>
