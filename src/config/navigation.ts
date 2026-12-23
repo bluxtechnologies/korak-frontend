@@ -52,6 +52,8 @@ export const ROUTES = {
   NUMBERS: "/numbers",
   VIRTUAL_NUMBERS: "/virtual-numbers",
   VIRTUAL_NUMBERS_HISTORY: "/virtual-numbers/history",
+  DISPOSABLE_EMAILS: "/emails",
+  DISPOSABLE_EMAILS_HISTORY: "/emails/history",
   ORDERS: "/orders",
   TRANSACTIONS: "/transactions",
   PROFILE: "/profile",

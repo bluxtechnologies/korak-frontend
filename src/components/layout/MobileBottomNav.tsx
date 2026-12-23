@@ -99,6 +99,7 @@ export function MobileBottomNav({
     currentPath.startsWith(ROUTES.DATA) ||
     currentPath.startsWith(ROUTES.NUMBERS) ||
     currentPath.startsWith(ROUTES.VIRTUAL_NUMBERS) ||
+    currentPath.startsWith(ROUTES.DISPOSABLE_EMAILS) ||
     currentPath.startsWith(ROUTES.VPN) ||
     currentPath.startsWith("/user/vpn") ||
     currentPath.startsWith("/social-media");

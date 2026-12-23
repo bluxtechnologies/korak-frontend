@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Gift,
   Headphones,
+  Mail,
   MessageSquareText,
   Package,
   ReceiptText,
@@ -69,6 +70,14 @@ const SERVICE_SECTIONS: AppServiceSection[] = [
         href: ROUTES.VIRTUAL_NUMBERS,
         icon: MessageSquareText,
         keywords: "sms otp verification whatsapp telegram",
+      },
+      {
+        id: "emails",
+        serviceCode: "disposable_emails",
+        title: "Temp Emails",
+        href: ROUTES.DISPOSABLE_EMAILS,
+        icon: Mail,
+        keywords: "disposable email temporary otp verification gmail outlook",
       },
       {
         id: "vpn",
