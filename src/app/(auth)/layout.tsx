@@ -29,7 +29,7 @@ export default function AuthLayout({
       <AnimatedMeshBackdrop intensity="normal" />
 
       {/* Centered Frosted Glass Auth Card */}
-      <div className="relative z-10 flex min-h-[100dvh] w-full flex-col justify-between bg-background/85 px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),2rem)] backdrop-blur-xl sm:min-h-0 sm:max-w-[460px] sm:rounded-[24px] sm:border sm:border-border/80 sm:bg-card/85 sm:p-9 sm:shadow-[0_24px_60px_rgba(0,0,0,0.08)] dark:sm:shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+      <div className="relative z-10 flex min-h-[100dvh] w-full flex-col justify-between bg-background/85 px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),2rem)] backdrop-blur-xl sm:min-h-0 sm:max-w-[540px] sm:rounded-[24px] sm:border sm:border-border/80 sm:bg-card/85 sm:p-10 sm:shadow-[0_24px_60px_rgba(0,0,0,0.08)] dark:sm:shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
         {/* Subtle luminous top hairline on card */}
         <div
           aria-hidden="true"
