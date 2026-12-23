@@ -39,6 +39,8 @@ export function useNotificationCount({
 
   React.useEffect(() => {
     let ignore = false;
+    let lastFocusFetchAt = 0;
+    const FOCUS_COOLDOWN_MS = 20_000;
 
     // Initial fetch without synchronous setState
     getUnreadCount()
@@ -47,8 +49,19 @@ export function useNotificationCount({
       })
       .catch(() => {});
 
-    // Window focus refresh per Doc 11 §7
+    // Window focus refresh per Doc 11 §7 (throttled to avoid rapid focus-switch storms)
     const handleFocus = () => {
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "hidden"
+      ) {
+        return;
+      }
+      const now = Date.now();
+      if (lastFocusFetchAt > 0 && now - lastFocusFetchAt < FOCUS_COOLDOWN_MS) {
+        return;
+      }
+      lastFocusFetchAt = now;
       getUnreadCount()
         .then((count) => {
           if (!ignore) setUnreadCount(count);
@@ -60,10 +73,16 @@ export function useNotificationCount({
       window.addEventListener("focus", handleFocus);
     }
 
-    // Polling interval per Doc 11 §7
+    // Polling interval per Doc 11 §7 (skip ticks while tab is hidden)
     let intervalId: NodeJS.Timeout | null = null;
     if (pollIntervalMs > 0) {
       intervalId = setInterval(() => {
+        if (
+          typeof document !== "undefined" &&
+          document.visibilityState === "hidden"
+        ) {
+          return;
+        }
         getUnreadCount()
           .then((count) => {
             if (!ignore) setUnreadCount(count);

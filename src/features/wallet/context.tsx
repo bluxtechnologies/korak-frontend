@@ -74,24 +74,49 @@ export function WalletProvider({
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const pathname = usePathname();
   const prevPathnameRef = React.useRef<string | null>(null);
+  const lastFetchedAtRef = React.useRef<number>(0);
+  const inFlightRefreshRef = React.useRef<Promise<void> | null>(null);
+
+  const AUTO_REFRESH_COOLDOWN_MS = 20_000;
 
   const refreshWallet = React.useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const data = await customerApi.getWallet();
-      if (data && typeof data.balance === "number") {
-        setWallet(data);
-      }
-    } catch {
-      // Non-blocking: keep existing wallet state if network fails
-    } finally {
-      setIsLoading(false);
+    if (inFlightRefreshRef.current) {
+      return inFlightRefreshRef.current;
     }
+
+    const request = (async () => {
+      try {
+        setIsLoading(true);
+        const data = await customerApi.getWallet();
+        if (data && typeof data.balance === "number") {
+          setWallet(data);
+          lastFetchedAtRef.current = Date.now();
+        }
+      } catch {
+        // Non-blocking: keep existing wallet state if network fails or rate-limited
+      } finally {
+        setIsLoading(false);
+        inFlightRefreshRef.current = null;
+      }
+    })();
+
+    inFlightRefreshRef.current = request;
+    return request;
   }, [setWallet]);
 
-  // Fetch on mount if no initial wallet
+  const refreshWalletIfStale = React.useCallback(() => {
+    if (Date.now() - lastFetchedAtRef.current < AUTO_REFRESH_COOLDOWN_MS) {
+      return;
+    }
+    void refreshWallet();
+  }, [refreshWallet]);
+
+  // Fetch on mount if no initial wallet; otherwise stamp cooldown window
   React.useEffect(() => {
-    if (initialWallet) return;
+    if (initialWallet) {
+      lastFetchedAtRef.current = Date.now();
+      return;
+    }
     let cancelled = false;
     void Promise.resolve().then(() => {
       if (!cancelled) {
@@ -103,7 +128,7 @@ export function WalletProvider({
     };
   }, [initialWallet, refreshWallet]);
 
-  // Re-fetch only when pathname actually changes (subsequent navigations)
+  // Re-fetch on subsequent navigations only when cooldown has elapsed
   React.useEffect(() => {
     const shouldRefresh =
       prevPathnameRef.current !== null && prevPathnameRef.current !== pathname;
@@ -112,28 +137,37 @@ export function WalletProvider({
     let cancelled = false;
     void Promise.resolve().then(() => {
       if (!cancelled) {
-        return refreshWallet();
+        refreshWalletIfStale();
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [pathname, refreshWallet]);
+  }, [pathname, refreshWalletIfStale]);
 
-  // Listen to custom updates and window focus
+  // Listen to explicit wallet updates (immediate) and window focus (throttled)
   React.useEffect(() => {
-    const handleUpdate = () => {
-      refreshWallet();
+    const handleExplicitUpdate = () => {
+      void refreshWallet();
+    };
+    const handleFocus = () => {
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "hidden"
+      ) {
+        return;
+      }
+      refreshWalletIfStale();
     };
 
-    window.addEventListener(WALLET_UPDATED_EVENT, handleUpdate);
-    window.addEventListener("focus", handleUpdate);
+    window.addEventListener(WALLET_UPDATED_EVENT, handleExplicitUpdate);
+    window.addEventListener("focus", handleFocus);
 
     return () => {
-      window.removeEventListener(WALLET_UPDATED_EVENT, handleUpdate);
-      window.removeEventListener("focus", handleUpdate);
+      window.removeEventListener(WALLET_UPDATED_EVENT, handleExplicitUpdate);
+      window.removeEventListener("focus", handleFocus);
     };
-  }, [refreshWallet]);
+  }, [refreshWallet, refreshWalletIfStale]);
 
   const balance = wallet?.balance ?? 0;
   const currency = wallet?.currency ?? "NGN";

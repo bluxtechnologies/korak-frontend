@@ -1,7 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { DashboardShell, useAuthUser, useWallet } from "./DashboardShell";
+import {
+  clearCachedVerifiedUser,
+  DashboardShell,
+  useAuthUser,
+  useWallet,
+} from "./DashboardShell";
 import type { AuthUser } from "@/features/auth/api";
 import type { Wallet } from "@/lib/api/types";
 
@@ -74,6 +79,7 @@ function TestConsumer() {
 describe("DashboardShell (F11.2 & F11.3)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearCachedVerifiedUser();
   });
 
   it("renders child content and provides user through useAuthUser context", () => {
@@ -164,5 +170,37 @@ describe("DashboardShell (F11.2 & F11.3)", () => {
       );
     });
     expect(screen.queryByTestId("consumer-user-name")).not.toBeInTheDocument();
+  });
+
+  it("keeps workspace loaded from verified session cache when SSR is null and background getMe() hits 429", async () => {
+    const { ApiClientError } = await import("@/lib/api/client");
+
+    // Seed verified session cache via an initial authenticated render
+    const { unmount } = render(
+      <DashboardShell user={mockUser}>
+        <TestConsumer />
+      </DashboardShell>
+    );
+    unmount();
+
+    mockGetMe.mockRejectedValueOnce(
+      new ApiClientError("Too many requests.", 429, "too_many_requests")
+    );
+
+    render(
+      <DashboardShell user={null}>
+        <TestConsumer />
+      </DashboardShell>
+    );
+
+    expect(screen.getByTestId("consumer-user-name")).toHaveTextContent(
+      "Amara Nwosu"
+    );
+    await waitFor(() => {
+      expect(mockGetMe).toHaveBeenCalledTimes(1);
+    });
+    expect(
+      screen.queryByTestId("session-verify-error")
+    ).not.toBeInTheDocument();
   });
 });

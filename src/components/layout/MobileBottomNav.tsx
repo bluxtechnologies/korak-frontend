@@ -147,6 +147,7 @@ export function MobileBottomNav({
             <Link
               key={item.label}
               href={item.href}
+              prefetch={false}
               aria-current={item.isActive ? "page" : undefined}
               onPointerDown={(e) => spawnRipple(item.label, e)}
               className={cn(
