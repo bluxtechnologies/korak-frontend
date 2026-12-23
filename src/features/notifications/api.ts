@@ -13,12 +13,16 @@ import type {
 // Types & Models (F14)
 // ---------------------------------------------------------------------------
 
-export type NotificationCategory = "security" | "commerce" | "system";
+export type NotificationCategory =
+  | "account"
+  | "security"
+  | "commerce"
+  | "system";
 
 export interface AppNotification {
   id: string;
-  type: string;
-  category: NotificationCategory;
+  type?: string;
+  category: NotificationCategory | (string & {});
   title: string;
   message: string;
   action_url?: string;

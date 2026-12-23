@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "sonner";
+import { showToast } from "@/components/ui/sonner";
 import { ROUTES } from "@/config/navigation";
 import {
   Form,
@@ -91,6 +91,11 @@ export function RegisterForm() {
     try {
       const result = await register(data);
 
+      showToast.success(
+        "Account created!",
+        "Welcome to Korak Digitals — we've sent a welcome email to your inbox."
+      );
+
       if (result.requires_device_verification) {
         const params = new URLSearchParams();
         if (result.challenge_token) params.set("token", result.challenge_token);
@@ -99,8 +104,6 @@ export function RegisterForm() {
         return;
       }
 
-      const displayName = result.user?.name || result.user?.username || "there";
-      toast.success(`Welcome to Korak Digitals, ${displayName}!`);
       router.push(ROUTES.OVERVIEW);
     } catch (err) {
       const { rootError: msg } = setServerFormErrors(form, err);

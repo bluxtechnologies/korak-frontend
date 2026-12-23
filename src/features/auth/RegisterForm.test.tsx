@@ -23,9 +23,11 @@ const mockRegister = vi.mocked(register);
 // ---------------------------------------------------------------------------
 // Mock sonner toast
 // ---------------------------------------------------------------------------
-vi.mock("sonner", () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
+vi.mock("@/components/ui/sonner", () => ({
+  showToast: { success: vi.fn(), error: vi.fn() },
 }));
+import { showToast } from "@/components/ui/sonner";
+const mockShowToastSuccess = vi.mocked(showToast.success);
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -62,6 +64,7 @@ describe("RegisterForm (F8.3)", () => {
   beforeEach(() => {
     mockPush.mockClear();
     mockRegister.mockClear();
+    mockShowToastSuccess.mockClear();
   });
 
   it("renders all required fields and the submit button", () => {
@@ -203,6 +206,10 @@ describe("RegisterForm (F8.3)", () => {
         password_confirmation: "SecretPass123!",
         terms: true,
       });
+      expect(mockShowToastSuccess).toHaveBeenCalledWith(
+        "Account created!",
+        "Welcome to Korak Digitals — we've sent a welcome email to your inbox."
+      );
       expect(mockPush).toHaveBeenCalledWith("/overview");
     });
   });

@@ -117,4 +117,34 @@ describe("NotificationBellDropdown (F14.1 & F14.2)", () => {
       ).not.toBeInTheDocument();
     });
   });
+
+  it("renders account-category welcome notifications cleanly even when type is omitted", async () => {
+    const user = userEvent.setup();
+    const welcomeNotification: notifApi.AppNotification = {
+      id: "notif_welcome_01",
+      category: "account",
+      title: "Welcome to Korak Digitals!",
+      message:
+        "Hi Collins, your account is ready. Fund your wallet to start using Airtime, Data, Bills, and Virtual Numbers.",
+      read_at: null,
+      created_at: new Date().toISOString(),
+    };
+
+    vi.mocked(notifApi.getUnreadCount).mockResolvedValueOnce(1);
+    vi.mocked(notifApi.getNotifications).mockResolvedValueOnce({
+      data: [welcomeNotification],
+      meta: { current_page: 1, per_page: 8, total: 1, last_page: 1 },
+    });
+
+    render(<NotificationBellDropdown initialUnreadCount={1} />);
+
+    await user.click(screen.getByTestId("notification-bell-trigger"));
+
+    expect(
+      await screen.findByText("Welcome to Korak Digitals!")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/your account is ready\. fund your wallet/i)
+    ).toBeInTheDocument();
+  });
 });

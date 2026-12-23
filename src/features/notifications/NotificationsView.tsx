@@ -12,6 +12,7 @@ import {
   Wallet,
   Smartphone,
   KeyRound,
+  UserCheck,
   ArrowRight,
   type LucideIcon,
 } from "lucide-react";
@@ -47,9 +48,17 @@ interface NotificationTheme {
 }
 
 function getNotificationTheme(notif: AppNotification): NotificationTheme {
-  const type = notif.type.toLowerCase();
-  const category = notif.category.toLowerCase();
-  const title = notif.title.toLowerCase();
+  const type = (notif.type ?? "").toLowerCase();
+  const category = (notif.category ?? "").toLowerCase();
+  const title = (notif.title ?? "").toLowerCase();
+
+  if (category === "account" || type.includes("welcome")) {
+    return {
+      icon: UserCheck,
+      badgeClass:
+        "border-primary/30 bg-butter text-charcoal dark:bg-primary/15 dark:text-primary",
+    };
+  }
 
   if (category === "security" || type.includes("device") || type.includes("password")) {
     return {
