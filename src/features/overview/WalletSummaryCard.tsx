@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Plus, Wallet, History } from "lucide-react";
 import { motion } from "motion/react";
+import { TiltCard3D } from "@/components/landing/MotionEffects";
 import { Button } from "@/components/ui/button";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatCurrency, maskCurrency } from "@/lib/formatters";
@@ -92,15 +93,24 @@ export function WalletSummaryCard({
   }, [wallet.updated_at, isMasked]);
 
   return (
-    <div
+    <TiltCard3D
+      enableRipple={false}
       className={cn(
-        "bg-charcoal text-white relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 p-6 shadow-md sm:p-7",
+        "bg-charcoal text-white relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-[22px] border border-white/15 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.16)] sm:p-7",
         className
       )}
-      data-testid="wallet-summary-card"
     >
-      {/* Decorative refined concentric circular watermark */}
-      <svg
+      <div
+        className="relative flex flex-1 flex-col justify-between"
+        data-testid="wallet-summary-card"
+      >
+        {/* Subtle ambient gold glow orb */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-16 size-56 rounded-full bg-primary/15 blur-3xl"
+        />
+        {/* Decorative refined concentric circular watermark */}
+        <svg
         className="pointer-events-none absolute -right-10 -bottom-14 h-64 w-64 select-none text-white sm:h-72 sm:w-72"
         viewBox="0 0 300 300"
         fill="none"
@@ -289,6 +299,7 @@ export function WalletSummaryCard({
           </Link>
         </Button>
       </div>
-    </div>
+      </div>
+    </TiltCard3D>
   );
 }

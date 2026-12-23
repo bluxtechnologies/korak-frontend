@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
+import { AnimatedMeshBackdrop } from "@/components/landing/MotionEffects";
 import {
   type NavItem,
   type NavSection,
@@ -72,11 +73,14 @@ export function AppShell({
   return (
     <div
       className={cn(
-        "korak-app-canvas text-foreground flex min-h-screen w-full flex-col",
+        "korak-app-canvas text-foreground relative flex min-h-screen w-full flex-col overflow-x-hidden",
         className
       )}
     >
-      <main className="flex-1 pb-24">{children}</main>
+      {/* Subtle ambient SaaS/fintech mesh backdrop behind dashboard workspace */}
+      <AnimatedMeshBackdrop intensity="subtle" />
+
+      <main className="relative z-10 flex-1 pb-24">{children}</main>
 
       {/* Persistent 4-item app navigation across mobile, tablet, and desktop */}
       <MobileBottomNav currentPath={currentPath} />

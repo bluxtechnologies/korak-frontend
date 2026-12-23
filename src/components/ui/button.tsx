@@ -13,7 +13,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary-hover motion-safe:hover:-translate-y-px hover:shadow-sm shadow-xs",
+          "bg-primary text-primary-foreground hover:bg-primary-hover motion-safe:hover:-translate-y-px shadow-[0_0_20px_rgba(245,196,0,0.2)] hover:shadow-[0_0_28px_rgba(245,196,0,0.36)]",
         charcoal:
           "bg-charcoal text-white hover:bg-charcoal/90 motion-safe:hover:-translate-y-px hover:shadow-sm dark:bg-card dark:text-foreground dark:border dark:border-border dark:hover:bg-muted shadow-xs",
         destructive:

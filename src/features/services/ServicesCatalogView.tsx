@@ -281,7 +281,7 @@ function AppServiceTile({
       >
         <div
           className={cn(
-            "bg-butter text-charcoal group-hover:bg-primary/25 dark:bg-primary/15 dark:text-primary dark:group-hover:bg-primary/25 relative flex size-13 items-center justify-center overflow-hidden rounded-[10px] transition-all duration-200 group-hover:scale-105 sm:size-15",
+            "bg-butter text-charcoal group-hover:bg-primary/25 dark:bg-primary/15 dark:text-primary dark:group-hover:bg-primary/25 relative flex size-13 items-center justify-center overflow-hidden rounded-[14px] border border-primary/15 transition-all duration-200 group-hover:scale-105 group-hover:border-primary/40 group-hover:shadow-[0_0_20px_rgba(245,196,0,0.22)] sm:size-15",
             isOffline && "opacity-65"
           )}
         >

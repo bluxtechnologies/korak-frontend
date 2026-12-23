@@ -106,7 +106,7 @@ export function Topbar({
   return (
     <header
       className={cn(
-        "border-border bg-card text-foreground sticky top-0 z-30 flex h-16 shrink-0 items-center border-b px-4 shadow-xs sm:px-6",
+        "border-border/70 bg-background/80 text-foreground sticky top-0 z-30 flex h-16 shrink-0 items-center border-b px-4 backdrop-blur-xl shadow-xs sm:px-6",
         className
       )}
     >

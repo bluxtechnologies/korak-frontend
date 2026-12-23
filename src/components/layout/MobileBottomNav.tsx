@@ -134,10 +134,14 @@ export function MobileBottomNav({
     <nav
       aria-label="Mobile Navigation"
       className={cn(
-        "border-border/80 bg-card/95 pb-safe fixed right-0 bottom-0 left-0 z-40 border-t backdrop-blur-md shadow-[0_-1px_10px_rgba(0,0,0,0.03)] dark:shadow-[0_-1px_12px_rgba(0,0,0,0.28)]",
+        "border-border/70 bg-card/85 pb-safe fixed right-0 bottom-0 left-0 z-40 border-t backdrop-blur-xl shadow-[0_-4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)]",
         className
       )}
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
+      />
       <div className="mx-auto grid h-16 max-w-[960px] grid-cols-4 items-stretch px-1 sm:px-6">
         {navItems.map((item) => {
           const Icon = item.icon;
