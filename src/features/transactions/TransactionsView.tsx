@@ -10,6 +10,7 @@ import {
   Receipt,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ import {
   getTransactions,
   type TransactionQueryParams,
   type TransactionRecord,
+  type TransactionType,
 } from "./api";
 
 export interface TransactionsViewProps {
@@ -47,12 +49,23 @@ const TYPE_OPTIONS = [
   { label: "Adjustment", value: "manual_adjustment" },
 ];
 
+const SHORT_TYPE_LABELS: Record<TransactionType, string> = {
+  wallet_funding: "Funding",
+  order_payment: "Order",
+  order_refund: "Refund",
+  manual_adjustment: "Adjustment",
+};
+
 function formatDateGroupLabel(isoDate: string): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return "Recent";
 
   const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
   const startOfTarget = new Date(
     date.getFullYear(),
     date.getMonth(),
@@ -84,8 +97,8 @@ function formatTimeOnly(isoDate: string): string {
 
 /**
  * TransactionsView (F15.1 & F15.2).
- * OPay-inspired date-grouped, zero-horizontal-scroll ledger list using
- * KORAK Design System v1.0 tokens.
+ * OPay-inspired date-grouped activity history crafted with KORAK Design System v1.0
+ * (Charcoal #1A1A1A hero summary, Golden Yellow #F5C400 primary states, Butter #FFF3B0 accents).
  */
 export function TransactionsView({
   initialData,
@@ -136,18 +149,35 @@ export function TransactionsView({
   );
 
   const groupedByDate = React.useMemo(() => {
-    const groups: { label: string; items: TransactionRecord[] }[] = [];
-    const map = new Map<string, TransactionRecord[]>();
+    const groups: {
+      label: string;
+      moneyIn: number;
+      moneyOut: number;
+      items: TransactionRecord[];
+    }[] = [];
+    const map = new Map<
+      string,
+      {
+        label: string;
+        moneyIn: number;
+        moneyOut: number;
+        items: TransactionRecord[];
+      }
+    >();
 
     for (const tx of transactions) {
       const label = formatDateGroupLabel(tx.created_at);
-      const existing = map.get(label);
-      if (existing) {
-        existing.push(tx);
+      let group = map.get(label);
+      if (!group) {
+        group = { label, moneyIn: 0, moneyOut: 0, items: [] };
+        map.set(label, group);
+        groups.push(group);
+      }
+      group.items.push(tx);
+      if (tx.direction === "credit") {
+        group.moneyIn += tx.amount;
       } else {
-        const list = [tx];
-        map.set(label, list);
-        groups.push({ label, items: list });
+        group.moneyOut += tx.amount;
       }
     }
     return groups;
@@ -248,148 +278,196 @@ export function TransactionsView({
           rightAction={
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="icon"
               onClick={handleRetry}
               disabled={isLoading}
               aria-label="Refresh transactions"
-              className="size-10 rounded-lg"
+              className="text-muted-foreground hover:text-foreground size-10 rounded-full"
             >
               <RefreshCw
-                className={`size-4 ${isLoading ? "animate-spin" : ""}`}
+                className={cn("size-4.5", isLoading && "animate-spin")}
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
               />
             </Button>
           }
         />
       )}
 
-      {/* 2. Compact Single-Strip Financial Summary */}
-      <div className="border-border bg-muted/40 divide-border grid grid-cols-3 divide-x rounded-xl border">
-        <div className="px-3 py-3 sm:px-4 sm:py-3.5">
-          <span className="text-muted-foreground block text-[10px] font-semibold tracking-wider uppercase sm:text-[11px]">
-            Money In
-          </span>
-          <span className="text-success mt-1 block truncate font-mono text-sm font-bold tabular-nums sm:text-base">
-            +{formatCurrency(metrics.totalMoneyIn, "NGN")}
-          </span>
-        </div>
+      {/* 2. Signature KORAK Charcoal Cash-Flow Summary Card */}
+      <section
+        aria-label="Cash flow summary"
+        className="bg-charcoal relative overflow-hidden rounded-2xl p-5 text-white shadow-sm sm:p-6"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full border border-white/6"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-4 -right-4 size-28 rounded-full border border-primary/15"
+        />
 
-        <div className="px-3 py-3 sm:px-4 sm:py-3.5">
-          <span className="text-muted-foreground block text-[10px] font-semibold tracking-wider uppercase sm:text-[11px]">
-            Money Out
-          </span>
-          <span className="text-foreground mt-1 block truncate font-mono text-sm font-bold tabular-nums sm:text-base">
-            -{formatCurrency(metrics.totalMoneyOut, "NGN")}
-          </span>
-        </div>
+        <div className="relative z-10 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="bg-primary/15 text-primary inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
+              <Receipt
+                className="size-3.5"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
+              <span>Activity Summary</span>
+            </span>
 
-        <div className="px-3 py-3 sm:px-4 sm:py-3.5">
-          <span className="text-muted-foreground block text-[10px] font-semibold tracking-wider uppercase sm:text-[11px]">
-            Entries
-          </span>
-          <span className="text-foreground mt-1 block font-mono text-sm font-bold tabular-nums sm:text-base">
-            {metrics.totalCount}
-          </span>
-        </div>
-      </div>
-
-      {/* 3. Compact Filter Bar (Direction Tabs + Type Select + Search) */}
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div
-            role="tablist"
-            aria-label="Transaction direction filter"
-            className="border-border bg-muted/60 inline-flex items-center gap-1 rounded-lg border p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={directionFilter === ""}
-              onClick={() => handleDirectionTabChange("")}
-              className={cn(
-                "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-                directionFilter === ""
-                  ? "bg-card text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              All ({directionCounts.all})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={directionFilter === "credit"}
-              onClick={() => handleDirectionTabChange("credit")}
-              className={cn(
-                "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-                directionFilter === "credit"
-                  ? "bg-card text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              Money In ({directionCounts.credit})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={directionFilter === "debit"}
-              onClick={() => handleDirectionTabChange("debit")}
-              className={cn(
-                "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-                directionFilter === "debit"
-                  ? "bg-card text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              Money Out ({directionCounts.debit})
-            </button>
+            <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/85 tabular-nums">
+              {metrics.totalCount}{" "}
+              {metrics.totalCount === 1 ? "entry" : "entries"}
+            </span>
           </div>
 
-          <select
-            aria-label="Filter by transaction type"
-            value={typeFilter}
-            onChange={(e) => handleTypeChange(e.target.value)}
-            className="border-border bg-card text-foreground focus-visible:ring-ring h-9 rounded-lg border px-3 text-xs font-medium focus-visible:ring-2 focus-visible:outline-none"
+          <div className="grid grid-cols-2 divide-x divide-white/10">
+            <div className="pr-3 sm:pr-5">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/65">
+                <span className="bg-primary/15 text-primary inline-flex size-5 items-center justify-center rounded-md">
+                  <ArrowDownLeft
+                    className="size-3.5"
+                    strokeWidth={NAV_ICON_STROKE_WIDTH}
+                    aria-hidden="true"
+                  />
+                </span>
+                <span>Money In</span>
+              </div>
+              <p className="text-primary mt-1.5 truncate font-mono text-lg font-extrabold tracking-tight tabular-nums sm:text-2xl">
+                +{formatCurrency(metrics.totalMoneyIn, "NGN")}
+              </p>
+            </div>
+
+            <div className="pl-3 sm:pl-5">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/65">
+                <span className="inline-flex size-5 items-center justify-center rounded-md bg-white/10 text-white/90">
+                  <ArrowUpRight
+                    className="size-3.5"
+                    strokeWidth={NAV_ICON_STROKE_WIDTH}
+                    aria-hidden="true"
+                  />
+                </span>
+                <span>Money Out</span>
+              </div>
+              <p className="mt-1.5 truncate font-mono text-lg font-extrabold tracking-tight text-white tabular-nums sm:text-2xl">
+                -{formatCurrency(metrics.totalMoneyOut, "NGN")}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. KORAK Primary-Accented Direction Tabs & Search / Type Filter */}
+      <div className="space-y-3">
+        <div
+          role="tablist"
+          aria-label="Transaction direction filter"
+          className="border-border/80 bg-card grid grid-cols-3 gap-1 rounded-xl border p-1 shadow-2xs"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={directionFilter === ""}
+            onClick={() => handleDirectionTabChange("")}
+            className={cn(
+              "cursor-pointer rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors",
+              directionFilter === ""
+                ? "bg-primary text-primary-foreground shadow-2xs"
+                : "text-muted-foreground hover:text-foreground"
+            )}
           >
-            {TYPE_OPTIONS.map((opt) => (
-              <option key={opt.value || "all"} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            All ({directionCounts.all})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={directionFilter === "credit"}
+            onClick={() => handleDirectionTabChange("credit")}
+            className={cn(
+              "cursor-pointer rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors",
+              directionFilter === "credit"
+                ? "bg-primary text-primary-foreground shadow-2xs"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Money In ({directionCounts.credit})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={directionFilter === "debit"}
+            onClick={() => handleDirectionTabChange("debit")}
+            className={cn(
+              "cursor-pointer rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors",
+              directionFilter === "debit"
+                ? "bg-primary text-primary-foreground shadow-2xs"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Money Out ({directionCounts.debit})
+          </button>
         </div>
 
-        <div className="relative">
-          <Search
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
-            strokeWidth={NAV_ICON_STROKE_WIDTH}
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            value={search}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search by reference, description, or order ref..."
-            className="border-border bg-card placeholder:text-muted-foreground h-10 rounded-lg pr-9 pl-10 text-xs sm:text-sm"
-          />
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              aria-label="Clear filters"
-              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_190px]">
+          <div className="relative">
+            <Search
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Search by reference, description, or order ref..."
+              className="border-border/80 bg-card placeholder:text-muted-foreground focus-visible:ring-primary/35 h-11 rounded-xl pr-9 pl-10 text-xs shadow-2xs sm:text-sm"
+            />
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                aria-label="Clear filters"
+                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="relative">
+            <SlidersHorizontal
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+              strokeWidth={NAV_ICON_STROKE_WIDTH}
+              aria-hidden="true"
+            />
+            <select
+              aria-label="Filter by transaction type"
+              value={typeFilter}
+              onChange={(e) => handleTypeChange(e.target.value)}
+              className="border-border/80 bg-card text-foreground focus-visible:ring-primary/35 h-11 w-full cursor-pointer rounded-xl border pr-3 pl-10 text-xs font-semibold shadow-2xs focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
             >
-              <X className="size-4" />
-            </button>
-          )}
+              {TYPE_OPTIONS.map((opt) => (
+                <option key={opt.value || "all"} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
-      {/* 4. OPay-Inspired Date-Grouped Transaction List */}
+      {/* 4. OPay-Inspired Date-Grouped Transaction Panels */}
       {isLoading ? (
-        <div className="space-y-3" aria-busy="true">
+        <div
+          className="border-border/80 bg-card divide-border/60 divide-y rounded-2xl border px-4"
+          aria-busy="true"
+        >
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex items-center justify-between py-3">
+            <div key={i} className="flex items-center justify-between py-4">
               <div className="flex items-center gap-3">
                 <Skeleton className="size-10 rounded-xl" />
                 <div className="space-y-1.5">
@@ -427,29 +505,48 @@ export function TransactionsView({
                 Reset filters
               </Button>
             ) : (
-              <Button asChild size="sm" className="rounded-lg text-xs font-semibold">
+              <Button
+                asChild
+                size="sm"
+                className="rounded-lg text-xs font-semibold"
+              >
                 <Link href={ROUTES.WALLET}>Fund Wallet</Link>
               </Button>
             )
           }
         />
       ) : (
-        <div className="space-y-5" data-testid="transactions-date-list">
+        <div className="space-y-4" data-testid="transactions-date-list">
           {groupedByDate.map((group) => (
-            <div key={group.label} className="space-y-1.5">
-              {/* Date Section Header */}
-              <div className="flex items-center justify-between px-1 py-1">
-                <h2 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+            <div
+              key={group.label}
+              className="border-border/80 bg-card overflow-hidden rounded-2xl border shadow-2xs"
+            >
+              {/* Date Group Header Bar */}
+              <div className="border-border/60 bg-muted/45 flex items-center justify-between gap-2 border-b px-4 py-2.5">
+                <h2 className="text-foreground text-xs font-bold tracking-wide uppercase">
                   {group.label}
                 </h2>
-                <span className="text-muted-foreground text-[11px]">
-                  {group.items.length}{" "}
-                  {group.items.length === 1 ? "entry" : "entries"}
-                </span>
+                <div className="flex items-center gap-2 text-[11px]">
+                  {group.moneyIn > 0 && (
+                    <span className="text-success hidden font-mono font-semibold tabular-nums sm:inline">
+                      In +{formatCurrency(group.moneyIn, "NGN")}
+                    </span>
+                  )}
+                  {group.moneyOut > 0 && (
+                    <span className="text-muted-foreground hidden font-mono font-semibold tabular-nums sm:inline">
+                      Out -{formatCurrency(group.moneyOut, "NGN")}
+                    </span>
+                  )}
+                  <span className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums">
+                    {group.items.length}{" "}
+                    {group.items.length === 1 ? "entry" : "entries"}
+                  </span>
+                </div>
               </div>
 
               {/* Date Group Rows */}
-              <div className="divide-border/70 divide-y">
+              <div className="divide-border/60 divide-y">
                 {group.items.map((tx) => (
                   <TransactionDateRow key={tx.id} tx={tx} />
                 ))}
@@ -459,8 +556,8 @@ export function TransactionsView({
 
           {/* Pagination */}
           {pagination.last_page > 1 && (
-            <div className="border-border flex items-center justify-between border-t pt-4">
-              <span className="text-muted-foreground text-xs">
+            <div className="border-border/80 bg-card flex items-center justify-between rounded-xl border px-4 py-3 shadow-2xs">
+              <span className="text-muted-foreground text-xs font-medium">
                 Page {pagination.current_page} of {pagination.last_page}
               </span>
               <div className="flex items-center gap-2">
@@ -504,20 +601,21 @@ export function TransactionsView({
           backLabel="Back to Home"
           rightAction={
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon"
               onClick={handleRetry}
               disabled={isLoading}
               aria-label="Refresh transactions"
-              className="size-10 rounded-lg"
+              className="text-muted-foreground hover:text-foreground size-10 rounded-full"
             >
               <RefreshCw
-                className={`size-4 ${isLoading ? "animate-spin" : ""}`}
+                className={cn("size-4.5", isLoading && "animate-spin")}
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
               />
             </Button>
           }
         />
-        <div className="mt-6">{content}</div>
+        <div className="mt-5">{content}</div>
       </PageContainer>
     );
   }
@@ -530,6 +628,7 @@ function TransactionDateRow({ tx }: { tx: TransactionRecord }) {
   const formattedAmount = formatCurrency(tx.amount, tx.currency);
   const timeStr = formatTimeOnly(tx.created_at);
   const status = tx.status ?? "successful";
+  const typeTag = SHORT_TYPE_LABELS[tx.type] ?? tx.type.replace(/_/g, " ");
   const { ripples, triggerRipple } = useRipple(420);
   const href = `${ROUTES.TRANSACTIONS}/${encodeURIComponent(tx.id)}`;
 
@@ -545,7 +644,7 @@ function TransactionDateRow({ tx }: { tx: TransactionRecord }) {
       href={href}
       onPointerDown={(e) => triggerRipple(e)}
       data-testid={`transaction-row-${tx.id}`}
-      className="hover:bg-muted/40 focus-visible:ring-ring relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-lg px-1.5 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+      className="group hover:bg-muted/40 focus-visible:ring-ring relative flex w-full items-center justify-between gap-3 overflow-hidden px-4 py-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
     >
       <RippleSpans
         ripples={ripples}
@@ -557,7 +656,7 @@ function TransactionDateRow({ tx }: { tx: TransactionRecord }) {
             "flex size-10 shrink-0 items-center justify-center rounded-xl",
             isCredit
               ? "bg-success-surface text-success"
-              : "bg-muted text-muted-foreground"
+              : "bg-butter text-charcoal dark:bg-primary/15 dark:text-primary"
           )}
         >
           {isCredit ? (
@@ -582,7 +681,9 @@ function TransactionDateRow({ tx }: { tx: TransactionRecord }) {
           <p className="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-[11px]">
             {timeStr && <span>{timeStr}</span>}
             {timeStr && <span aria-hidden="true">·</span>}
-            <span className={cn("font-medium capitalize", statusColorClass)}>
+            <span>{typeTag}</span>
+            <span aria-hidden="true">·</span>
+            <span className={cn("font-semibold capitalize", statusColorClass)}>
               {status}
             </span>
           </p>
@@ -592,14 +693,14 @@ function TransactionDateRow({ tx }: { tx: TransactionRecord }) {
       <div className="relative z-10 flex shrink-0 items-center gap-1.5 text-right">
         <p
           className={cn(
-            "font-mono text-xs font-semibold tabular-nums sm:text-sm",
+            "font-mono text-xs font-bold tabular-nums sm:text-sm",
             isCredit ? "text-success" : "text-foreground"
           )}
         >
           {isCredit ? `+${formattedAmount}` : `-${formattedAmount}`}
         </p>
         <ChevronRight
-          className="text-muted-foreground size-4 shrink-0"
+          className="text-muted-foreground size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
           strokeWidth={NAV_ICON_STROKE_WIDTH}
           aria-hidden="true"
         />
