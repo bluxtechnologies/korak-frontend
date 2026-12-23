@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Menu, X } from "lucide-react";
+import { motion } from "motion/react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -78,7 +79,7 @@ export function LandingNavbar({
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur-md transition-[background-color,border-color] duration-200",
+        "sticky top-0 z-40 w-full border-b border-border/60 bg-background/80 backdrop-blur-xl transition-[background-color,border-color] duration-200",
         className
       )}
     >
@@ -96,7 +97,7 @@ export function LandingNavbar({
 
         {/* Center: Desktop Navigation Links */}
         <nav
-          className="hidden md:flex items-center gap-8"
+          className="hidden md:flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 p-1 backdrop-blur-md"
           aria-label="Main Navigation"
         >
           {navLinks.map((link) => {
@@ -107,13 +108,20 @@ export function LandingNavbar({
                 href={link.href}
                 onClick={() => setActiveSection(link.href)}
                 className={cn(
-                  "text-sm font-medium transition-colors duration-200 select-none",
+                  "relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200 select-none",
                   isActive
-                    ? "text-foreground font-semibold underline decoration-primary decoration-2 underline-offset-8"
+                    ? "text-foreground font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {link.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="landingNavActivePill"
+                    className="absolute inset-0 rounded-full bg-card border border-border/70 shadow-2xs"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
               </a>
             );
           })}
@@ -126,7 +134,7 @@ export function LandingNavbar({
             <Button
               asChild
               size="sm"
-              className="h-10 px-5 text-sm font-semibold rounded-lg"
+              className="h-10 px-5 text-sm font-semibold rounded-full shadow-[0_0_24px_rgba(245,196,0,0.28)] hover:shadow-[0_0_32px_rgba(245,196,0,0.45)] transition-all"
             >
               <Link href={dashboardHref}>
                 <span>Go to Dashboard</span>
@@ -137,14 +145,14 @@ export function LandingNavbar({
             <>
               <Link
                 href={loginHref}
-                className="px-3.5 py-2 text-sm font-medium text-foreground hover:text-primary-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+                className="px-4 py-2 text-sm font-medium text-foreground hover:text-primary-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
               >
                 Log In
               </Link>
               <Button
                 asChild
                 size="sm"
-                className="h-10 px-5 text-sm font-semibold rounded-lg"
+                className="h-10 px-5 text-sm font-semibold rounded-full shadow-[0_0_24px_rgba(245,196,0,0.28)] hover:shadow-[0_0_32px_rgba(245,196,0,0.45)] transition-all"
               >
                 <Link href={registerHref}>Get Started</Link>
               </Button>
