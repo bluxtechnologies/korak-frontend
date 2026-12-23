@@ -260,7 +260,6 @@ body {
 }
 
 [data-sonner-toast] {
-  position: relative !important;
   overflow: hidden !important;
   border-radius: 10px !important;
   padding: 16px 18px !important;
@@ -273,6 +272,12 @@ body {
   display: flex !important;
   align-items: flex-start !important;
   gap: 0 !important;
+}
+
+/* Keep collapsed background toasts clean without orphaned close buttons */
+[data-sonner-toast][data-front="false"][data-expanded="false"] [data-close-button] {
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 /* Thin bottom progress indicator */

@@ -106,7 +106,7 @@ export const Toaster = ({
             "group-[.toaster]:shadow-[0_4px_16px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.04)]",
             "group-[.toaster]:rounded-[10px] group-[.toaster]:border",
             "group-[.toaster]:p-[16px_18px] group-[.toaster]:items-start font-sans",
-            "group-[.toaster]:w-[380px] group-[.toaster]:max-w-[calc(100vw-32px)] overflow-hidden relative"
+            "group-[.toaster]:w-[380px] group-[.toaster]:max-w-[calc(100vw-32px)] overflow-hidden"
           ),
           title: "group-[.toast]:text-xs sm:group-[.toast]:text-sm group-[.toast]:font-bold group-[.toast]:text-foreground leading-snug tracking-tight",
           description: "group-[.toast]:text-xs group-[.toast]:text-muted-foreground group-[.toast]:mt-1 leading-relaxed",
@@ -138,17 +138,24 @@ type ToastInput = string | { title: string; message?: string; description?: stri
 function parseToastArgs(
   titleOrPayload: ToastInput,
   messageOrOptions?: string | ShowToastOptions,
-  variant?: "success" | "error" | "warning" | "info" | "loading"
+  variant?: "success" | "error" | "warning" | "info" | "loading",
+  extraOptions?: ShowToastOptions
 ): { title: string; options?: ShowToastOptions } {
   if (typeof titleOrPayload === "object" && titleOrPayload !== null) {
     const title = titleOrPayload.title;
     const desc = titleOrPayload.message ?? titleOrPayload.description;
-    const opts = typeof messageOrOptions === "object" ? messageOrOptions : {};
+    const opts = {
+      ...(typeof messageOrOptions === "object" ? messageOrOptions : {}),
+      ...(extraOptions || {}),
+    };
     const duration = opts?.duration ?? 4500;
+    const dedupeId =
+      opts.id ?? `${variant ?? "default"}:${title}:${desc ?? ""}`;
     return {
       title,
       options: {
         ...opts,
+        id: dedupeId,
         description: desc,
         style: {
           "--toast-duration": `${duration}ms`,
@@ -160,18 +167,25 @@ function parseToastArgs(
 
   const rawTitle = titleOrPayload;
   if (typeof messageOrOptions === "string") {
+    const opts = extraOptions || {};
+    const duration = opts.duration ?? 4500;
+    const dedupeId =
+      opts.id ?? `${variant ?? "default"}:${rawTitle}:${messageOrOptions}`;
     return {
       title: rawTitle,
       options: {
+        ...opts,
+        id: dedupeId,
         description: messageOrOptions,
         style: {
-          "--toast-duration": "4500ms",
+          "--toast-duration": `${duration}ms`,
+          ...(opts.style || {}),
         } as React.CSSProperties,
       },
     };
   }
 
-  const opts = messageOrOptions || {};
+  const opts = { ...(messageOrOptions || {}), ...(extraOptions || {}) };
   const duration = opts?.duration ?? 4500;
 
   // Ensure toasts have both title and message when single string is provided
@@ -190,10 +204,14 @@ function parseToastArgs(
     }
   }
 
+  const dedupeId =
+    opts.id ?? `${variant ?? "default"}:${finalTitle}:${finalDesc ?? ""}`;
+
   return {
     title: finalTitle,
     options: {
       ...opts,
+      id: dedupeId,
       description: finalDesc,
       style: {
         "--toast-duration": `${duration}ms`,
@@ -205,34 +223,77 @@ function parseToastArgs(
 
 /**
  * Standardized High-Trust Alert Helper.
- * Automatically accepts both:
- *   showToast.success("Title", "Detailed message goes here")
- *   showToast.success({ title: "Title", message: "Detailed message" })
- *   showToast.success("Title", { description: "Message", action: { ... } })
+ * Automatically deduplicates identical active toasts so repeated background
+ * events cannot stack multiple duplicate alert boxes.
  */
 export const showToast = {
-  success: (titleOrPayload: ToastInput, messageOrOptions?: string | ShowToastOptions) => {
-    const { title, options } = parseToastArgs(titleOrPayload, messageOrOptions, "success");
+  success: (
+    titleOrPayload: ToastInput,
+    messageOrOptions?: string | ShowToastOptions,
+    extraOptions?: ShowToastOptions
+  ) => {
+    const { title, options } = parseToastArgs(
+      titleOrPayload,
+      messageOrOptions,
+      "success",
+      extraOptions
+    );
     return sonnerToast.success(title, options);
   },
 
-  error: (titleOrPayload: ToastInput, messageOrOptions?: string | ShowToastOptions) => {
-    const { title, options } = parseToastArgs(titleOrPayload, messageOrOptions, "error");
+  error: (
+    titleOrPayload: ToastInput,
+    messageOrOptions?: string | ShowToastOptions,
+    extraOptions?: ShowToastOptions
+  ) => {
+    const { title, options } = parseToastArgs(
+      titleOrPayload,
+      messageOrOptions,
+      "error",
+      extraOptions
+    );
     return sonnerToast.error(title, options);
   },
 
-  warning: (titleOrPayload: ToastInput, messageOrOptions?: string | ShowToastOptions) => {
-    const { title, options } = parseToastArgs(titleOrPayload, messageOrOptions, "warning");
+  warning: (
+    titleOrPayload: ToastInput,
+    messageOrOptions?: string | ShowToastOptions,
+    extraOptions?: ShowToastOptions
+  ) => {
+    const { title, options } = parseToastArgs(
+      titleOrPayload,
+      messageOrOptions,
+      "warning",
+      extraOptions
+    );
     return sonnerToast.warning(title, options);
   },
 
-  info: (titleOrPayload: ToastInput, messageOrOptions?: string | ShowToastOptions) => {
-    const { title, options } = parseToastArgs(titleOrPayload, messageOrOptions, "info");
+  info: (
+    titleOrPayload: ToastInput,
+    messageOrOptions?: string | ShowToastOptions,
+    extraOptions?: ShowToastOptions
+  ) => {
+    const { title, options } = parseToastArgs(
+      titleOrPayload,
+      messageOrOptions,
+      "info",
+      extraOptions
+    );
     return sonnerToast.info(title, options);
   },
 
-  loading: (titleOrPayload: ToastInput, messageOrOptions?: string | ShowToastOptions) => {
-    const { title, options } = parseToastArgs(titleOrPayload, messageOrOptions, "loading");
+  loading: (
+    titleOrPayload: ToastInput,
+    messageOrOptions?: string | ShowToastOptions,
+    extraOptions?: ShowToastOptions
+  ) => {
+    const { title, options } = parseToastArgs(
+      titleOrPayload,
+      messageOrOptions,
+      "loading",
+      extraOptions
+    );
     return sonnerToast.loading(title, options);
   },
 
@@ -246,16 +307,31 @@ const smartToast = Object.assign(
     sonnerToast(message, options),
   sonnerToast,
   {
-    success: (titleOrMsg: ToastInput, options?: string | ShowToastOptions) =>
-      showToast.success(titleOrMsg, options),
-    error: (titleOrMsg: ToastInput, options?: string | ShowToastOptions) =>
-      showToast.error(titleOrMsg, options),
-    warning: (titleOrMsg: ToastInput, options?: string | ShowToastOptions) =>
-      showToast.warning(titleOrMsg, options),
-    info: (titleOrMsg: ToastInput, options?: string | ShowToastOptions) =>
-      showToast.info(titleOrMsg, options),
-    loading: (titleOrMsg: ToastInput, options?: string | ShowToastOptions) =>
-      showToast.loading(titleOrMsg, options),
+    success: (
+      titleOrMsg: ToastInput,
+      options?: string | ShowToastOptions,
+      extraOptions?: ShowToastOptions
+    ) => showToast.success(titleOrMsg, options, extraOptions),
+    error: (
+      titleOrMsg: ToastInput,
+      options?: string | ShowToastOptions,
+      extraOptions?: ShowToastOptions
+    ) => showToast.error(titleOrMsg, options, extraOptions),
+    warning: (
+      titleOrMsg: ToastInput,
+      options?: string | ShowToastOptions,
+      extraOptions?: ShowToastOptions
+    ) => showToast.warning(titleOrMsg, options, extraOptions),
+    info: (
+      titleOrMsg: ToastInput,
+      options?: string | ShowToastOptions,
+      extraOptions?: ShowToastOptions
+    ) => showToast.info(titleOrMsg, options, extraOptions),
+    loading: (
+      titleOrMsg: ToastInput,
+      options?: string | ShowToastOptions,
+      extraOptions?: ShowToastOptions
+    ) => showToast.loading(titleOrMsg, options, extraOptions),
   }
 );
 

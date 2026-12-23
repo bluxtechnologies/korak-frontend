@@ -111,6 +111,12 @@ describe("Alert and Toast Provider Components", () => {
       expect(() => toast.info("New update available")).not.toThrow();
     });
 
+    it("deduplicates identical repeated toasts using a stable id", () => {
+      const firstId = showToast.success("Connection restored", "Back online.");
+      const secondId = showToast.success("Connection restored", "Back online.");
+      expect(secondId).toBe(firstId);
+    });
+
     it("renders custom icons and configuration for Toaster", () => {
       const { container } = render(<Toaster position="top-right" gap={12} />);
       expect(document.body).toBeInTheDocument();

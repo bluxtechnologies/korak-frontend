@@ -26,6 +26,7 @@ vi.mock("@/components/ui/sonner", () => ({
     success: vi.fn(),
     error: vi.fn(),
     info: vi.fn(),
+    dismiss: vi.fn(),
   },
 }));
 
@@ -110,7 +111,8 @@ describe("NetworkStatusMonitor", () => {
       });
       expect(showToast.success).toHaveBeenCalledWith(
         "Connection restored",
-        expect.any(String)
+        expect.any(String),
+        expect.objectContaining({ id: "korak-network-restored" })
       );
       expect(
         screen.queryByTestId("network-interrupted-overlay")
@@ -158,5 +160,37 @@ describe("NetworkStatusMonitor", () => {
     expect(
       screen.queryByTestId("network-interrupted-overlay")
     ).not.toBeInTheDocument();
+  });
+
+  it("dismisses restored toast when going offline and skips toast while tab is hidden", async () => {
+    vi.mocked(checkBackendHealth).mockResolvedValue({ status: "ok" });
+    render(<NetworkStatusMonitor />);
+
+    act(() => {
+      window.dispatchEvent(new Event("offline"));
+    });
+
+    expect(showToast.dismiss).toHaveBeenCalledWith("korak-network-restored");
+
+    Object.defineProperty(document, "visibilityState", {
+      value: "hidden",
+      configurable: true,
+    });
+
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId("network-interrupted-overlay")
+      ).not.toBeInTheDocument();
+    });
+    expect(showToast.success).not.toHaveBeenCalled();
+
+    Object.defineProperty(document, "visibilityState", {
+      value: "visible",
+      configurable: true,
+    });
   });
 });

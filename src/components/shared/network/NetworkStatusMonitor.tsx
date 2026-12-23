@@ -44,6 +44,8 @@ export function isConnectionReportedSlow(
   return false;
 }
 
+const RESTORED_TOAST_ID = "korak-network-restored";
+
 /**
  * Global NetworkStatusMonitor.
  * Preserves the user's current page, route, and form state during network interruptions:
@@ -67,8 +69,18 @@ export function NetworkStatusMonitor() {
   const [isSlowDismissed, setIsSlowDismissed] = React.useState(false);
 
   const isRetryingRef = React.useRef(false);
+  const isInterruptedRef = React.useRef(false);
+  const isSlowRef = React.useRef(false);
   const retryButtonRef = React.useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    isInterruptedRef.current = isInterrupted;
+  }, [isInterrupted]);
+
+  React.useEffect(() => {
+    isSlowRef.current = isSlow;
+  }, [isSlow]);
 
   const probeSameOriginInternet = React.useCallback(async (): Promise<boolean> => {
     if (typeof window === "undefined" || typeof fetch !== "function") {
@@ -127,19 +139,34 @@ export function NetworkStatusMonitor() {
           reachable = await probeSameOriginInternet();
         }
 
-        if (!reachable) {
+        if (
+          !reachable ||
+          (typeof navigator !== "undefined" && navigator.onLine === false)
+        ) {
           throw new Error("unreachable");
         }
 
+        const wasDisrupted = isInterruptedRef.current || isSlowRef.current;
+
+        isInterruptedRef.current = false;
+        isSlowRef.current = false;
         setIsInterrupted(false);
         setRetryFeedback(null);
         setIsSlow(false);
         setIsSlowDismissed(false);
         emitNetworkRecovered();
-        showToast.success(
-          "Connection restored",
-          "You're back online. You can continue where you left off."
-        );
+
+        const isTabVisible =
+          typeof document === "undefined" ||
+          document.visibilityState !== "hidden";
+
+        if (wasDisrupted && isTabVisible) {
+          showToast.success(
+            "Connection restored",
+            "You're back online. You can continue where you left off.",
+            { id: RESTORED_TOAST_ID, duration: 3500 }
+          );
+        }
       } catch {
         if (!silent) {
           setRetryFeedback(
@@ -177,6 +204,8 @@ export function NetworkStatusMonitor() {
     };
 
     const handleOffline = () => {
+      showToast.dismiss(RESTORED_TOAST_ID);
+      isInterruptedRef.current = true;
       setInterruptedReason("offline");
       setRetryFeedback(null);
       setIsInterrupted(true);
@@ -184,20 +213,34 @@ export function NetworkStatusMonitor() {
 
     const handleOnline = () => {
       if (!isConnectionReportedSlow(conn)) {
+        isSlowRef.current = false;
         setIsSlow(false);
         setIsSlowDismissed(false);
       }
-      if (isInterrupted) {
+      if (isInterruptedRef.current) {
+        void verifyConnection(true);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === "visible" &&
+        isInterruptedRef.current &&
+        (typeof navigator === "undefined" || navigator.onLine !== false)
+      ) {
         void verifyConnection(true);
       }
     };
 
     window.addEventListener("offline", handleOffline);
     window.addEventListener("online", handleOnline);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     conn?.addEventListener?.("change", handleConnectionChange);
 
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       queueMicrotask(() => {
+        showToast.dismiss(RESTORED_TOAST_ID);
+        isInterruptedRef.current = true;
         setInterruptedReason("offline");
         setIsInterrupted(true);
       });
@@ -206,9 +249,10 @@ export function NetworkStatusMonitor() {
     return () => {
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("online", handleOnline);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       conn?.removeEventListener?.("change", handleConnectionChange);
     };
-  }, [isInterrupted, verifyConnection]);
+  }, [verifyConnection]);
 
   // 2. Real apiClient latency & connection failure telemetry
   React.useEffect(() => {
@@ -225,6 +269,8 @@ export function NetworkStatusMonitor() {
     });
 
     const unsubLost = onConnectionLost((payload) => {
+      showToast.dismiss(RESTORED_TOAST_ID);
+      isInterruptedRef.current = true;
       setInterruptedReason(payload.reason);
       setRetryFeedback(null);
       setIsInterrupted(true);
