@@ -146,10 +146,10 @@ export function VirtualNumbersView({
         );
       } else {
         setCatalogError(
-          getSafeErrorMessage(
+          getSmsPurchaseErrorDetails(
             err,
             "Unable to load Virtual Numbers catalog right now."
-          )
+          ).message
         );
       }
     } finally {
