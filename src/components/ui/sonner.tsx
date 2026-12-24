@@ -196,11 +196,21 @@ function parseToastArgs(
     if (/session (ended|expired)/i.test(rawTitle)) {
       finalTitle = "Session Ended";
       finalDesc = "Your session has ended. Please sign in again to continue.";
+    } else if (variant === "success") {
+      finalTitle = /copied/i.test(rawTitle) ? "Copied" : "Success";
+      finalDesc = rawTitle;
     } else if (variant === "error") {
-      if (rawTitle.length > 25 || /\.\s*$/.test(rawTitle) || /failed|error|unable|could not|invalid/i.test(rawTitle)) {
-        finalTitle = "Action Failed";
-        finalDesc = rawTitle;
-      }
+      finalTitle = "Action Failed";
+      finalDesc = rawTitle;
+    } else if (variant === "warning") {
+      finalTitle = "Notice";
+      finalDesc = rawTitle;
+    } else if (variant === "info") {
+      finalTitle = "Info";
+      finalDesc = rawTitle;
+    } else if (variant === "loading") {
+      finalTitle = "Processing";
+      finalDesc = rawTitle;
     }
   }
 

@@ -146,6 +146,7 @@ export function DisposableEmailsView({
       .catch((err) => {
         if (!ignore) {
           showToast.error(
+            "Unable to Load Email",
             getEmailErrorDetails(err, "Unable to load email activation.")
               .message
           );
@@ -192,7 +193,10 @@ export function DisposableEmailsView({
           domain: selectedDomain.name,
         });
         setActivations([created]);
-        showToast.success("Disposable email allocated!");
+        showToast.success(
+          "Email Allocated",
+          `Ready to receive verification codes on ${created.email_address}.`
+        );
       } else {
         const batch = await purchaseEmailBatch({
           site: activeSite,
@@ -201,7 +205,8 @@ export function DisposableEmailsView({
         });
         setActivations(batch.activations);
         showToast.success(
-          `${batch.activations.length} disposable email(s) allocated!`
+          "Batch Emails Allocated",
+          `${batch.activations.length} disposable email(s) are ready.`
         );
       }
       void walletContext?.refreshWallet?.();

@@ -106,12 +106,16 @@ export function DisposableEmailsHistoryView({
     setReorderingRef(ref);
     try {
       const created = await reorderEmailActivation(ref);
-      showToast.success("Email reordered!");
+      showToast.success(
+        "Email Reordered",
+        `New activation ${created.reference} is ready.`
+      );
       router.push(
         `${ROUTES.DISPOSABLE_EMAILS}?ref=${encodeURIComponent(created.reference)}`
       );
     } catch (err) {
       showToast.error(
+        "Reorder Failed",
         getEmailErrorDetails(err, "Unable to reorder email activation.").message
       );
     } finally {

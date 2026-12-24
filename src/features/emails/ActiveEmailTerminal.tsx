@@ -97,7 +97,10 @@ export function ActiveEmailTerminal({
         if (!cancelled) {
           onActivationUpdated(fresh);
           if (!fresh.is_open && fresh.verification_code) {
-            showToast.success(`Code received for ${fresh.email_address}`);
+            showToast.success(
+              "Code Received",
+              `Verification code arrived for ${fresh.email_address}.`
+            );
           }
         }
       } catch {
@@ -118,11 +121,17 @@ export function ActiveEmailTerminal({
       await navigator.clipboard.writeText(value);
       setCopiedField(field);
       showToast.success(
-        field === "email" ? "Email address copied" : "Verification code copied"
+        field === "email" ? "Email Copied" : "Code Copied",
+        field === "email"
+          ? "Email address copied to your clipboard."
+          : "Verification code copied to your clipboard."
       );
       setTimeout(() => setCopiedField(null), 1800);
     } catch {
-      showToast.error("Unable to copy to clipboard");
+      showToast.error(
+        "Copy Failed",
+        "Unable to copy to clipboard. Please copy manually."
+      );
     }
   };
 
@@ -146,7 +155,10 @@ export function ActiveEmailTerminal({
     setActionError(null);
     try {
       const reordered = await reorderEmailActivation(active.reference);
-      showToast.success("Email activation reordered.");
+      showToast.success(
+        "Email Reordered",
+        "A new disposable email activation has been allocated."
+      );
       onActivationAdded?.(reordered);
       setSelectedRef(reordered.reference);
       onWalletMutated?.();
@@ -169,7 +181,10 @@ export function ActiveEmailTerminal({
       const cancelled = await cancelEmailActivation(active.reference);
       onActivationUpdated(cancelled);
       setShowCancelDialog(false);
-      showToast.success("Email activation cancelled and wallet refunded.");
+      showToast.success(
+        "Cancelled & Refunded",
+        "Email activation cancelled and your wallet has been refunded."
+      );
       onWalletMutated?.();
     } catch (err) {
       const details = getEmailErrorDetails(
