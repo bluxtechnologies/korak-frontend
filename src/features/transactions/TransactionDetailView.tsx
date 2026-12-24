@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { showToast } from "@/components/ui/sonner";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { TiltCard3D } from "@/components/landing/MotionEffects";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { getSafeErrorMessage } from "@/lib/api/errors";
 import { formatCurrency, formatDate } from "@/lib/formatters";
@@ -180,57 +181,71 @@ export function TransactionDetailView({
         />
       ) : (
         <div className="space-y-6">
-          {/* 1. Signature KORAK Charcoal Summary Card */}
-          <section className="bg-charcoal relative overflow-hidden rounded-2xl p-5 text-white shadow-sm sm:p-6">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full border border-white/6"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-4 -right-4 size-28 rounded-full border border-primary/15"
-            />
+          {/* 1. Light-First Frosted Glass Transaction Summary Card */}
+          <TiltCard3D
+            enableRipple={false}
+            className="relative overflow-hidden rounded-[22px] border border-border/80 bg-card/90 p-5 text-foreground shadow-[0_8px_24px_rgba(0,0,0,0.04)] backdrop-blur-xl sm:p-6 dark:shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
+          >
+            <section className="relative">
+              {/* Luminous top hairline */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-5 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent sm:-top-6"
+              />
+              {/* Subtle ambient gold glow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-14 -right-12 size-44 rounded-full bg-primary/15 blur-2xl dark:bg-primary/12"
+              />
 
-            <div className="relative z-10 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="bg-primary/15 text-primary inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
-                  {isCredit ? (
-                    <ArrowDownLeft
-                      className="size-3.5"
-                      strokeWidth={NAV_ICON_STROKE_WIDTH}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <ArrowUpRight
-                      className="size-3.5"
-                      strokeWidth={NAV_ICON_STROKE_WIDTH}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{typeLabel}</span>
-                </span>
+              <div className="relative z-10 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
+                    {isCredit ? (
+                      <ArrowDownLeft
+                        className="size-3.5"
+                        strokeWidth={NAV_ICON_STROKE_WIDTH}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <ArrowUpRight
+                        className="size-3.5"
+                        strokeWidth={NAV_ICON_STROKE_WIDTH}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{typeLabel}</span>
+                  </span>
 
-                <span
-                  className={cn(
-                    "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize",
-                    statusPillClass
-                  )}
-                >
-                  {status}
-                </span>
+                  <span
+                    className={cn(
+                      "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize",
+                      statusPillClass
+                    )}
+                  >
+                    {status}
+                  </span>
+                </div>
+
+                <div className="space-y-1">
+                  <p
+                    className={cn(
+                      "font-mono text-3xl font-extrabold tracking-tight tabular-nums",
+                      isCredit
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-foreground"
+                    )}
+                  >
+                    {isCredit ? "+" : "-"}
+                    {formatCurrency(transaction.amount, transaction.currency)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatDate(transaction.created_at)}
+                  </p>
+                </div>
               </div>
-
-              <div className="space-y-1">
-                <p className="text-3xl font-extrabold tracking-tight text-white tabular-nums">
-                  {isCredit ? "+" : "-"}
-                  {formatCurrency(transaction.amount, transaction.currency)}
-                </p>
-                <p className="text-xs text-white/70">
-                  {formatDate(transaction.created_at)}
-                </p>
-              </div>
-            </div>
-          </section>
+            </section>
+          </TiltCard3D>
 
           {/* 2. Clean Key-Value Ledger Breakdown */}
           <dl className="border-border/70 divide-border/70 min-w-0 divide-y border-y text-sm">

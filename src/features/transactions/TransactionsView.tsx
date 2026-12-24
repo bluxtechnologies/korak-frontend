@@ -21,6 +21,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
+import { TiltCard3D } from "@/components/landing/MotionEffects";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatCurrency } from "@/lib/formatters";
 import { getSafeErrorMessage } from "@/lib/api/errors";
@@ -294,72 +295,76 @@ export function TransactionsView({
         />
       )}
 
-      {/* 2. Signature KORAK Charcoal Cash-Flow Summary Card */}
-      <section
-        aria-label="Cash flow summary"
-        className="bg-charcoal relative overflow-hidden rounded-2xl p-5 text-white shadow-sm sm:p-6"
+      {/* 2. Light-First Frosted Glass Cash-Flow Summary Card */}
+      <TiltCard3D
+        enableRipple={false}
+        className="relative overflow-hidden rounded-[22px] border border-border/80 bg-card/90 p-5 text-foreground shadow-[0_8px_24px_rgba(0,0,0,0.04)] backdrop-blur-xl sm:p-6 dark:shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full border border-white/6"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-4 -right-4 size-28 rounded-full border border-primary/15"
-        />
+        <section aria-label="Cash flow summary" className="relative">
+          {/* Luminous top hairline */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-5 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent sm:-top-6"
+          />
+          {/* Subtle ambient gold glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-14 -right-12 size-44 rounded-full bg-primary/15 blur-2xl dark:bg-primary/12"
+          />
 
-        <div className="relative z-10 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="bg-primary/15 text-primary inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
-              <Receipt
-                className="size-3.5"
-                strokeWidth={NAV_ICON_STROKE_WIDTH}
-                aria-hidden="true"
-              />
-              <span>Activity Summary</span>
-            </span>
+          <div className="relative z-10 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
+                <Receipt
+                  className="size-3.5"
+                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+                  aria-hidden="true"
+                />
+                <span>Activity Summary</span>
+              </span>
 
-            <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/85 tabular-nums">
-              {metrics.totalCount}{" "}
-              {metrics.totalCount === 1 ? "entry" : "entries"}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 divide-x divide-white/10">
-            <div className="pr-3 sm:pr-5">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/65">
-                <span className="bg-primary/15 text-primary inline-flex size-5 items-center justify-center rounded-md">
-                  <ArrowDownLeft
-                    className="size-3.5"
-                    strokeWidth={NAV_ICON_STROKE_WIDTH}
-                    aria-hidden="true"
-                  />
-                </span>
-                <span>Money In</span>
-              </div>
-              <p className="text-primary mt-1.5 truncate font-mono text-lg font-extrabold tracking-tight tabular-nums sm:text-2xl">
-                +{formatCurrency(metrics.totalMoneyIn, "NGN")}
-              </p>
+              <span className="inline-flex items-center rounded-full border border-border/80 bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+                {metrics.totalCount}{" "}
+                {metrics.totalCount === 1 ? "entry" : "entries"}
+              </span>
             </div>
 
-            <div className="pl-3 sm:pl-5">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/65">
-                <span className="inline-flex size-5 items-center justify-center rounded-md bg-white/10 text-white/90">
-                  <ArrowUpRight
-                    className="size-3.5"
-                    strokeWidth={NAV_ICON_STROKE_WIDTH}
-                    aria-hidden="true"
-                  />
-                </span>
-                <span>Money Out</span>
+            <div className="grid grid-cols-2 divide-x divide-border/70">
+              <div className="pr-3 sm:pr-5">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                  <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 inline-flex size-5 items-center justify-center rounded-md">
+                    <ArrowDownLeft
+                      className="size-3.5"
+                      strokeWidth={NAV_ICON_STROKE_WIDTH}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span>Money In</span>
+                </div>
+                <p className="text-emerald-600 dark:text-emerald-400 mt-1.5 truncate font-mono text-lg font-extrabold tracking-tight tabular-nums sm:text-2xl">
+                  +{formatCurrency(metrics.totalMoneyIn, "NGN")}
+                </p>
               </div>
-              <p className="mt-1.5 truncate font-mono text-lg font-extrabold tracking-tight text-white tabular-nums sm:text-2xl">
-                -{formatCurrency(metrics.totalMoneyOut, "NGN")}
-              </p>
+
+              <div className="pl-3 sm:pl-5">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                  <span className="bg-muted text-foreground inline-flex size-5 items-center justify-center rounded-md">
+                    <ArrowUpRight
+                      className="size-3.5"
+                      strokeWidth={NAV_ICON_STROKE_WIDTH}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span>Money Out</span>
+                </div>
+                <p className="mt-1.5 truncate font-mono text-lg font-extrabold tracking-tight text-foreground tabular-nums sm:text-2xl">
+                  -{formatCurrency(metrics.totalMoneyOut, "NGN")}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </TiltCard3D>
 
       {/* 3. KORAK Primary-Accented Direction Tabs & Search / Type Filter */}
       <div className="space-y-3">
