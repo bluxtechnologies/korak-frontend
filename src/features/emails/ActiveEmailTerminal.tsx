@@ -18,6 +18,7 @@ import { showToast } from "@/components/ui/sonner";
 import { NAV_ICON_STROKE_WIDTH } from "@/config/navigation";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import { ServiceBrandIcon } from "@/features/virtual-numbers/CatalogIcons";
 import {
   cancelEmailActivation,
   getEmailActivation,
@@ -195,9 +196,11 @@ export function ActiveEmailTerminal({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex size-10 items-center justify-center rounded-[12px] bg-primary/15 text-primary-text dark:text-primary">
-            <Mail className="size-5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-          </div>
+          <ServiceBrandIcon
+            code=""
+            name={active.site}
+            className="size-10 rounded-[12px] shrink-0"
+          />
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-foreground sm:text-base">

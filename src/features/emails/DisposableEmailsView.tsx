@@ -25,6 +25,7 @@ import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { useOptionalWallet } from "@/features/wallet/context";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import { ServiceBrandIcon } from "@/features/virtual-numbers/CatalogIcons";
 import { ActiveEmailTerminal } from "./ActiveEmailTerminal";
 import {
   getEmailActivation,
@@ -266,22 +267,22 @@ export function DisposableEmailsView({
       className={cn("mx-auto w-full max-w-xl space-y-5", className)}
       data-testid="disposable-emails-view"
     >
-      <div className="flex items-start justify-between gap-3">
-        <SubpageHeader
-          title="Disposable Emails"
-          description="Instant temporary email addresses for account verification."
-          fallbackHref={ROUTES.SERVICES}
-          backLabel="Back to Services"
-          className="flex-1"
-        />
-        <Link
-          href={ROUTES.DISPOSABLE_EMAILS_HISTORY}
-          className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/80 bg-card/85 px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary/40 hover:text-primary-text transition-colors"
-        >
-          <History className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-          <span>History</span>
-        </Link>
-      </div>
+      <SubpageHeader
+        title="Disposable Emails"
+        description="Instant temporary email addresses for account verification."
+        fallbackHref={ROUTES.SERVICES}
+        backLabel="Back to Services"
+        rightAction={
+          <Link
+            href={ROUTES.DISPOSABLE_EMAILS_HISTORY}
+            title="History"
+            aria-label="Email activation history"
+            className="flex size-10 items-center justify-center rounded-full border border-border/80 bg-card/85 text-foreground hover:border-primary/40 hover:text-primary-text transition-colors"
+          >
+            <History className="size-4" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+          </Link>
+        }
+      />
 
       {isLoadingRef && (
         <div className="rounded-[20px] border border-border bg-card p-6 space-y-3">
@@ -327,7 +328,17 @@ export function DisposableEmailsView({
           <form onSubmit={handleSiteSearchSubmit} className="space-y-3">
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
-                <Globe className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 flex items-center justify-center">
+                  {siteInput.trim() ? (
+                    <ServiceBrandIcon
+                      code=""
+                      name={siteInput}
+                      className="size-5 rounded-[5px]"
+                    />
+                  ) : (
+                    <Globe className="size-4 text-muted-foreground" />
+                  )}
+                </div>
                 <input
                   type="text"
                   value={siteInput}
@@ -366,13 +377,18 @@ export function DisposableEmailsView({
                       void fetchDomainsForSite(site);
                     }}
                     className={cn(
-                      "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                      "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
                       isSelected
                         ? "border-primary bg-primary/15 text-foreground font-semibold"
                         : "border-border bg-background/60 text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    {site}
+                    <ServiceBrandIcon
+                      code=""
+                      name={site}
+                      className="size-4 rounded-[4px]"
+                    />
+                    <span>{site}</span>
                   </button>
                 );
               })}
@@ -440,15 +456,22 @@ export function DisposableEmailsView({
                               "border-border bg-background/60 hover:border-primary/40"
                       )}
                     >
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-foreground truncate">
-                          @{domain.name}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
-                          {outOfStock
-                            ? "Out of stock"
-                            : `${domain.count.toLocaleString()} available`}
-                        </p>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <ServiceBrandIcon
+                          code=""
+                          name={domain.name}
+                          className="size-7 rounded-[8px] shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-foreground truncate">
+                            @{domain.name}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground mt-0.5">
+                            {outOfStock
+                              ? "Out of stock"
+                              : `${domain.count.toLocaleString()} available`}
+                          </p>
+                        </div>
                       </div>
                       <span className="font-mono text-xs font-bold text-foreground shrink-0 ml-2">
                         {formatCurrency(domain.price_kobo, "NGN")}
