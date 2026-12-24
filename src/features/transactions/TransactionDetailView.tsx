@@ -181,26 +181,26 @@ export function TransactionDetailView({
         />
       ) : (
         <div className="space-y-6">
-          {/* 1. Light-First Frosted Glass Transaction Summary Card */}
+          {/* 1. Dark Variant Transaction Summary Card */}
           <TiltCard3D
             enableRipple={false}
-            className="relative overflow-hidden rounded-[22px] border border-border/80 bg-card/90 p-5 text-foreground shadow-[0_8px_24px_rgba(0,0,0,0.04)] backdrop-blur-xl sm:p-6 dark:shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
+            className="bg-charcoal text-white relative overflow-hidden rounded-[22px] border border-white/10 p-5 shadow-xs sm:p-6"
           >
             <section className="relative">
               {/* Luminous top hairline */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-5 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent sm:-top-6"
+                className="pointer-events-none absolute -top-5 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/45 to-transparent sm:-top-6"
               />
               {/* Subtle ambient gold glow */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-14 -right-12 size-44 rounded-full bg-primary/15 blur-2xl dark:bg-primary/12"
+                className="pointer-events-none absolute -top-14 -right-12 size-44 rounded-full bg-primary/12 blur-2xl"
               />
 
               <div className="relative z-10 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
+                  <span className="bg-primary/15 text-primary inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
                     {isCredit ? (
                       <ArrowDownLeft
                         className="size-3.5"
@@ -228,18 +228,11 @@ export function TransactionDetailView({
                 </div>
 
                 <div className="space-y-1">
-                  <p
-                    className={cn(
-                      "font-mono text-3xl font-extrabold tracking-tight tabular-nums",
-                      isCredit
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-foreground"
-                    )}
-                  >
+                  <p className="font-mono text-3xl font-extrabold tracking-tight text-white tabular-nums">
                     {isCredit ? "+" : "-"}
                     {formatCurrency(transaction.amount, transaction.currency)}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-white/70">
                     {formatDate(transaction.created_at)}
                   </p>
                 </div>
