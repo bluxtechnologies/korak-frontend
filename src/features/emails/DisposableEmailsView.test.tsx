@@ -69,8 +69,11 @@ describe("DisposableEmailsView", () => {
       expect(screen.getByText("@gmail.com")).toBeInTheDocument();
     });
 
-    const outOfStockBtn = screen.getByRole("button", { name: /@yahoo\.com/i });
-    expect(outOfStockBtn).toBeDisabled();
+    // Open searchable domain select to verify out-of-stock domain is disabled
+    await user.click(screen.getByText("@gmail.com"));
+    const outOfStockOption = screen.getByRole("option", { name: /@yahoo\.com/i });
+    expect(outOfStockOption).toBeDisabled();
+    await user.click(screen.getByRole("option", { name: /@gmail\.com/i }));
 
     await user.click(screen.getByRole("button", { name: /Get Email/i }));
 

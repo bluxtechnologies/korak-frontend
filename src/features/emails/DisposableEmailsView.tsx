@@ -26,6 +26,10 @@ import { useOptionalWallet } from "@/features/wallet/context";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { ServiceBrandIcon } from "@/features/virtual-numbers/CatalogIcons";
+import {
+  SearchableSelect,
+  type SearchableSelectOption,
+} from "@/features/virtual-numbers/SearchableSelect";
 import { ActiveEmailTerminal } from "./ActiveEmailTerminal";
 import {
   getEmailActivation,
@@ -45,6 +49,16 @@ const POPULAR_SITES = [
   "google.com",
   "discord.com",
   "tiktok.com",
+];
+
+const POPULAR_DOMAINS = [
+  "gmail.com",
+  "outlook.com",
+  "yahoo.com",
+  "hotmail.com",
+  "icloud.com",
+  "mail.com",
+  "gmx.com",
 ];
 
 export interface DisposableEmailsViewProps {
@@ -164,6 +178,42 @@ export function DisposableEmailsView({
     () => domains.find((d) => d.name === selectedDomainName) ?? null,
     [domains, selectedDomainName]
   );
+
+  const domainOptions = React.useMemo<SearchableSelectOption[]>(() => {
+    const sorted = [...domains].sort((a, b) => {
+      const aStock = a.count > 0 ? 0 : 1;
+      const bStock = b.count > 0 ? 0 : 1;
+      if (aStock !== bStock) return aStock - bStock;
+
+      const aIdx = POPULAR_DOMAINS.indexOf(a.name.toLowerCase());
+      const bIdx = POPULAR_DOMAINS.indexOf(b.name.toLowerCase());
+      const aPop = aIdx === -1 ? 999 : aIdx;
+      const bPop = bIdx === -1 ? 999 : bIdx;
+      if (aPop !== bPop) return aPop - bPop;
+
+      return a.name.localeCompare(b.name);
+    });
+
+    return sorted.map((domain) => {
+      const outOfStock = domain.count <= 0;
+      return {
+        value: domain.name,
+        label: `@${domain.name}`,
+        sublabel: outOfStock ? "Out of stock" : undefined,
+        rightText: formatCurrency(domain.price_kobo, "NGN"),
+        disabled: outOfStock,
+        popular: POPULAR_DOMAINS.includes(domain.name.toLowerCase()),
+        icon: (
+          <ServiceBrandIcon
+            code=""
+            name={domain.name}
+            className="size-6 rounded-[6px]"
+          />
+        ),
+        keywords: domain.name,
+      };
+    });
+  }, [domains]);
 
   const walletBalanceKobo = walletContext?.wallet?.balance ?? 0;
   const totalCostKobo = selectedDomain
@@ -439,52 +489,16 @@ export function DisposableEmailsView({
                 another website.
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {domains.map((domain) => {
-                  const outOfStock = domain.count <= 0;
-                  const isSelected = selectedDomainName === domain.name;
-
-                  return (
-                    <button
-                      key={domain.name}
-                      type="button"
-                      disabled={outOfStock}
-                      onClick={() => setSelectedDomainName(domain.name)}
-                      aria-pressed={isSelected}
-                      className={cn(
-                        "flex items-center justify-between rounded-[12px] border p-3.5 text-left transition-all",
-                        outOfStock &&
-                          "cursor-not-allowed opacity-50 bg-muted/30 border-border",
-                        !outOfStock && isSelected
-                          ? "border-primary bg-primary/[0.08] ring-1 ring-primary/25"
-                          : !outOfStock &&
-                              "border-border bg-background/60 hover:border-primary/40"
-                      )}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <ServiceBrandIcon
-                          code=""
-                          name={domain.name}
-                          className="size-7 rounded-[8px] shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-foreground truncate">
-                            @{domain.name}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground mt-0.5">
-                            {outOfStock
-                              ? "Out of stock"
-                              : `${domain.count.toLocaleString()} available`}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="font-mono text-xs font-bold text-foreground shrink-0 ml-2">
-                        {formatCurrency(domain.price_kobo, "NGN")}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <SearchableSelect
+                id="email-domain-select"
+                placeholder="Select email domain..."
+                searchPlaceholder="Search domain (e.g. gmail, outlook, gmx)..."
+                emptyMessage="No matching domains found."
+                options={domainOptions}
+                value={selectedDomainName || null}
+                onValueChange={(val) => setSelectedDomainName(val)}
+                leadingIcon={<Mail className="size-4 text-muted-foreground" />}
+              />
             )}
           </div>
 

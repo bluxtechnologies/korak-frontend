@@ -74,7 +74,14 @@ function resolveServiceBrand(code: string, name: string): ServiceBrandKey | null
   if (n.includes("instagram")) return "instagram";
   if (n.includes("facebook") || n.includes("meta")) return "facebook";
   if (n.includes("tiktok") || n.includes("douyin")) return "tiktok";
-  if (n.includes("twitter") || n === "x" || n.includes("x.com")) return "twitter";
+  if (
+    n.includes("twitter") ||
+    n === "x" ||
+    n === "x.com" ||
+    n.endsWith(".x.com") ||
+    n.startsWith("x.com/")
+  )
+    return "twitter";
   if (n.includes("discord")) return "discord";
   if (n.includes("apple") || n.includes("icloud")) return "apple";
   if (n.includes("microsoft") || n.includes("outlook") || n.includes("azure")) return "microsoft";
