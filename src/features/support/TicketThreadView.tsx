@@ -3,14 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  UserRound,
-  Headphones,
-  Send,
-  Loader2,
   AlertCircle,
+  Headphones,
+  Loader2,
+  Send,
+  UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { ErrorState } from "@/components/shared/ErrorState";
@@ -52,18 +51,18 @@ function MessageBubble({ message }: { message: TicketMessage }) {
   return (
     <div
       className={cn(
-        "flex gap-3",
+        "flex items-end gap-2.5",
         isAdmin ? "flex-row" : "flex-row-reverse"
       )}
       data-testid={`message-${message.id}`}
     >
-      {/* Avatar */}
+      {/* Compact Avatar */}
       <div
         className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold mt-0.5",
+          "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold",
           isAdmin
-            ? "border-primary/20 bg-primary/10 text-primary"
-            : "border-border bg-muted text-muted-foreground"
+            ? "bg-charcoal text-primary dark:bg-primary/15"
+            : "bg-butter text-charcoal dark:bg-muted dark:text-foreground"
         )}
         aria-hidden="true"
       >
@@ -74,25 +73,34 @@ function MessageBubble({ message }: { message: TicketMessage }) {
         )}
       </div>
 
-      {/* Bubble */}
-      <div className={cn("max-w-[85%] space-y-1", isAdmin ? "items-start" : "items-end flex flex-col")}>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-foreground">
-            {message.author_name}
-          </span>
-          <span className="text-[11px] text-muted-foreground">
-            {formatDate(message.created_at)}
-          </span>
-        </div>
+      {/* Chat Bubble */}
+      <div
+        className={cn(
+          "flex max-w-[82%] flex-col gap-1",
+          isAdmin ? "items-start" : "items-end"
+        )}
+      >
         <div
           className={cn(
-            "rounded-[10px] px-4 py-3 text-sm leading-relaxed",
+            "rounded-2xl px-4 py-3 text-sm leading-relaxed break-words shadow-2xs",
             isAdmin
-              ? "bg-muted/60 border border-border text-foreground"
-              : "bg-primary text-primary-foreground"
+              ? "border-border/80 bg-card text-foreground rounded-bl-sm border"
+              : "bg-primary text-primary-foreground rounded-br-sm"
           )}
         >
           {message.body}
+        </div>
+        <div className="text-muted-foreground flex items-center gap-1.5 px-1 text-[11px]">
+          <span className="font-medium">{message.author_name}</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {formatDate(message.created_at, {
+              month: "short",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+          </span>
         </div>
       </div>
     </div>
@@ -100,8 +108,8 @@ function MessageBubble({ message }: { message: TicketMessage }) {
 }
 
 /**
- * TicketThreadView — full ticket detail page with chronological message thread
- * and customer reply input at the bottom.
+ * TicketThreadView — app-style support conversation screen with KORAK charcoal
+ * ticket header, chat bubbles, and a sleek reply composer.
  */
 export function TicketThreadView({
   ticketId,
@@ -175,7 +183,7 @@ export function TicketThreadView({
         invalidatedKey[0] === "support-ticket" &&
         invalidatedKey[1] === ticketId;
       if (isCurrentTicketKey) {
-        fetchTicket();
+        void fetchTicket();
       }
     });
     return unsubscribe;
@@ -192,7 +200,7 @@ export function TicketThreadView({
     setIsRetrying(true);
     setIsLoading(true);
     setError(null);
-    fetchTicket();
+    void fetchTicket();
   };
 
   const handleSendReply = async () => {
@@ -232,162 +240,164 @@ export function TicketThreadView({
     ticket?.status === "resolved" || ticket?.status === "closed";
 
   return (
-    <div className={cn("space-y-6", className)} data-testid="ticket-thread-view">
-      {/* Standardised Subpage Header */}
+    <div
+      className={cn("mx-auto max-w-2xl space-y-5", className)}
+      data-testid="ticket-thread-view"
+    >
+      {/* 1. Clean Subpage Header */}
       <SubpageHeader
-        title={ticket ? ticket.subject : "Support Ticket"}
-        description={ticket ? `Ticket #${ticket.reference ?? ticket.id}` : undefined}
+        title="Support Ticket"
         fallbackHref={ROUTES.SUPPORT}
         backLabel="Back to Support"
       />
 
-      {/* Loading skeleton */}
+      {/* 2. Loading Skeleton */}
       {isLoading && (
         <div className="space-y-4" data-testid="thread-loading-skeleton">
-          <div className="space-y-2">
-            <Skeleton className="h-6 w-64" />
-            <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-28 w-full rounded-2xl" />
+          <div className="space-y-4 py-2">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className={cn("flex gap-2.5", i % 2 === 1 && "flex-row-reverse")}
+              >
+                <Skeleton className="size-8 shrink-0 rounded-full" />
+                <Skeleton className="h-16 w-2/3 rounded-2xl" />
+              </div>
+            ))}
           </div>
-          <Card className="rounded-[10px] border border-border shadow-none">
-            <CardContent className="space-y-4 p-5">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className={cn("flex gap-3", i % 2 === 1 && "flex-row-reverse")}>
-                  <Skeleton className="size-8 rounded-full shrink-0" />
-                  <div className="space-y-1.5 max-w-[70%]">
-                    <Skeleton className="h-3 w-24" />
-                    <Skeleton className="h-16 w-full rounded-[10px]" />
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
         </div>
       )}
 
-      {/* Error state */}
+      {/* 3. Error State */}
       {Boolean(error) && !isLoading && (
         <ErrorState
           title="Unable to load ticket"
           message="We could not load this support ticket. Please try again."
           onRetry={handleRetry}
           isRetrying={isRetrying}
-          className="my-8"
+          className="my-6"
         />
       )}
 
-      {/* Thread content */}
+      {/* 4. Ticket Header Card + Chat Conversation + Composer */}
       {!isLoading && !error && ticket && (
         <>
-          {/* Ticket header */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                <span className="font-mono font-bold">{ticket.reference}</span>
-                <span className="text-muted-foreground/40">·</span>
-                <span>{getCategoryLabel(ticket.category)}</span>
-                <span className="text-muted-foreground/40">·</span>
-                <span>Opened {formatDate(ticket.created_at)}</span>
+          {/* Compact KORAK Charcoal Ticket Summary */}
+          <section className="bg-charcoal relative overflow-hidden rounded-2xl p-4 text-white shadow-sm sm:p-5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 -right-10 size-36 rounded-full border border-white/6"
+            />
+            <div className="relative z-10 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-white/75">
+                  <span className="rounded-md bg-white/10 px-2 py-0.5 font-mono font-semibold text-white">
+                    {ticket.reference}
+                  </span>
+                  <span>{getCategoryLabel(ticket.category)}</span>
+                </div>
+                {getStatusBadge(ticket.status)}
               </div>
-              <h1 className="mt-1 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+
+              <h2 className="text-base font-bold tracking-tight text-white sm:text-lg">
                 {ticket.subject}
-              </h1>
+              </h2>
+
+              <p className="text-[11px] text-white/65">
+                Opened {formatDate(ticket.created_at)}
+              </p>
             </div>
-            {getStatusBadge(ticket.status)}
+          </section>
+
+          {/* Chat Conversation Stream */}
+          <div
+            className="space-y-4 py-1"
+            data-testid="message-thread"
+          >
+            {ticket.messages.map((msg) => (
+              <MessageBubble key={msg.id} message={msg} />
+            ))}
+            <div ref={bottomRef} />
           </div>
 
-          {/* Message thread */}
-          <Card className="rounded-[10px] border border-border shadow-none overflow-hidden">
-            <CardContent className="p-0">
-              {/* Messages */}
-              <div className="space-y-5 p-5 sm:p-6" data-testid="message-thread">
-                {ticket.messages.map((msg) => (
-                  <MessageBubble key={msg.id} message={msg} />
-                ))}
-                <div ref={bottomRef} />
-              </div>
-
-              {/* Divider */}
-              <div className="border-t border-border" />
-
-              {/* Reply input or closed banner */}
-              {isClosed ? (
-                <div
-                  className="rounded-b-[10px] bg-muted/30 p-5 border-t border-border"
-                  data-testid="ticket-closed-banner"
+          {/* Reply Composer or Closed Banner */}
+          {isClosed ? (
+            <div
+              className="border-border/80 bg-card flex items-start gap-3 rounded-2xl border p-4 text-xs text-muted-foreground shadow-2xs"
+              data-testid="ticket-closed-banner"
+            >
+              <AlertCircle
+                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
+              <p className="leading-relaxed">
+                This ticket has been marked as {ticket.status} and is closed for
+                further replies. If you still need help, please{" "}
+                <Link
+                  href={ROUTES.SUPPORT}
+                  className="text-primary-text font-semibold underline underline-offset-2"
                 >
-                  <div className="flex items-start gap-3 rounded-[8px] border border-border/80 bg-background/80 p-4 text-xs text-muted-foreground">
-                    <AlertCircle
-                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                  create a new ticket
+                </Link>
+                .
+              </p>
+            </div>
+          ) : (
+            <div className="border-border/80 bg-card space-y-2.5 rounded-2xl border p-3.5 shadow-2xs sm:p-4">
+              <Textarea
+                value={replyBody}
+                onChange={(e) => {
+                  setReplyBody(e.target.value);
+                  if (replyError) setReplyError(undefined);
+                }}
+                placeholder="Type your reply…"
+                maxLength={2000}
+                className="border-border/70 bg-muted/35 min-h-[84px] resize-none rounded-xl text-sm leading-relaxed"
+                aria-label="Reply message"
+                disabled={isSending}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    void handleSendReply();
+                  }
+                }}
+              />
+
+              {replyError && (
+                <p className="text-destructive flex items-center gap-1.5 text-xs">
+                  <AlertCircle className="size-3.5 shrink-0" />
+                  <span>{replyError}</span>
+                </p>
+              )}
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                  {replyBody.length}/2000
+                </span>
+
+                <Button
+                  type="button"
+                  onClick={() => void handleSendReply()}
+                  disabled={isSending || !replyBody.trim()}
+                  className="h-10 gap-1.5 rounded-xl px-4 text-xs font-semibold sm:text-sm"
+                  aria-label="Send reply"
+                  data-testid="send-reply-btn"
+                >
+                  {isSending ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Send
+                      className="size-4"
                       strokeWidth={NAV_ICON_STROKE_WIDTH}
                     />
-                    <p className="leading-relaxed">
-                      This ticket has been marked as {ticket.status} and is closed
-                      for further replies. If you still need help, please{" "}
-                      <Link
-                        href={ROUTES.SUPPORT}
-                        className="font-semibold text-primary underline underline-offset-2 hover:text-primary/90"
-                      >
-                        create a new ticket
-                      </Link>
-                      .
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-4 sm:p-5 space-y-3">
-                  <Textarea
-                    value={replyBody}
-                    onChange={(e) => {
-                      setReplyBody(e.target.value);
-                      if (replyError) setReplyError(undefined);
-                    }}
-                    placeholder="Type your reply…"
-                    maxLength={2000}
-                    className="min-h-[90px] resize-y rounded-[8px] text-sm leading-relaxed border-border/80"
-                    aria-label="Reply message"
-                    disabled={isSending}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-                        e.preventDefault();
-                        handleSendReply();
-                      }
-                    }}
-                  />
-                  {replyError && (
-                    <p className="flex items-center gap-1.5 text-xs text-destructive">
-                      <AlertCircle className="size-3.5 shrink-0" />
-                      {replyError}
-                    </p>
                   )}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="text-[11px] text-muted-foreground">
-                        Press Ctrl+Enter to send
-                      </span>
-                      <span className="text-[11px] text-muted-foreground/80 font-mono">
-                        {replyBody.length}/2000
-                      </span>
-                    </div>
-                    <Button
-                      type="button"
-                      onClick={handleSendReply}
-                      disabled={isSending || !replyBody.trim()}
-                      className="h-9 gap-1.5 rounded-[8px] bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/95"
-                      aria-label="Send reply"
-                      data-testid="send-reply-btn"
-                    >
-                      {isSending ? (
-                        <Loader2 className="size-3.5 animate-spin" />
-                      ) : (
-                        <Send className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                      )}
-                      {isSending ? "Sending…" : "Send Reply"}
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                  <span>{isSending ? "Sending…" : "Send Reply"}</span>
+                </Button>
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>

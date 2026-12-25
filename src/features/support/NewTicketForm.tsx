@@ -14,6 +14,7 @@ import {
   SubmitButton,
   setServerFormErrors,
 } from "@/components/ui/form";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -60,14 +61,14 @@ const CATEGORY_OPTIONS: { value: TicketCategory; label: string }[] = [
 
 export interface NewTicketFormProps {
   onSuccess: (ticket: SupportTicket) => void;
+  onCancel?: () => void;
 }
 
 /**
  * NewTicketForm — Subject + Category + Message body.
- * On success, calls onSuccess with the created ticket so the
- * parent can redirect to /support/[id].
+ * Designed for the KORAK bottom-sheet / modal ticket composer.
  */
-export function NewTicketForm({ onSuccess }: NewTicketFormProps) {
+export function NewTicketForm({ onSuccess, onCancel }: NewTicketFormProps) {
   const [rootError, setRootError] = React.useState<string | undefined>();
 
   const form = useForm<NewTicketFormData>({
@@ -120,18 +121,19 @@ export function NewTicketForm({ onSuccess }: NewTicketFormProps) {
           name="subject"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Subject</FormLabel>
+              <FormLabel className="text-xs font-semibold">Subject</FormLabel>
               <FormControl>
                 <Input
                   {...field}
                   type="text"
-                  placeholder="Brief description of your issue"
+                  placeholder="Brief summary of your issue"
                   autoComplete="off"
+                  className="h-11 rounded-xl text-sm"
                 />
               </FormControl>
-              <div className="flex justify-between items-center">
+              <div className="flex items-center justify-between">
                 <FormMessage />
-                <span className="ml-auto text-[11px] text-muted-foreground">
+                <span className="text-muted-foreground ml-auto text-[11px] tabular-nums">
                   {subjectValue.length}/120
                 </span>
               </div>
@@ -145,14 +147,14 @@ export function NewTicketForm({ onSuccess }: NewTicketFormProps) {
           name="category"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Category</FormLabel>
+              <FormLabel className="text-xs font-semibold">Category</FormLabel>
               <Select onValueChange={field.onChange} value={field.value || ""}>
                 <FormControl>
-                  <SelectTrigger className="rounded-[8px]">
+                  <SelectTrigger className="h-11 rounded-xl text-sm">
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
                 </FormControl>
-                <SelectContent className="rounded-[8px]">
+                <SelectContent className="rounded-xl">
                   {CATEGORY_OPTIONS.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
                       {opt.label}
@@ -171,17 +173,17 @@ export function NewTicketForm({ onSuccess }: NewTicketFormProps) {
           name="message"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Message</FormLabel>
+              <FormLabel className="text-xs font-semibold">Message</FormLabel>
               <FormControl>
                 <Textarea
                   {...field}
-                  placeholder="Describe your issue in detail — the more information you provide, the faster we can help you."
-                  className="min-h-[120px] resize-y rounded-[8px] text-sm leading-relaxed"
+                  placeholder="Describe your issue in detail so our team can resolve it faster."
+                  className="min-h-[115px] resize-y rounded-xl text-sm leading-relaxed"
                 />
               </FormControl>
               <div className="flex justify-between">
                 <FormMessage />
-                <span className="ml-auto text-[11px] text-muted-foreground">
+                <span className="text-muted-foreground ml-auto text-[11px] tabular-nums">
                   {messageValue.length}/2000
                 </span>
               </div>
@@ -189,9 +191,28 @@ export function NewTicketForm({ onSuccess }: NewTicketFormProps) {
           )}
         />
 
-        <SubmitButton className="w-full" loadingText="Submitting ticket…">
-          Submit Ticket
-        </SubmitButton>
+        <div
+          className={
+            onCancel ? "grid grid-cols-2 gap-2.5 pt-1" : "pt-1"
+          }
+        >
+          {onCancel && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel}
+              className="h-11 rounded-xl text-sm font-semibold"
+            >
+              Cancel
+            </Button>
+          )}
+          <SubmitButton
+            className="h-11 w-full rounded-xl text-sm font-semibold"
+            loadingText="Submitting…"
+          >
+            Submit Ticket
+          </SubmitButton>
+        </div>
       </form>
     </Form>
   );
