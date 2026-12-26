@@ -136,7 +136,9 @@ export async function getSupportedDataNetworks(): Promise<NetworkInfo[]> {
 
 export function extractSizeFromName(name: string): string {
   const match = name.match(/(\d+(?:\.\d+)?)\s*(GB|MB|TB)/i);
-  return match ? `${match[1]} ${match[2].toUpperCase()}` : "1.0 GB";
+  if (match) return `${match[1]} ${match[2].toUpperCase()}`;
+  const trimmed = (name || "").trim();
+  return trimmed || "Data Bundle";
 }
 
 export function extractValidityFromName(name: string): string {
@@ -156,12 +158,39 @@ export function extractPlanTypeFromName(name: string): DataPlanType {
 }
 
 export function parseBundlePackageToPlan(
-  pkg: DataBundlePackage,
+  pkg: DataBundlePackage & {
+    price?: number;
+    price_ngn?: number;
+    amount_ngn?: number;
+    price_kobo?: number;
+    amount_kobo?: number;
+    promo_price?: number;
+    final_price?: number;
+  },
   network: TelecomNetwork
 ): DataBundlePlan {
   const size = pkg.size || extractSizeFromName(pkg.name);
   const validity = pkg.validity || extractValidityFromName(pkg.name);
   const plan_type = extractPlanTypeFromName(pkg.name);
+
+  const resolvedPrice =
+    typeof pkg.promo_price === "number"
+      ? pkg.promo_price
+      : typeof pkg.final_price === "number"
+        ? pkg.final_price
+        : typeof pkg.price_ngn === "number"
+          ? pkg.price_ngn
+          : typeof pkg.amount_ngn === "number"
+            ? pkg.amount_ngn
+            : typeof pkg.price === "number"
+              ? pkg.price
+              : typeof pkg.amount === "number"
+                ? pkg.amount
+                : typeof pkg.price_kobo === "number"
+                  ? pkg.price_kobo / 100
+                  : typeof pkg.amount_kobo === "number"
+                    ? pkg.amount_kobo / 100
+                    : 0;
 
   const plan: DataBundlePlan = {
     id: pkg.code,
@@ -170,9 +199,9 @@ export function parseBundlePackageToPlan(
     name: pkg.name,
     size,
     validity,
-    price: pkg.amount,
+    price: resolvedPrice,
     currency: "NGN",
-    allowance: `${size} total`,
+    allowance: pkg.size || pkg.name?.match(/\d+(?:\.\d+)?\s*(?:GB|MB|TB)/i) ? `${size} total` : size,
   };
 
   plan.validity_category = getPlanValidityCategory(plan);

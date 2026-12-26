@@ -7,6 +7,7 @@ import { ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { isMockModeEnabled } from "@/lib/api/mock-mode";
 import { useServiceAvailability } from "@/features/services";
+import { useOptionalWallet } from "@/features/wallet/context";
 import { DataPurchaseForm } from "./DataPurchaseForm";
 import { type DataOrderResult } from "./api";
 import {
@@ -20,7 +21,10 @@ export interface DataViewProps {
 }
 
 export function DataView({ className }: DataViewProps) {
-  const [walletBalance, setWalletBalance] = React.useState<number>(500000); // ₦5,000 default
+  const walletContext = useOptionalWallet();
+  const [walletBalance, setWalletBalance] = React.useState<number>(
+    walletContext?.wallet?.balance ?? 0
+  );
   const {
     isUnavailable,
     isRetrying,
