@@ -13,7 +13,6 @@ import {
   ArrowRight,
   ShieldCheck,
   RefreshCw,
-  Lock,
   Printer,
   Copy,
   Check,
@@ -38,7 +37,6 @@ import {
   FormField,
   FormItem,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -110,7 +108,6 @@ export function DataPurchaseForm({
   const [isCarrierDropdownOpen, setIsCarrierDropdownOpen] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [rootError, setRootError] = React.useState<string | null>(null);
-  const [pin, setPin] = React.useState<string>("1234");
   const [hasCopiedRef, setHasCopiedRef] = React.useState(false);
   const [completedOrder, setCompletedOrder] =
     React.useState<DataOrderResult | null>(null);
@@ -973,24 +970,6 @@ export function DataPurchaseForm({
               <span className="text-foreground">Debit Amount:</span>
               <span className="text-primary font-mono">₦{activePlan?.price}</span>
             </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-              <Lock className="size-3.5 text-muted-foreground" />
-              <span>Enter 4-Digit Transaction PIN</span>
-            </label>
-            <Input
-              type="password"
-              maxLength={4}
-              value={pin}
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-              className="h-10 text-center font-mono tracking-widest text-base rounded-[8px]"
-              placeholder="••••"
-            />
-            <p className="text-[11px] text-muted-foreground text-center">
-              Enter your transaction security PIN to authorize this purchase.
-            </p>
           </div>
         </div>
       </ConfirmDialog>

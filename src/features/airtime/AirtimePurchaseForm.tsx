@@ -15,7 +15,6 @@ import {
   CheckCircle2,
   Copy,
   Printer,
-  Lock,
   Clock,
   ArrowRight,
   X,
@@ -34,7 +33,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
 import { formatCurrency } from "@/lib/formatters";
@@ -90,7 +88,6 @@ export function AirtimePurchaseForm({
   const [isConfirmOpen, setIsConfirmOpen] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [rootError, setRootError] = React.useState<string | null>(null);
-  const [pin, setPin] = React.useState<string>("");
   const [hasCopiedRef, setHasCopiedRef] = React.useState(false);
   const [customAmountInput, setCustomAmountInput] = React.useState<string>("500");
   const [completedOrder, setCompletedOrder] =
@@ -813,29 +810,6 @@ export function AirtimePurchaseForm({
                 {formatCurrency(Math.max(0, walletBalance - finalChargeMinor), "NGN")}
               </span>
             </div>
-          </div>
-
-          {/* 4-Digit Transaction PIN Input */}
-          <div className="space-y-1.5 rounded-[8px] border border-border bg-muted/20 p-3 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-foreground flex items-center gap-1.5">
-                <Lock className="size-3.5 text-primary" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-                <span>Transaction PIN</span>
-              </span>
-              <span className="text-[10px] text-muted-foreground">
-                4-digit security code
-              </span>
-            </div>
-            <Input
-              type="password"
-              inputMode="numeric"
-              maxLength={4}
-              value={pin}
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
-              placeholder="••••"
-              className="font-mono text-center text-lg tracking-widest h-10 rounded-[8px]"
-              aria-label="Transaction PIN"
-            />
           </div>
         </div>
       </ConfirmDialog>
