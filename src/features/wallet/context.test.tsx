@@ -35,12 +35,13 @@ const mockWalletUpdated: Wallet = {
 };
 
 function TestWalletConsumer() {
-  const { balanceFormatted, balance, currency, refreshWallet } = useWallet();
+  const { balanceFormatted, balance, currency, hasError, refreshWallet } = useWallet();
   return (
     <div>
       <span data-testid="wallet-formatted">{balanceFormatted}</span>
       <span data-testid="wallet-raw">{balance}</span>
       <span data-testid="wallet-currency">{currency}</span>
+      <span data-testid="wallet-error">{String(hasError)}</span>
       <button type="button" onClick={() => refreshWallet()} data-testid="refresh-btn">
         Refresh
       </button>
@@ -97,6 +98,31 @@ describe("WalletContext & WalletProvider", () => {
 
     await waitFor(() => {
       expect(customerApi.getWallet).toHaveBeenCalled();
+      expect(screen.getByTestId("wallet-formatted")).toHaveTextContent("₦5,000.00");
+    });
+  });
+
+  it("sets hasError when initial wallet fetch fails and clears it after a successful refresh", async () => {
+    vi.mocked(customerApi.getWallet)
+      .mockRejectedValueOnce(new Error("Request timed out"))
+      .mockResolvedValueOnce(mockWalletUpdated);
+
+    render(
+      <WalletProvider>
+        <TestWalletConsumer />
+      </WalletProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("wallet-error")).toHaveTextContent("true");
+    });
+
+    await act(async () => {
+      notifyWalletUpdated();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("wallet-error")).toHaveTextContent("false");
       expect(screen.getByTestId("wallet-formatted")).toHaveTextContent("₦5,000.00");
     });
   });

@@ -72,6 +72,12 @@ export async function getWalletPageDataServer(): Promise<WalletPageData> {
       created_at: t.created_at,
     }));
 
+    const walletFailed =
+      walletRes.status === "rejected" ||
+      !walletData ||
+      typeof walletData.balance !== "number";
+    const transactionsFailed = txRes.status === "rejected";
+
     return {
       wallet: {
         balance: walletData?.balance ?? 0,
@@ -82,8 +88,10 @@ export async function getWalletPageDataServer(): Promise<WalletPageData> {
             : transactions.length,
         updated_at: walletData?.updated_at ?? new Date().toISOString(),
       },
+      walletFailed,
       account_details,
       transactions,
+      transactionsFailed,
     };
   } catch {
     return {
@@ -93,8 +101,10 @@ export async function getWalletPageDataServer(): Promise<WalletPageData> {
         ledger_count: 0,
         updated_at: new Date().toISOString(),
       },
+      walletFailed: true,
       account_details: null,
       transactions: [],
+      transactionsFailed: true,
     };
   }
 }

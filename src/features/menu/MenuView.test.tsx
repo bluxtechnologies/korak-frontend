@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ROUTES } from "@/config/navigation";
 import { MenuView } from "./MenuView";
+import { WalletProvider } from "@/features/wallet";
+import { customerApi } from "@/lib/api/customer";
 import type { AuthUser } from "@/features/auth/api";
 
 const mockUser: AuthUser = {
@@ -19,6 +21,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: mockPush,
   }),
+  usePathname: () => "/menu",
 }));
 
 const mockLogout = vi.fn();
@@ -38,6 +41,44 @@ describe("MenuView Component (F5.5)", () => {
     expect(screen.getByText("collins@example.com")).toBeInTheDocument();
     expect(screen.getByText("OC")).toBeInTheDocument();
     expect(screen.getByText("₦25,000.00")).toBeInTheDocument();
+  });
+
+  it("reads live wallet balance from WalletProvider when no walletBalance prop is passed", () => {
+    render(
+      <WalletProvider
+        initialWallet={{
+          id: "wlt_1",
+          balance: 145000,
+          balance_formatted: "1450.00",
+          currency: "NGN",
+          created_at: "2026-12-26T12:00:00Z",
+          updated_at: "2026-12-26T12:00:00Z",
+        }}
+      >
+        <MenuView />
+      </WalletProvider>
+    );
+
+    expect(screen.getByText("₦1,450.00")).toBeInTheDocument();
+  });
+
+  it("shows 'Failed to load balance' instead of ₦0.00 when wallet fetch fails", async () => {
+    const spy = vi
+      .spyOn(customerApi, "getWallet")
+      .mockRejectedValueOnce(new Error("Network timeout"));
+
+    render(
+      <WalletProvider>
+        <MenuView />
+      </WalletProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Failed to load balance")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("₦0.00")).not.toBeInTheDocument();
+
+    spy.mockRestore();
   });
 
   it("renders all digital service links with correct hrefs", () => {

@@ -163,8 +163,10 @@ export interface VirtualAccountDetails {
 
 export interface WalletPageData {
   wallet: WalletSummary;
+  walletFailed?: boolean;
   account_details: VirtualAccountDetails | null;
   transactions: TransactionRecord[];
+  transactionsFailed?: boolean;
 }
 
 export const MOCK_VIRTUAL_ACCOUNT: VirtualAccountDetails = {
@@ -207,6 +209,12 @@ export async function getWalletPageData(): Promise<WalletPageData> {
     const accountData = accountRes.status === "fulfilled" ? accountRes.value.account : null;
     const txData = txRes.status === "fulfilled" ? txRes.value.data : [];
 
+    const walletFailed =
+      walletRes.status === "rejected" ||
+      !walletData ||
+      typeof walletData.balance !== "number";
+    const transactionsFailed = txRes.status === "rejected";
+
     const account_details: VirtualAccountDetails | null =
       accountData && accountData.account_number?.trim()
         ? {
@@ -243,8 +251,10 @@ export async function getWalletPageData(): Promise<WalletPageData> {
         ledger_count: txRes.status === "fulfilled" ? txRes.value.meta.total : 0,
         updated_at: walletData?.updated_at ?? new Date().toISOString(),
       },
+      walletFailed,
       account_details,
       transactions,
+      transactionsFailed,
     };
   } catch {
     return {
@@ -254,8 +264,10 @@ export async function getWalletPageData(): Promise<WalletPageData> {
         ledger_count: 0,
         updated_at: new Date().toISOString(),
       },
+      walletFailed: true,
       account_details: null,
       transactions: [],
+      transactionsFailed: true,
     };
   }
 }

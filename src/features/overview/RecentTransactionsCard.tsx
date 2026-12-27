@@ -3,10 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   ArrowRight,
   ChevronRight,
   Phone,
   Receipt,
+  RefreshCw,
   Wallet,
   Wifi,
 } from "lucide-react";
@@ -29,6 +31,9 @@ import type { OverviewTransaction } from "./api";
 
 export interface RecentTransactionsCardProps {
   transactions: OverviewTransaction[];
+  isError?: boolean;
+  onRetry?: () => void;
+  isRetrying?: boolean;
   className?: string;
 }
 
@@ -81,6 +86,9 @@ function resolveTransactionIconAndLabel(tx: OverviewTransaction) {
  */
 export function RecentTransactionsCard({
   transactions,
+  isError = false,
+  onRetry,
+  isRetrying = false,
   className,
 }: RecentTransactionsCardProps) {
   // Display approximately four recent transactions per design specification
@@ -121,7 +129,46 @@ export function RecentTransactionsCard({
       </div>
 
       <div>
-        {displayTransactions.length === 0 ? (
+        {isError ? (
+          <div
+            role="alert"
+            data-testid="recent-transactions-error"
+            className="border-destructive-border/70 bg-destructive-surface/40 flex flex-col items-center justify-center rounded-xl border px-5 py-8 text-center"
+          >
+            <div
+              aria-hidden="true"
+              className="border-destructive-border bg-destructive-surface text-destructive flex size-11 items-center justify-center rounded-lg border"
+            >
+              <AlertCircle
+                className="size-5"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+              />
+            </div>
+            <h3 className="text-foreground mt-3 text-sm font-semibold">
+              Failed to load transactions
+            </h3>
+            <p className="text-muted-foreground mt-1 max-w-sm text-xs leading-relaxed">
+              Your connection is slow or unavailable. Try again to fetch your recent activity.
+            </p>
+            {onRetry && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onRetry}
+                disabled={isRetrying}
+                className="mt-4 gap-1.5 text-xs font-semibold"
+              >
+                <RefreshCw
+                  className={cn("size-3.5", isRetrying && "animate-spin")}
+                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+                  aria-hidden="true"
+                />
+                <span>{isRetrying ? "Retrying..." : "Retry"}</span>
+              </Button>
+            )}
+          </div>
+        ) : displayTransactions.length === 0 ? (
           <EmptyState
             icon={Receipt}
             illustration={<EmptyWalletIllustration />}

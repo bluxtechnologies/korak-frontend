@@ -3,12 +3,15 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   ArrowDownLeft,
   ArrowRight,
   ArrowUpRight,
   FolderOpen,
+  RefreshCw,
   Search,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RippleSpans, useRipple } from "@/components/ui/ripple";
 import { SubpageHeader } from "@/components/layout/SubpageHeader";
@@ -63,9 +66,27 @@ export function WalletView({ initialData, className }: WalletViewProps) {
     null
   );
   const [isFundModalOpen, setIsFundModalOpen] = React.useState(false);
+  const [isWalletLoading, setIsWalletLoading] = React.useState<boolean>(
+    Boolean(initialData.walletFailed)
+  );
+  const [isWalletFailed, setIsWalletFailed] = React.useState<boolean>(
+    Boolean(initialData.walletFailed)
+  );
+  const [isTxLoading, setIsTxLoading] = React.useState<boolean>(
+    Boolean(initialData.transactionsFailed)
+  );
+  const [isTxFailed, setIsTxFailed] = React.useState<boolean>(
+    Boolean(initialData.transactionsFailed)
+  );
+  const [isRetrying, setIsRetrying] = React.useState<boolean>(false);
+  const hasValidWalletRef = React.useRef<boolean>(!initialData.walletFailed);
+  const hasValidTxRef = React.useRef<boolean>(!initialData.transactionsFailed);
   const walletContext = useOptionalWallet();
 
-  const refreshWalletData = React.useCallback(async () => {
+  const refreshWalletData = React.useCallback(async (isManualRetry = false) => {
+    if (isManualRetry) {
+      setIsRetrying(true);
+    }
     try {
       const [walletRes, accountRes, txRes] = await Promise.allSettled([
         customerApi.getWallet(),
@@ -73,13 +94,34 @@ export function WalletView({ initialData, className }: WalletViewProps) {
         customerApi.getTransactions({ per_page: 15 }),
       ]);
 
-      const wallet = walletRes.status === "fulfilled" ? walletRes.value : null;
+      const wallet =
+        walletRes.status === "fulfilled" &&
+        walletRes.value &&
+        typeof walletRes.value.balance === "number"
+          ? walletRes.value
+          : null;
       const account =
         accountRes.status === "fulfilled" ? accountRes.value.account : null;
-      const txs = txRes.status === "fulfilled" ? txRes.value.data : null;
+      const txs =
+        txRes.status === "fulfilled" && Array.isArray(txRes.value?.data)
+          ? txRes.value.data
+          : null;
 
-      if (wallet && walletContext?.setWallet) {
-        walletContext.setWallet(wallet);
+      if (wallet) {
+        hasValidWalletRef.current = true;
+        setIsWalletFailed(false);
+        if (walletContext?.setWallet) {
+          walletContext.setWallet(wallet);
+        }
+      } else if (!hasValidWalletRef.current) {
+        setIsWalletFailed(true);
+      }
+
+      if (txs) {
+        hasValidTxRef.current = true;
+        setIsTxFailed(false);
+      } else if (!hasValidTxRef.current) {
+        setIsTxFailed(true);
       }
 
       setData((prev) => {
@@ -94,6 +136,7 @@ export function WalletView({ initialData, className }: WalletViewProps) {
                 : prev.wallet.ledger_count,
             updated_at: wallet.updated_at || new Date().toISOString(),
           };
+          updated.walletFailed = false;
         }
         if (account && account.account_number?.trim()) {
           updated.account_details = {
@@ -118,11 +161,23 @@ export function WalletView({ initialData, className }: WalletViewProps) {
             created_at: tx.created_at,
             metadata: tx.metadata,
           }));
+          updated.transactionsFailed = false;
         }
         return updated;
       });
     } catch {
-      // Non-blocking refresh
+      if (!hasValidWalletRef.current) {
+        setIsWalletFailed(true);
+      }
+      if (!hasValidTxRef.current) {
+        setIsTxFailed(true);
+      }
+    } finally {
+      setIsWalletLoading(false);
+      setIsTxLoading(false);
+      if (isManualRetry) {
+        setIsRetrying(false);
+      }
     }
   }, [setData, walletContext]);
 
@@ -180,6 +235,10 @@ export function WalletView({ initialData, className }: WalletViewProps) {
       <div data-testid="wallet-main-balance-card">
         <WalletSummaryCard
           wallet={data.wallet}
+          isLoading={isWalletLoading}
+          isError={!isWalletLoading && isWalletFailed}
+          onRetry={() => void refreshWalletData(true)}
+          isRetrying={isRetrying}
           onTopUpClick={() => setIsFundModalOpen(true)}
         />
       </div>
@@ -260,7 +319,59 @@ export function WalletView({ initialData, className }: WalletViewProps) {
         </div>
 
         {/* Transaction Rows */}
-        {filteredTxs.length === 0 ? (
+        {isTxLoading ? (
+          <div className="divide-border/70 divide-y" aria-busy="true">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div key={idx} className="flex items-center justify-between py-3.5">
+                <div className="flex items-center gap-3">
+                  <div className="bg-muted size-10 animate-pulse rounded-lg" />
+                  <div className="space-y-1.5">
+                    <div className="bg-muted h-3.5 w-36 animate-pulse rounded" />
+                    <div className="bg-muted h-3 w-24 animate-pulse rounded" />
+                  </div>
+                </div>
+                <div className="bg-muted h-4 w-16 animate-pulse rounded" />
+              </div>
+            ))}
+          </div>
+        ) : isTxFailed ? (
+          <div
+            role="alert"
+            data-testid="wallet-transactions-error"
+            className="border-destructive-border/70 bg-destructive-surface/40 flex flex-col items-center justify-center rounded-xl border px-5 py-8 text-center"
+          >
+            <div
+              aria-hidden="true"
+              className="border-destructive-border bg-destructive-surface text-destructive flex size-11 items-center justify-center rounded-lg border"
+            >
+              <AlertCircle
+                className="size-5"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+              />
+            </div>
+            <h3 className="text-foreground mt-3 text-sm font-semibold">
+              Failed to load transactions
+            </h3>
+            <p className="text-muted-foreground mt-1 max-w-sm text-xs leading-relaxed">
+              Your connection is slow or unavailable. Try again to fetch your wallet history.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void refreshWalletData(true)}
+              disabled={isRetrying}
+              className="mt-4 gap-1.5 text-xs font-semibold"
+            >
+              <RefreshCw
+                className={cn("size-3.5", isRetrying && "animate-spin")}
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
+              <span>{isRetrying ? "Retrying..." : "Retry"}</span>
+            </Button>
+          </div>
+        ) : filteredTxs.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <div className="border-border bg-muted/50 text-muted-foreground flex size-11 items-center justify-center rounded-lg border">
               <FolderOpen

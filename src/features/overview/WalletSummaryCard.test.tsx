@@ -100,4 +100,26 @@ describe("WalletSummaryCard (F12.2)", () => {
 
     expect(screen.getByText(/Last updated yesterday at/i)).toBeInTheDocument();
   });
+
+  it("renders 'Failed to load balance' with retry action inside the card when isError is true", async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+    render(
+      <WalletSummaryCard
+        wallet={{ ...mockWallet, balance: 0 }}
+        isError={true}
+        onRetry={onRetry}
+      />
+    );
+
+    expect(screen.getByTestId("wallet-balance-error")).toBeInTheDocument();
+    expect(screen.getByText("Failed to load balance")).toBeInTheDocument();
+    expect(screen.queryByTestId("wallet-balance-amount")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /hide balance/i })
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /retry loading balance/i }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });

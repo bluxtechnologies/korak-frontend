@@ -66,9 +66,11 @@ export interface OverviewMetrics {
 
 export interface OverviewData {
   wallet: WalletSummary;
+  walletFailed?: boolean;
   metrics: OverviewMetrics;
   recent_orders: OverviewOrder[];
   recent_transactions: OverviewTransaction[];
+  transactionsFailed?: boolean;
   user?: {
     name?: string | null;
     first_name?: string | null;
@@ -100,6 +102,12 @@ export async function getOverviewData(): Promise<OverviewData> {
   const txData = txRes.status === "fulfilled" ? txRes.value.data : [];
   const billData = billRes.status === "fulfilled" ? billRes.value.data : [];
   const profileData = profileRes.status === "fulfilled" ? profileRes.value : null;
+
+  const walletFailed =
+    walletRes.status === "rejected" ||
+    !walletData ||
+    typeof walletData.balance !== "number";
+  const transactionsFailed = txRes.status === "rejected";
 
   const resolvedName = profileData ? resolveRealName(profileData) : "";
   const user = profileData
@@ -145,6 +153,7 @@ export async function getOverviewData(): Promise<OverviewData> {
 
   return {
     wallet,
+    walletFailed,
     metrics: {
       active_services_count: 0,
       completed_orders_count: billRes.status === "fulfilled" ? billRes.value.meta.total : 0,
@@ -152,6 +161,7 @@ export async function getOverviewData(): Promise<OverviewData> {
     },
     recent_orders,
     recent_transactions,
+    transactionsFailed,
     user,
   };
 }

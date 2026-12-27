@@ -12,6 +12,7 @@ export interface WalletContextValue {
   balanceFormatted: string; // e.g. "₦100.00"
   currency: string;
   isLoading: boolean;
+  hasError: boolean;
   refreshWallet: () => Promise<void>;
   setWallet: React.Dispatch<React.SetStateAction<Wallet | null>>;
 }
@@ -71,13 +72,30 @@ export function WalletProvider({
     },
     [initialWallet]
   );
-  const [isLoading, setIsLoading] = React.useState<boolean>(false);
+  const [isLoading, setIsLoading] = React.useState<boolean>(!initialWallet);
+  const [hasError, setHasError] = React.useState<boolean>(false);
   const pathname = usePathname();
   const prevPathnameRef = React.useRef<string | null>(null);
   const lastFetchedAtRef = React.useRef<number>(0);
   const inFlightRefreshRef = React.useRef<Promise<void> | null>(null);
 
   const AUTO_REFRESH_COOLDOWN_MS = 20_000;
+
+  const setWalletWithReset = React.useCallback(
+    (updater: React.SetStateAction<Wallet | null>) => {
+      setWallet((prev) => {
+        const next =
+          typeof updater === "function"
+            ? (updater as (p: Wallet | null) => Wallet | null)(prev)
+            : updater;
+        if (next) {
+          setHasError(false);
+        }
+        return next;
+      });
+    },
+    [setWallet]
+  );
 
   const refreshWallet = React.useCallback(async () => {
     if (inFlightRefreshRef.current) {
@@ -90,10 +108,14 @@ export function WalletProvider({
         const data = await customerApi.getWallet();
         if (data && typeof data.balance === "number") {
           setWallet(data);
+          setHasError(false);
           lastFetchedAtRef.current = Date.now();
+        } else {
+          setHasError(true);
         }
       } catch {
-        // Non-blocking: keep existing wallet state if network fails or rate-limited
+        // Non-blocking: flag error state so consumers never fall back to a misleading ₦0.00
+        setHasError(true);
       } finally {
         setIsLoading(false);
         inFlightRefreshRef.current = null;
@@ -183,10 +205,20 @@ export function WalletProvider({
       balanceFormatted,
       currency,
       isLoading,
+      hasError: hasError && !wallet,
       refreshWallet,
-      setWallet,
+      setWallet: setWalletWithReset,
     }),
-    [wallet, balance, balanceFormatted, currency, isLoading, refreshWallet, setWallet]
+    [
+      wallet,
+      balance,
+      balanceFormatted,
+      currency,
+      isLoading,
+      hasError,
+      refreshWallet,
+      setWalletWithReset,
+    ]
   );
 
   return (

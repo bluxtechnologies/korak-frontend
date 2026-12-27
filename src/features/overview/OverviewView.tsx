@@ -102,7 +102,7 @@ export function OverviewView({
         .then((response) => {
           if (!ignore && response) {
             setData(response);
-            if (response.wallet && walletContext?.setWallet) {
+            if (!response.walletFailed && response.wallet && walletContext?.setWallet) {
               walletContext.setWallet({
                 id: "w_overview",
                 currency: (response.wallet.currency as "NGN") || "NGN",
@@ -177,17 +177,29 @@ export function OverviewView({
 
   const handleRetry = () => {
     setIsRetrying(true);
-    setIsLoading(true);
+    if (!data) {
+      setIsLoading(true);
+    }
     setError(null);
 
     getOverviewData()
       .then((response) => {
         setData(response);
+        if (!response.walletFailed && response.wallet && walletContext?.setWallet) {
+          walletContext.setWallet({
+            id: "w_overview",
+            currency: (response.wallet.currency as "NGN") || "NGN",
+            balance: response.wallet.balance,
+            balance_formatted: (response.wallet.balance / 100).toFixed(2),
+            created_at: response.wallet.updated_at,
+            updated_at: response.wallet.updated_at,
+          });
+        }
       })
       .catch((err: unknown) => {
         if (enableFallbackMock && isMockModeEnabled()) {
           setData(MOCK_OVERVIEW_DATA);
-        } else {
+        } else if (!data) {
           setError(err);
         }
       })
@@ -270,13 +282,23 @@ export function OverviewView({
       <EmailVerificationBanner />
 
       {/* Section 2 — Stand-alone Wallet balance card */}
-      <WalletSummaryCard wallet={data.wallet} />
+      <WalletSummaryCard
+        wallet={data.wallet}
+        isError={Boolean(data.walletFailed)}
+        onRetry={handleRetry}
+        isRetrying={isRetrying}
+      />
 
       {/* Section 3 — Quick Actions */}
       <QuickServiceShortcuts />
 
       {/* Section 4 — Recent Activity */}
-      <RecentTransactionsCard transactions={data.recent_transactions} />
+      <RecentTransactionsCard
+        transactions={data.recent_transactions}
+        isError={Boolean(data.transactionsFailed)}
+        onRetry={handleRetry}
+        isRetrying={isRetrying}
+      />
 
       {/* Section 5 — Information and promotional swiper */}
       <InfoPromoSwiper />

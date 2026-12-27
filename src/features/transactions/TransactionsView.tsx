@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   ArrowDownLeft,
   ArrowUpRight,
   ChevronLeft,
@@ -323,45 +324,98 @@ export function TransactionsView({
                 <span>Activity Summary</span>
               </span>
 
-              <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-white/80 tabular-nums">
-                {metrics.totalCount}{" "}
-                {metrics.totalCount === 1 ? "entry" : "entries"}
-              </span>
+              {!error && !isLoading && (
+                <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-white/80 tabular-nums">
+                  {metrics.totalCount}{" "}
+                  {metrics.totalCount === 1 ? "entry" : "entries"}
+                </span>
+              )}
             </div>
 
-            <div className="grid grid-cols-2 divide-x divide-white/10">
-              <div className="pr-3 sm:pr-5">
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/65">
-                  <span className="bg-primary/15 text-primary inline-flex size-5 items-center justify-center rounded-md">
-                    <ArrowDownLeft
-                      className="size-3.5"
+            {isLoading ? (
+              <div className="grid grid-cols-2 divide-x divide-white/10" aria-busy="true">
+                <div className="space-y-2 pr-3 sm:pr-5">
+                  <div className="h-4 w-20 animate-pulse rounded bg-white/10" />
+                  <div className="h-7 w-28 animate-pulse rounded-md bg-white/15" />
+                </div>
+                <div className="space-y-2 pl-3 sm:pl-5">
+                  <div className="h-4 w-20 animate-pulse rounded bg-white/10" />
+                  <div className="h-7 w-28 animate-pulse rounded-md bg-white/15" />
+                </div>
+              </div>
+            ) : error ? (
+              <div
+                role="alert"
+                data-testid="transactions-summary-error"
+                className="flex items-center justify-between gap-3 rounded-xl border border-destructive/35 bg-destructive/15 px-3.5 py-3"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-destructive/20 text-destructive"
+                  >
+                    <AlertCircle
+                      className="size-4.5"
                       strokeWidth={NAV_ICON_STROKE_WIDTH}
-                      aria-hidden="true"
                     />
                   </span>
-                  <span>Money In</span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-white">
+                      Failed to load transactions
+                    </p>
+                    <p className="text-xs text-white/70">
+                      Connection is slow or unavailable.
+                    </p>
+                  </div>
                 </div>
-                <p className="text-primary mt-1.5 truncate font-mono text-lg font-extrabold tracking-tight tabular-nums sm:text-2xl">
-                  +{formatCurrency(metrics.totalMoneyIn, "NGN")}
-                </p>
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+                >
+                  <RefreshCw
+                    className="size-3.5"
+                    strokeWidth={NAV_ICON_STROKE_WIDTH}
+                    aria-hidden="true"
+                  />
+                  <span>Retry</span>
+                </button>
               </div>
+            ) : (
+              <div className="grid grid-cols-2 divide-x divide-white/10">
+                <div className="pr-3 sm:pr-5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/65">
+                    <span className="bg-primary/15 text-primary inline-flex size-5 items-center justify-center rounded-md">
+                      <ArrowDownLeft
+                        className="size-3.5"
+                        strokeWidth={NAV_ICON_STROKE_WIDTH}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span>Money In</span>
+                  </div>
+                  <p className="text-primary mt-1.5 truncate font-mono text-lg font-extrabold tracking-tight tabular-nums sm:text-2xl">
+                    +{formatCurrency(metrics.totalMoneyIn, "NGN")}
+                  </p>
+                </div>
 
-              <div className="pl-3 sm:pl-5">
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/65">
-                  <span className="inline-flex size-5 items-center justify-center rounded-md bg-white/10 text-white/90">
-                    <ArrowUpRight
-                      className="size-3.5"
-                      strokeWidth={NAV_ICON_STROKE_WIDTH}
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <span>Money Out</span>
+                <div className="pl-3 sm:pl-5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/65">
+                    <span className="inline-flex size-5 items-center justify-center rounded-md bg-white/10 text-white/90">
+                      <ArrowUpRight
+                        className="size-3.5"
+                        strokeWidth={NAV_ICON_STROKE_WIDTH}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span>Money Out</span>
+                  </div>
+                  <p className="mt-1.5 truncate font-mono text-lg font-extrabold tracking-tight text-white tabular-nums sm:text-2xl">
+                    -{formatCurrency(metrics.totalMoneyOut, "NGN")}
+                  </p>
                 </div>
-                <p className="mt-1.5 truncate font-mono text-lg font-extrabold tracking-tight text-white tabular-nums sm:text-2xl">
-                  -{formatCurrency(metrics.totalMoneyOut, "NGN")}
-                </p>
               </div>
-            </div>
+            )}
           </div>
         </section>
       </TiltCard3D>
@@ -486,11 +540,20 @@ export function TransactionsView({
         </div>
       ) : error ? (
         <ErrorState
-          title="Unable to load transactions"
+          title="Failed to load transactions"
           message={getSafeErrorMessage(
             error,
             "We could not load your transaction history right now."
           )}
+          illustration={
+            <div className="border-destructive-border bg-destructive-surface text-destructive flex size-12 items-center justify-center rounded-xl border">
+              <AlertCircle
+                className="size-6"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
+            </div>
+          }
           onRetry={handleRetry}
         />
       ) : groupedByDate.length === 0 ? (

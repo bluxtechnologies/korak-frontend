@@ -111,9 +111,11 @@ export async function getOverviewPageDataServer(): Promise<OverviewData | null> 
 
     return {
       wallet,
+      walletFailed: false,
       metrics,
       recent_orders,
       recent_transactions,
+      transactionsFailed: txRes.status === "rejected",
     };
   } catch {
     return null;

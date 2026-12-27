@@ -2,7 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Plus, Wallet, History } from "lucide-react";
+import {
+  AlertCircle,
+  Eye,
+  EyeOff,
+  History,
+  Plus,
+  RefreshCw,
+  Wallet,
+} from "lucide-react";
 import { motion } from "motion/react";
 import { TiltCard3D } from "@/components/landing/MotionEffects";
 import { Button } from "@/components/ui/button";
@@ -16,6 +24,14 @@ export interface WalletSummaryCardProps {
   wallet: WalletSummary;
   /** Optional callback when user clicks Top Up */
   onTopUpClick?: () => void;
+  /** Displays a loading placeholder inside the card instead of falling back to ₦0.00 */
+  isLoading?: boolean;
+  /** Displays a red alert icon and "Failed to load balance" inside the card */
+  isError?: boolean;
+  /** Optional retry callback displayed inside the card when isError is true */
+  onRetry?: () => void;
+  /** Disables and animates the retry button while refetching */
+  isRetrying?: boolean;
   className?: string;
 }
 
@@ -33,6 +49,10 @@ export interface WalletSummaryCardProps {
 export function WalletSummaryCard({
   wallet,
   onTopUpClick,
+  isLoading = false,
+  isError = false,
+  onRetry,
+  isRetrying = false,
   className,
 }: WalletSummaryCardProps) {
   const [isMasked, setIsMasked] = React.useState(false);
@@ -47,10 +67,10 @@ export function WalletSummaryCard({
 
   const updatedTimeLabel = React.useMemo(() => {
     if (isMasked) return "••••";
-    if (!wallet.updated_at) return "today at 10:15 AM";
+    if (!wallet.updated_at) return null;
     try {
       const d = new Date(wallet.updated_at);
-      if (isNaN(d.getTime())) return "today at 10:15 AM";
+      if (isNaN(d.getTime())) return null;
 
       const timeStr = d.toLocaleTimeString("en-US", {
         hour: "numeric",
@@ -88,7 +108,7 @@ export function WalletSummaryCard({
 
       return `on ${dateStr} at ${timeStr}`;
     } catch {
-      return "today at 10:15 AM";
+      return null;
     }
   }, [wallet.updated_at, isMasked]);
 
@@ -206,48 +226,103 @@ export function WalletSummaryCard({
             {wallet.currency || "NGN"}
           </span>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={toggleMask}
-            aria-label={isMasked ? "Show balance" : "Hide balance"}
-            className="h-8 w-8 rounded-[5px] text-white/80 hover:bg-white/15 hover:text-white transition-colors"
-          >
-            {isMasked ? (
-              <EyeOff
-                className="size-4"
-                strokeWidth={NAV_ICON_STROKE_WIDTH}
-                aria-hidden="true"
-              />
-            ) : (
-              <Eye
-                className="size-4"
-                strokeWidth={NAV_ICON_STROKE_WIDTH}
-                aria-hidden="true"
-              />
-            )}
-          </Button>
+          {!isError && !isLoading && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={toggleMask}
+              aria-label={isMasked ? "Show balance" : "Hide balance"}
+              className="h-8 w-8 rounded-[5px] text-white/80 hover:bg-white/15 hover:text-white transition-colors"
+            >
+              {isMasked ? (
+                <EyeOff
+                  className="size-4"
+                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+                  aria-hidden="true"
+                />
+              ) : (
+                <Eye
+                  className="size-4"
+                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+                  aria-hidden="true"
+                />
+              )}
+            </Button>
+          )}
         </div>
       </div>
 
       {/* Middle: Current Wallet Balance & Metadata */}
       <div className="relative z-10 my-4 sm:my-5">
-        <motion.div
-          key={isMasked ? "masked" : "unmasked"}
-          variants={MOTION_VARIANTS.balanceMask}
-          initial="initial"
-          animate="animate"
-          className="font-sans text-3xl font-extrabold tracking-tight text-white leading-none sm:text-4xl"
-          data-testid="wallet-balance-amount"
-        >
-          {displayBalance}
-        </motion.div>
+        {isLoading ? (
+          <div className="space-y-2.5" data-testid="wallet-balance-loading">
+            <div className="h-9 w-44 animate-pulse rounded-lg bg-white/15 sm:h-10 sm:w-52" />
+            <div className="h-3.5 w-32 animate-pulse rounded bg-white/10" />
+          </div>
+        ) : isError ? (
+          <div
+            role="alert"
+            data-testid="wallet-balance-error"
+            className="flex items-start justify-between gap-3 rounded-xl border border-destructive/35 bg-destructive/15 px-3.5 py-3"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-destructive/20 text-destructive"
+              >
+                <AlertCircle
+                  className="size-4.5"
+                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+                />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-white sm:text-base">
+                  Failed to load balance
+                </p>
+                <p className="text-xs text-white/70">
+                  Connection is slow or unavailable.
+                </p>
+              </div>
+            </div>
+            {onRetry && (
+              <button
+                type="button"
+                onClick={onRetry}
+                disabled={isRetrying}
+                aria-label="Retry loading balance"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <RefreshCw
+                  className={cn("size-3.5", isRetrying && "animate-spin")}
+                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+                  aria-hidden="true"
+                />
+                <span>{isRetrying ? "Retrying..." : "Retry"}</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            <motion.div
+              key={isMasked ? "masked" : "unmasked"}
+              variants={MOTION_VARIANTS.balanceMask}
+              initial="initial"
+              animate="animate"
+              className="font-sans text-3xl font-extrabold tracking-tight text-white leading-none tabular-nums sm:text-4xl"
+              data-testid="wallet-balance-amount"
+            >
+              {displayBalance}
+            </motion.div>
 
-        {/* Timestamp */}
-        <div className="mt-2 text-xs text-white/70">
-          <span>Last updated {updatedTimeLabel}</span>
-        </div>
+            {/* Timestamp */}
+            {updatedTimeLabel && (
+              <div className="mt-2 text-xs text-white/70">
+                <span>Last updated {updatedTimeLabel}</span>
+              </div>
+            )}
+          </>
+        )}
       </div>
 
       {/* Action Buttons: Fund Wallet & History */}

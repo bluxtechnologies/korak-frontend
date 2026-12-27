@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { showToast } from "@/components/ui/sonner";
 import {
+  AlertCircle,
   Bell,
   ChevronRight,
   Download,
@@ -15,6 +16,7 @@ import {
   MessageSquareText,
   Package,
   ReceiptText,
+  RefreshCw,
   Settings,
   ShieldCheck,
   Smartphone,
@@ -33,6 +35,7 @@ import { ThemeModeSwitcher } from "@/components/shared/ThemeModeSwitcher";
 import { useOptionalPwaInstall } from "@/components/shared/pwa";
 import { logout } from "@/features/auth/api";
 import { fetchAllServicesStatus } from "@/features/services";
+import { useOptionalWallet } from "@/features/wallet";
 import { cn } from "@/lib/utils";
 
 function getUserInitials(name?: string): string {
@@ -61,14 +64,18 @@ export interface MenuViewProps {
  * - No status dots or heavy shadows.
  */
 export function MenuView({
-  walletBalance = "₦0.00",
+  walletBalance,
   className,
 }: MenuViewProps) {
   const user = useAuthUser();
+  const walletCtx = useOptionalWallet();
   const router = useRouter();
   const pwa = useOptionalPwaInstall();
   const [isLoggingOut, setIsLoggingOut] = React.useState(false);
   const [inactiveCodes, setInactiveCodes] = React.useState<Record<string, boolean>>({});
+  const isWalletLoading = !walletBalance && Boolean(walletCtx?.isLoading && !walletCtx.wallet);
+  const isWalletError = !walletBalance && Boolean(walletCtx?.hasError && !walletCtx.wallet);
+  const resolvedWalletBalance = walletBalance ?? walletCtx?.balanceFormatted ?? "₦0.00";
 
   React.useEffect(() => {
     let ignore = false;
@@ -237,25 +244,69 @@ export function MenuView({
 
       {/* Wallet Balance Card */}
       <div className="border-border bg-muted/40 flex items-center justify-between gap-3 rounded-md border p-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="border-border bg-card flex size-9 items-center justify-center rounded-md border">
-            <Wallet
-              className="text-muted-foreground size-4.5"
-              strokeWidth={NAV_ICON_STROKE_WIDTH}
-              aria-hidden="true"
-            />
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div
+            className={cn(
+              "flex size-9 shrink-0 items-center justify-center rounded-md border",
+              isWalletError
+                ? "border-destructive-border bg-destructive-surface text-destructive"
+                : "border-border bg-card text-muted-foreground"
+            )}
+          >
+            {isWalletError ? (
+              <AlertCircle
+                className="size-4.5"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
+            ) : (
+              <Wallet
+                className="size-4.5"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
+            )}
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-muted-foreground text-xs font-normal">Wallet Balance</p>
-            <p className="text-foreground text-sm font-semibold">{walletBalance}</p>
+            {isWalletLoading ? (
+              <span
+                aria-label="Loading wallet balance"
+                className="bg-muted mt-0.5 inline-block h-4 w-20 animate-pulse rounded"
+              />
+            ) : isWalletError ? (
+              <p
+                role="alert"
+                className="text-destructive truncate text-xs font-semibold sm:text-sm"
+              >
+                Failed to load balance
+              </p>
+            ) : (
+              <p className="text-foreground text-sm font-semibold tabular-nums">
+                {resolvedWalletBalance}
+              </p>
+            )}
           </div>
         </div>
-        <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary gap-1 text-xs font-medium">
-          <Link href={ROUTES.WALLET}>
-            <span>View Wallet</span>
-            <ChevronRight className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
-          </Link>
-        </Button>
+        {isWalletError && walletCtx ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => void walletCtx.refreshWallet()}
+            className="text-destructive hover:text-destructive shrink-0 gap-1 text-xs font-medium"
+          >
+            <RefreshCw className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} aria-hidden="true" />
+            <span>Retry</span>
+          </Button>
+        ) : (
+          <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary shrink-0 gap-1 text-xs font-medium">
+            <Link href={ROUTES.WALLET}>
+              <span>View Wallet</span>
+              <ChevronRight className="size-3.5" strokeWidth={NAV_ICON_STROKE_WIDTH} />
+            </Link>
+          </Button>
+        )}
       </div>
 
       {/* Digital Services Section */}

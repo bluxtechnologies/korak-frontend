@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { customerApi } from "@/lib/api/customer";
 import { WalletView } from "./WalletView";
 import { MOCK_WALLET_PAGE_DATA } from "./api";
 
@@ -95,5 +96,50 @@ describe("WalletView Component", () => {
     expect(
       screen.getByTestId("wallet-transactions-section")
     ).toBeInTheDocument();
+  });
+
+  it("shows failed balance and failed transactions alerts instead of ₦0.00 when fetches fail", async () => {
+    const walletSpy = vi
+      .spyOn(customerApi, "getWallet")
+      .mockRejectedValueOnce(new Error("Slow network"));
+    const accountSpy = vi
+      .spyOn(customerApi, "getDedicatedAccount")
+      .mockRejectedValueOnce(new Error("Slow network"));
+    const txSpy = vi
+      .spyOn(customerApi, "getTransactions")
+      .mockRejectedValueOnce(new Error("Slow network"));
+
+    render(
+      <WalletView
+        initialData={{
+          wallet: {
+            balance: 0,
+            currency: "NGN",
+            ledger_count: 0,
+            updated_at: "",
+          },
+          walletFailed: true,
+          account_details: null,
+          transactions: [],
+          transactionsFailed: true,
+        }}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("wallet-balance-error")).toBeInTheDocument();
+      expect(screen.getByTestId("wallet-transactions-error")).toBeInTheDocument();
+    });
+
+    expect(screen.getByText("Failed to load balance")).toBeInTheDocument();
+    expect(screen.getByText("Failed to load transactions")).toBeInTheDocument();
+    expect(screen.queryByText("₦0.00")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("No transactions recorded yet")
+    ).not.toBeInTheDocument();
+
+    walletSpy.mockRestore();
+    accountSpy.mockRestore();
+    txSpy.mockRestore();
   });
 });

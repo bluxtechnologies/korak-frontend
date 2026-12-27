@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { RecentTransactionsCard } from "./RecentTransactionsCard";
 import { MOCK_OVERVIEW_DATA } from "./api";
 
@@ -34,5 +35,24 @@ describe("RecentTransactionsCard (F12.3)", () => {
     expect(
       screen.getByRole("link", { name: /fund wallet/i })
     ).toBeInTheDocument();
+  });
+
+  it("renders 'Failed to load transactions' instead of empty state when isError is true", async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+    render(
+      <RecentTransactionsCard
+        transactions={[]}
+        isError={true}
+        onRetry={onRetry}
+      />
+    );
+
+    expect(screen.getByTestId("recent-transactions-error")).toBeInTheDocument();
+    expect(screen.getByText("Failed to load transactions")).toBeInTheDocument();
+    expect(screen.queryByText("No transactions yet")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /retry/i }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });
