@@ -24,5 +24,11 @@ export const metadata: Metadata = {
 };
 
 export default function TermsPage() {
-  return <LegalPageView document={GUEST_CONTENT.termsOfService} />;
+  return (
+    <LegalPageView
+      document={GUEST_CONTENT.termsOfService}
+      illustrationSrc="/illustrations/legal-terms.svg"
+      illustrationAlt="Terms of service and legal agreement illustration"
+    />
+  );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { ScrollReveal, TiltCard3D } from "@/components/landing/MotionEffects";
+import Image from "next/image";
+import { ScrollReveal } from "@/components/landing/MotionEffects";
 import { GUEST_CONTENT } from "@/config/guest-content";
 import { cn } from "@/lib/utils";
 
@@ -13,56 +14,74 @@ export function HowItWorksSection({ className }: { className?: string }) {
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
       className={cn(
-        "relative scroll-mt-20 border-b border-border/70 bg-background py-16 sm:py-20 lg:py-24",
+        "border-border bg-background relative scroll-mt-20 border-b py-16 sm:py-20 lg:py-24",
         className
       )}
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-7 lg:px-10">
-        <ScrollReveal className="max-w-2xl space-y-3">
-          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-semibold tracking-wider text-primary-text uppercase dark:text-primary">
-            Simplicity Through Technology
-          </p>
-          <h2
-            id="how-it-works-heading"
-            className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
-          >
-            {howItWorks.sectionTitle}
-          </h2>
-          <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {howItWorks.sectionDescription}
-          </p>
-        </ScrollReveal>
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Left Column: Heading + unDraw Visual Anchor */}
+          <ScrollReveal className="space-y-6 lg:col-span-5">
+            <div className="space-y-3">
+              <p className="text-primary-text dark:text-primary text-xs font-semibold tracking-wider uppercase">
+                Simplicity Through Technology
+              </p>
+              <h2
+                id="how-it-works-heading"
+                className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl"
+              >
+                {howItWorks.sectionTitle}
+              </h2>
+              <p className="text-muted-foreground text-base leading-relaxed sm:text-lg">
+                {howItWorks.sectionDescription}
+              </p>
+            </div>
 
-        <ol className="relative mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {/* Glowing horizontal connector line on desktop */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none hidden md:block absolute top-11 left-[16%] right-[16%] h-px bg-gradient-to-r from-transparent via-primary/45 to-transparent"
-          />
+            <div className="border-border bg-muted/50 flex items-center justify-center rounded-2xl border p-6 sm:p-8 dark:bg-[#F5F4F0]">
+              <Image
+                src="/illustrations/how-it-works.svg"
+                alt="Illustration showing how to create an account, fund your wallet, and order services"
+                width={260}
+                height={300}
+                unoptimized
+                className="h-44 w-auto max-w-full object-contain sm:h-56"
+              />
+            </div>
+          </ScrollReveal>
 
-          {howItWorks.steps.map((step, idx) => (
-            <ScrollReveal key={step.step} delay={idx * 0.08}>
-              <TiltCard3D className="h-full rounded-[20px] border border-border/80 bg-card/85 p-6 shadow-xs backdrop-blur-md transition-[border-color,box-shadow] duration-200 hover:border-primary/45 hover:shadow-[0_12px_32px_rgba(0,0,0,0.06)] sm:p-7">
-                <li className="flex flex-col">
-                  <div className="flex items-center justify-between">
-                    <div className="flex size-11 items-center justify-center rounded-[12px] bg-primary text-sm font-bold text-primary-foreground shadow-[0_0_20px_rgba(245,196,0,0.3)]">
+          {/* Right Column: Clean Editorial Numbered Timeline (breaks visual repetition) */}
+          <div className="lg:col-span-7">
+            <ol className="relative space-y-6 sm:space-y-8">
+              {/* Vertical connector rail */}
+              <div
+                aria-hidden="true"
+                className="bg-border pointer-events-none absolute top-6 bottom-6 left-5.5 w-px sm:left-6"
+              />
+
+              {howItWorks.steps.map((step, idx) => (
+                <ScrollReveal key={step.step} delay={idx * 0.08}>
+                  <li className="relative flex items-start gap-4 sm:gap-6">
+                    <div className="bg-primary text-primary-foreground ring-background relative z-10 flex size-11 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold tabular-nums ring-4 sm:size-12 sm:text-base">
                       0{step.step}
                     </div>
-                    <span className="text-[11px] font-mono font-medium text-muted-foreground">
-                      Step {step.step} of {howItWorks.steps.length}
-                    </span>
-                  </div>
-                  <h3 className="mt-5 text-lg font-bold text-foreground">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    {step.description}
-                  </p>
-                </li>
-              </TiltCard3D>
-            </ScrollReveal>
-          ))}
-        </ol>
+
+                    <div className="border-border bg-card flex-1 rounded-2xl border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors duration-200 hover:border-primary/50 sm:p-6">
+                      <p className="text-muted-foreground font-mono text-[11px] font-medium uppercase tracking-wider">
+                        Step {step.step} of {howItWorks.steps.length}
+                      </p>
+                      <h3 className="text-foreground mt-1.5 text-lg font-bold tracking-tight sm:text-xl">
+                        {step.title}
+                      </h3>
+                      <p className="text-muted-foreground mt-2 text-sm leading-relaxed sm:text-base">
+                        {step.description}
+                      </p>
+                    </div>
+                  </li>
+                </ScrollReveal>
+              ))}
+            </ol>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -24,5 +24,11 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPage() {
-  return <LegalPageView document={GUEST_CONTENT.privacyPolicy} />;
+  return (
+    <LegalPageView
+      document={GUEST_CONTENT.privacyPolicy}
+      illustrationSrc="/illustrations/legal-privacy.svg"
+      illustrationAlt="Privacy policy and personal data protection illustration"
+    />
+  );
 }

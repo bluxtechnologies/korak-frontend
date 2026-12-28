@@ -1,88 +1,139 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, FileText } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { AlertTriangle, ArrowLeft, FileText } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { AnimatedMeshBackdrop, ScrollReveal } from "@/components/landing/MotionEffects";
+import { ScrollReveal } from "@/components/landing/MotionEffects";
 import { GUEST_CONTENT, type LegalDocument } from "@/config/guest-content";
+import { NAV_ICON_STROKE_WIDTH } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 
 export interface LegalPageViewProps {
   document: LegalDocument;
+  illustrationSrc?: string;
+  illustrationAlt?: string;
   className?: string;
 }
 
 export function LegalPageView({
   document,
+  illustrationSrc,
+  illustrationAlt,
   className,
 }: LegalPageViewProps) {
   const isReviewed = GUEST_CONTENT.legalReviewed;
   const draftNotice = GUEST_CONTENT.legalDraftNotice;
 
-  return (
-    <article className={cn("relative bg-background text-foreground", className)}>
-      {/* Top Hero Header with Subtle Mesh & Ambient Glow */}
-      <div className="relative overflow-hidden border-b border-border/70 bg-muted/25 py-12 sm:py-16">
-        <AnimatedMeshBackdrop intensity="subtle" />
+  const isPrivacy = document.title.toLowerCase().includes("privacy");
+  const resolvedIllustrationSrc =
+    illustrationSrc ??
+    (isPrivacy
+      ? "/illustrations/legal-privacy.svg"
+      : "/illustrations/legal-terms.svg");
+  const resolvedIllustrationAlt =
+    illustrationAlt ??
+    (isPrivacy
+      ? "Privacy policy and personal data protection illustration"
+      : "Terms of service and legal agreement illustration");
 
+  return (
+    <article className={cn("bg-background text-foreground relative", className)}>
+      {/* Top Editorial Header Band with Dedicated unDraw Illustration */}
+      <div className="border-border bg-muted/35 relative overflow-hidden border-b py-12 sm:py-16">
         <div className="relative mx-auto max-w-[1100px] px-5 sm:px-7 lg:px-10">
+          <div className="mb-6 print:hidden">
+            <Link
+              href="/"
+              className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs font-semibold transition-colors sm:text-sm"
+            >
+              <ArrowLeft
+                className="size-4"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
+              <span>Back to Home</span>
+            </Link>
+          </div>
+
           {!isReviewed && (
             <Alert
               variant="warning"
-              className="mb-6 rounded-[14px] border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 print:hidden"
+              className="border-warning-border bg-warning-surface text-foreground mb-6 rounded-xl print:hidden"
               data-testid="legal-draft-banner"
             >
               <AlertTriangle
-                className="size-5 shrink-0 text-amber-600 dark:text-amber-400"
+                className="text-warning size-5 shrink-0"
+                strokeWidth={NAV_ICON_STROKE_WIDTH}
                 aria-hidden="true"
               />
               <div className="ml-2">
-                <AlertTitle className="text-sm font-semibold">
+                <AlertTitle className="text-foreground text-sm font-semibold">
                   {draftNotice.title}
                 </AlertTitle>
-                <AlertDescription className="mt-1 text-xs text-amber-800/90 dark:text-amber-300/90">
+                <AlertDescription className="text-muted-foreground mt-1 text-xs">
                   {draftNotice.message}
                 </AlertDescription>
               </div>
             </Alert>
           )}
 
-          <header className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur-md">
-              <FileText className="size-3.5 text-primary-text dark:text-primary" />
-              <span>Last Updated: {document.lastUpdated}</span>
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <header className="space-y-3 lg:col-span-7">
+              <div className="border-border bg-card text-muted-foreground inline-flex items-center gap-2 rounded-lg border px-3 py-1 text-[11px] font-semibold tracking-wider uppercase">
+                <FileText
+                  className="text-primary-text dark:text-primary size-3.5"
+                  strokeWidth={NAV_ICON_STROKE_WIDTH}
+                  aria-hidden="true"
+                />
+                <span>Last Updated: {document.lastUpdated}</span>
+              </div>
+              <h1
+                id="legal-doc-title"
+                className="text-foreground text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl"
+              >
+                {document.title}
+              </h1>
+              <p className="text-muted-foreground pt-1 text-sm leading-relaxed sm:text-base">
+                {document.description}
+              </p>
+            </header>
+
+            <div className="lg:col-span-5 print:hidden">
+              <div className="border-border bg-card flex items-center justify-center rounded-2xl border p-5 sm:p-6 dark:bg-[#F5F4F0]">
+                <Image
+                  src={resolvedIllustrationSrc}
+                  alt={resolvedIllustrationAlt}
+                  width={320}
+                  height={200}
+                  unoptimized
+                  className="h-36 w-auto max-w-full object-contain sm:h-44"
+                />
+              </div>
             </div>
-            <h1
-              id="legal-doc-title"
-              className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl"
-            >
-              {document.title}
-            </h1>
-            <p className="pt-1 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {document.description}
-            </p>
-          </header>
+          </div>
         </div>
       </div>
 
-      {/* Main Content: Sticky Table of Contents + Prose Cards */}
+      {/* Main Content: Sticky Table of Contents + Crisp Solid Prose Sections */}
       <div className="mx-auto max-w-[1100px] px-5 py-10 sm:px-7 sm:py-14 lg:px-10">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           {/* Sticky Table of Contents */}
           <nav
             aria-label="Table of contents"
-            className="lg:col-span-4 lg:sticky lg:top-24 print:hidden"
+            className="lg:sticky lg:top-24 lg:col-span-4 print:hidden"
           >
-            <div className="rounded-[20px] border border-border/80 bg-card/85 p-5 shadow-xs backdrop-blur-md">
-              <p className="border-b border-border/60 pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="border-border bg-card rounded-2xl border p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+              <p className="border-border text-muted-foreground border-b pb-3 text-xs font-semibold tracking-wider uppercase">
                 Contents
               </p>
-              <ol className="mt-3 space-y-2 text-xs sm:text-sm">
+              <ol className="mt-3 space-y-1.5 text-xs sm:text-sm">
                 {document.sections.map((sec) => (
                   <li key={sec.id}>
                     <a
                       href={`#${sec.id}`}
-                      className="block rounded-lg px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                      className="text-muted-foreground hover:bg-muted/70 hover:text-foreground block rounded-lg px-2.5 py-2 font-medium transition-colors"
                     >
                       {sec.title}
                     </a>
@@ -99,15 +150,15 @@ export function LegalPageView({
                 <section
                   id={section.id}
                   aria-labelledby={`heading-${section.id}`}
-                  className="scroll-mt-24 rounded-[20px] border border-border/80 bg-card/85 p-6 shadow-xs backdrop-blur-md sm:p-7 space-y-3"
+                  className="border-border bg-card scroll-mt-24 space-y-3 rounded-2xl border p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] sm:p-7"
                 >
                   <h2
                     id={`heading-${section.id}`}
-                    className="border-b border-border/50 pb-2.5 text-lg font-bold tracking-tight text-foreground sm:text-xl"
+                    className="border-border/70 text-foreground border-b pb-2.5 text-lg font-bold tracking-tight sm:text-xl"
                   >
                     {section.title}
                   </h2>
-                  <div className="space-y-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  <div className="text-muted-foreground space-y-3 text-sm leading-relaxed sm:text-base">
                     {section.paragraphs.map((p, pIdx) => (
                       <p key={pIdx}>{p}</p>
                     ))}
