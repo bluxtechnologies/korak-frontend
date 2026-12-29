@@ -124,10 +124,10 @@ export function HeroSection({
           </div>
         </div>
 
-        {/* Bottom 4-Service Glass Strip */}
+        {/* Bottom 6-Service Strip */}
         <ul
           aria-label="Korak services"
-          className="mt-14 grid gap-3.5 border-t border-border/70 pt-8 sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-14 grid gap-3.5 border-t border-border/70 pt-8 sm:grid-cols-2 lg:grid-cols-3"
         >
           {GUEST_CONTENT.services.items.map((item) => {
             const Icon = SERVICE_ICONS[item.iconName];

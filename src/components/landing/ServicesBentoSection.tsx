@@ -27,6 +27,14 @@ const SERVICE_ILLUSTRATIONS: Record<string, { src: string; alt: string }> = {
     src: "/illustrations/service-vpn.svg",
     alt: "VPN privacy and security subscription illustration",
   },
+  "temp-mail": {
+    src: "/illustrations/service-temp-mail.svg",
+    alt: "Temporary disposable email inbox illustration",
+  },
+  "telegram-verification": {
+    src: "/illustrations/service-telegram-verification.svg",
+    alt: "Telegram account verification illustration",
+  },
 };
 
 function ServiceFeatureCard({
@@ -41,24 +49,24 @@ function ServiceFeatureCard({
   const { ripples, triggerRipple } = useRipple(420);
 
   return (
-    <ScrollReveal delay={index * 0.06} className="h-full">
+    <ScrollReveal delay={index * 0.05} className="h-full">
       <article className="group border-border bg-card hover:border-primary/60 flex h-full flex-col overflow-hidden rounded-2xl border shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(0,0,0,0.07)]">
         {/* unDraw Illustration Stage — visible on mobile and desktop with dark-mode-safe contrast */}
         {illustration && (
-          <div className="border-border/70 bg-muted/55 relative flex h-44 items-center justify-center overflow-hidden border-b px-6 py-5 sm:h-48 dark:bg-[#F5F4F0]">
+          <div className="border-border/70 bg-muted/55 relative flex h-40 items-center justify-center overflow-hidden border-b px-5 py-4 sm:h-44 dark:bg-[#F5F4F0]">
             <Image
               src={illustration.src}
               alt={illustration.alt}
-              width={280}
-              height={180}
+              width={260}
+              height={170}
               unoptimized
-              className="h-32 w-auto max-w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03] sm:h-36"
+              className="h-28 w-auto max-w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03] sm:h-32"
             />
           </div>
         )}
 
         {/* Service Details */}
-        <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+        <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
           <div>
             <div className="flex items-center gap-3">
               <div className="bg-butter text-charcoal dark:bg-primary/15 dark:text-primary flex size-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105">
@@ -68,17 +76,17 @@ function ServiceFeatureCard({
                   aria-hidden="true"
                 />
               </div>
-              <h3 className="text-foreground text-xl font-bold tracking-tight sm:text-[22px]">
+              <h3 className="text-foreground text-lg font-bold tracking-tight sm:text-xl">
                 {item.title}
               </h3>
             </div>
 
-            <p className="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base">
+            <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
               {item.description}
             </p>
           </div>
 
-          <div className="mt-6 pt-1">
+          <div className="mt-5 pt-1">
             <Link
               href={item.href}
               onPointerDown={(e) => triggerRipple(e)}
@@ -116,28 +124,24 @@ export function ServicesBentoSection({ className }: { className?: string }) {
       )}
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-7 lg:px-10">
-        <ScrollReveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div className="max-w-2xl">
-            <p className="text-primary-text dark:text-primary text-xs font-semibold tracking-wider uppercase">
-              Services Portfolio
-            </p>
-            <h2
-              id="services-heading"
-              className="text-foreground mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl"
-            >
-              {sectionTitle}
-            </h2>
-            <p className="text-muted-foreground mt-3 text-base leading-relaxed sm:text-lg">
-              {sectionDescription}
-            </p>
-          </div>
-
-          <p className="text-muted-foreground border-border bg-card w-fit rounded-lg border px-3 py-1.5 text-xs font-medium">
-            {items.length} core services · One KORAK wallet
+        {/* Centered Section Header */}
+        <ScrollReveal className="mx-auto max-w-2xl text-center">
+          <p className="text-primary-text dark:text-primary text-xs font-semibold tracking-wider uppercase">
+            Services Portfolio
+          </p>
+          <h2
+            id="services-heading"
+            className="text-foreground mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl"
+          >
+            {sectionTitle}
+          </h2>
+          <p className="text-muted-foreground mt-3 text-base leading-relaxed sm:text-lg">
+            {sectionDescription}
           </p>
         </ScrollReveal>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-12 lg:gap-7">
+        {/* 3x2 Symmetrical Grid: 3 in top row, 3 directly underneath on desktop */}
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3">
           {items.map((item, idx) => (
             <ServiceFeatureCard key={item.id} item={item} index={idx} />
           ))}

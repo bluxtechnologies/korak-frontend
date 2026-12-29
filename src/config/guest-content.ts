@@ -14,7 +14,13 @@ export interface ServiceItem {
   id: string;
   title: string;
   description: string;
-  iconName: "Smartphone" | "MessageSquareText" | "Gift" | "Shield";
+  iconName:
+    | "Smartphone"
+    | "MessageSquareText"
+    | "Gift"
+    | "Shield"
+    | "Mail"
+    | "Send";
   href: string;
   ctaLabel: string;
 }
@@ -147,7 +153,7 @@ export const GUEST_CONTENT: GuestContent = {
   },
   services: {
     sectionTitle: "Our services",
-    sectionDescription: "Four essential digital services you can access from one KORAK account.",
+    sectionDescription: "Six essential digital services you can access from one KORAK account.",
     items: [
       {
         id: "airtime-data",
@@ -178,6 +184,22 @@ export const GUEST_CONTENT: GuestContent = {
         title: "VPN Subscriptions",
         description: "Subscribe to supported VPN plans from trusted providers through KORAK.",
         iconName: "Shield",
+        href: "/register",
+        ctaLabel: "Get started",
+      },
+      {
+        id: "temp-mail",
+        title: "Temp Mail",
+        description: "Create disposable email addresses to receive verification messages without exposing your personal inbox.",
+        iconName: "Mail",
+        href: "/register",
+        ctaLabel: "Get started",
+      },
+      {
+        id: "telegram-verification",
+        title: "Telegram Verification",
+        description: "Verify Telegram accounts using dedicated numbers directly from your KORAK wallet.",
+        iconName: "Send",
         href: "/register",
         ctaLabel: "Get started",
       },

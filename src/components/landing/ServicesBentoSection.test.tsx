@@ -26,10 +26,10 @@ describe("ServicesBentoSection", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders all four service cards with titles, descriptions, and registration links", () => {
+  it("renders all six service cards with titles, descriptions, and registration links", () => {
     render(<ServicesBentoSection />);
 
-    expect(GUEST_CONTENT.services.items).toHaveLength(4);
+    expect(GUEST_CONTENT.services.items).toHaveLength(6);
 
     GUEST_CONTENT.services.items.forEach((service) => {
       const cardTitle = screen.getByRole("heading", {
@@ -56,7 +56,7 @@ describe("ServicesBentoSection", () => {
     expect(h2s).toHaveLength(1);
 
     const h3s = screen.getAllByRole("heading", { level: 3 });
-    expect(h3s).toHaveLength(4);
+    expect(h3s).toHaveLength(6);
 
     const h4 = container.querySelector("h4");
     expect(h4).not.toBeInTheDocument();

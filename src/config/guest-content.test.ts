@@ -49,14 +49,16 @@ describe("guest-content dictionary", () => {
     expect(serialized).not.toContain("flutterwave");
   });
 
-  it("defines four services with required titles and registration CTAs", () => {
-    expect(GUEST_CONTENT.services.items).toHaveLength(4);
+  it("defines six services with required titles and registration CTAs", () => {
+    expect(GUEST_CONTENT.services.items).toHaveLength(6);
     const titles = GUEST_CONTENT.services.items.map((s) => s.title);
     expect(titles).toEqual([
       "Airtime & Data",
       "Virtual Numbers",
       "Gift Card Trading",
       "VPN Subscriptions",
+      "Temp Mail",
+      "Telegram Verification",
     ]);
     GUEST_CONTENT.services.items.forEach((item) => {
       expect(item.href).toBe("/register");
