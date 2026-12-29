@@ -116,7 +116,7 @@ export function VpnActiveConsole({
   return (
     <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
       {/* Top Banner / Header */}
-      <div className="border-b border-border bg-charcoal text-white p-5 md:p-6">
+      <div className="border-b border-white/10 bg-charcoal text-white p-5 md:p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start md:items-center gap-3">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-primary border border-white/10">
