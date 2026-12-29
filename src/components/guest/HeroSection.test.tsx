@@ -46,4 +46,12 @@ describe("HeroSection", () => {
       expect(screen.getByText(item.title)).toBeInTheDocument();
     });
   });
+
+  it("renders the unDraw digital wallet SVG illustration instead of the static wallet card", () => {
+    render(<HeroSection />);
+    const img = screen.getByAltText(/digital wallet and online payments illustration/i);
+    expect(img).toBeInTheDocument();
+    expect(img).toHaveAttribute("src", "/illustrations/hero-digital-wallet.svg");
+    expect(screen.queryByText("₦142,500.00")).not.toBeInTheDocument();
+  });
 });
