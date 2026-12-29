@@ -39,6 +39,10 @@ describe("GuestFooter", () => {
     expect(
       screen.getByRole("link", { name: "Telegram Verification" })
     ).toHaveAttribute("href", "#services");
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute(
+      "href",
+      "/about"
+    );
     expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute(
       "href",
       "#contact"

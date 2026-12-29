@@ -51,15 +51,9 @@ export default function AuthLayout({
           <ThemeToggle className="border-border bg-card/85 hover:bg-muted size-10 rounded-full border shadow-2xs backdrop-blur-sm transition-[background-color,box-shadow] duration-200 hover:shadow-xs sm:size-9" />
         </header>
 
-        {/* Main Stage — translucent surface on mobile so background pattern & glows stay visible */}
-        <main className="relative z-10 mx-auto my-auto w-full py-6 sm:py-6">
-          <div className="border-border/80 bg-card/75 relative overflow-hidden rounded-2xl border p-6 shadow-[0_8px_28px_rgba(0,0,0,0.05)] backdrop-blur-md sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none dark:bg-card/80 dark:sm:bg-transparent">
-            <div
-              aria-hidden="true"
-              className="via-primary/60 pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent sm:hidden"
-            />
-            <AuthPageTransition>{children}</AuthPageTransition>
-          </div>
+        {/* Main Stage — sits directly on the ambient canvas on mobile (no boxed card) */}
+        <main className="relative z-10 mx-auto my-auto w-full px-1 py-6 sm:px-0 sm:py-6">
+          <AuthPageTransition>{children}</AuthPageTransition>
         </main>
 
         {/* Compact Mobile Footer */}

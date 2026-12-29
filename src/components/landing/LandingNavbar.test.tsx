@@ -17,9 +17,9 @@ describe("LandingNavbar (Phase 01)", () => {
 
     const expectedLinks = [
       { text: "Home", href: "/" },
-      { text: "Services", href: "#services" },
-      { text: "How It Works", href: "#how-it-works" },
-      { text: "Pricing", href: "#pricing" },
+      { text: "Services", href: "/#services" },
+      { text: "How It Works", href: "/#how-it-works" },
+      { text: "About", href: "/about" },
     ];
 
     expectedLinks.forEach(({ text, href }) => {

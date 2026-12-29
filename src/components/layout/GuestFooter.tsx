@@ -54,6 +54,11 @@ export function GuestFooter({ className }: { className?: string }) {
             </h3>
             <ul className="space-y-2.5 text-xs">
               <li>
+                <Link href="/about" className={linkClass}>
+                  About
+                </Link>
+              </li>
+              <li>
                 <a href="#contact" className={linkClass}>
                   Contact
                 </a>

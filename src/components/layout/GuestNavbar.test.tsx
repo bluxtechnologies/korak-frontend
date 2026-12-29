@@ -18,12 +18,12 @@ describe("GuestNavbar", () => {
     expect(brandLink).toHaveAttribute("href", "/");
   });
 
-  it("renders navigation jump links to sections", () => {
+  it("renders navigation links to homepage sections and about page", () => {
     renderWithTheme(<GuestNavbar />);
     expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "Services" })).toHaveAttribute("href", "#services");
-    expect(screen.getByRole("link", { name: "How It Works" })).toHaveAttribute("href", "#how-it-works");
-    expect(screen.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "#pricing");
+    expect(screen.getByRole("link", { name: "Services" })).toHaveAttribute("href", "/#services");
+    expect(screen.getByRole("link", { name: "How It Works" })).toHaveAttribute("href", "/#how-it-works");
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
   });
 
   it("renders auth action links for Log In and Get Started", () => {

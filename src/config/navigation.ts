@@ -39,6 +39,7 @@ export interface NavItem {
 export const ROUTES = {
   // Public guest routes (landing, legal & system status)
   HOME: "/",
+  ABOUT: "/about",
   PRIVACY: "/privacy",
   TERMS: "/terms",
   CONNECTION_LOST: "/connection-lost",

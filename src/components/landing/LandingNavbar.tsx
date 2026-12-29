@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { motion } from "motion/react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
@@ -17,9 +18,9 @@ export interface NavLinkItem {
 
 export const LANDING_NAV_LINKS: NavLinkItem[] = [
   { label: "Home", href: "/" },
-  { label: "Services", href: "#services" },
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "Services", href: "/#services" },
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "About", href: "/about" },
 ];
 
 export interface LandingNavbarProps {
@@ -50,8 +51,18 @@ export function LandingNavbar({
   isAuthenticated = false,
   dashboardHref = ROUTES.OVERVIEW,
 }: LandingNavbarProps) {
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  const [activeSection, setActiveSection] = React.useState<string>("/");
+  const [clickedHash, setClickedHash] = React.useState<string | null>(null);
+
+  const activeSection =
+    pathname === "/about"
+      ? "/about"
+      : pathname === "/" && clickedHash
+      ? clickedHash
+      : pathname === "/"
+      ? "/"
+      : "";
 
   // Listen to Escape key to close mobile menu
   React.useEffect(() => {
@@ -103,10 +114,12 @@ export function LandingNavbar({
           {navLinks.map((link) => {
             const isActive = activeSection === link.href;
             return (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
-                onClick={() => setActiveSection(link.href)}
+                onClick={() =>
+                  setClickedHash(link.href.includes("#") ? link.href : null)
+                }
                 className={cn(
                   "relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200 select-none",
                   isActive
@@ -122,7 +135,7 @@ export function LandingNavbar({
                   />
                 )}
                 <span className="relative z-10">{link.label}</span>
-              </a>
+              </Link>
             );
           })}
         </nav>
@@ -191,14 +204,14 @@ export function LandingNavbar({
         >
           <nav className="flex flex-col gap-4" aria-label="Mobile Navigation Links">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center rounded-lg px-3 py-2.5 text-base font-medium text-foreground hover:bg-muted hover:text-primary transition-colors"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
 
             <div className="my-2 h-px w-full bg-border/80" />
