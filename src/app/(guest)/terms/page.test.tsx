@@ -11,11 +11,15 @@ describe("TermsPage (F7A.3)", () => {
     expect(h1Headings[0]).toHaveTextContent(GUEST_CONTENT.termsOfService.title);
   });
 
-  it("renders the 'Draft, pending legal review' banner when legalReviewed is false", () => {
+  it("does not render the draft banner once legal copy is finalized and shows document switcher + support contact", () => {
     render(<TermsPage />);
-    const banner = screen.getByTestId("legal-draft-banner");
-    expect(banner).toBeInTheDocument();
-    expect(banner).toHaveTextContent(/draft, pending legal review/i);
+    expect(screen.queryByTestId("legal-draft-banner")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: /legal documents/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /support@korakdigital\.com/i })
+    ).toHaveAttribute("href", "mailto:support@korakdigital.com");
   });
 
   it("renders an accessible table of contents anchor list linking to all terms sections", () => {

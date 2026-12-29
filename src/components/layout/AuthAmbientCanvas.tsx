@@ -54,21 +54,21 @@ export function AuthAmbientCanvas({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       >
-        {/* Architectural grid pattern — crisp on mobile (36px) and desktop (48px) */}
+        {/* Architectural grid pattern — crisp on mobile (32px) and desktop */}
         <div
-          className="text-foreground absolute inset-0 opacity-[0.06] sm:opacity-[0.045] dark:opacity-[0.08]"
+          className="text-foreground absolute inset-0 opacity-[0.075] sm:opacity-[0.055] dark:opacity-[0.09]"
           style={{
             backgroundImage:
               "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
+            backgroundSize: "32px 32px",
             maskImage:
-              "radial-gradient(ellipse 95% 85% at 50% 35%, #000 35%, transparent 100%)",
+              "radial-gradient(ellipse 95% 90% at 50% 40%, #000 45%, transparent 100%)",
             WebkitMaskImage:
-              "radial-gradient(ellipse 95% 85% at 50% 35%, #000 35%, transparent 100%)",
+              "radial-gradient(ellipse 95% 90% at 50% 40%, #000 45%, transparent 100%)",
           }}
         />
 
-        {/* Primary Golden Glow Orb — tuned for visibility on small mobile viewports */}
+        {/* Primary Golden Glow Orb — clearly visible warm KORAK glow on mobile and desktop */}
         <motion.div
           animate={
             prefersReduced
@@ -84,10 +84,10 @@ export function AuthAmbientCanvas({
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute -top-20 -right-16 size-72 rounded-full opacity-55 blur-[72px] sm:-top-28 sm:right-[8%] sm:size-[420px] sm:opacity-40 sm:blur-[96px] dark:opacity-25"
+          className="absolute -top-16 -right-12 size-80 rounded-full opacity-75 blur-[64px] sm:-top-28 sm:right-[8%] sm:size-[440px] sm:opacity-50 sm:blur-[96px] dark:opacity-35"
           style={{
             background:
-              "radial-gradient(circle, rgba(245, 196, 0, 0.62) 0%, rgba(255, 243, 176, 0.34) 48%, transparent 76%)",
+              "radial-gradient(circle, rgba(245, 196, 0, 0.72) 0%, rgba(255, 243, 176, 0.42) 48%, transparent 76%)",
           }}
         />
 
@@ -107,22 +107,22 @@ export function AuthAmbientCanvas({
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute -bottom-24 -left-16 size-64 rounded-full opacity-45 blur-[68px] sm:-bottom-28 sm:left-[6%] sm:size-[360px] sm:opacity-35 sm:blur-[90px] dark:opacity-20"
+          className="absolute -bottom-20 -left-14 size-72 rounded-full opacity-65 blur-[64px] sm:-bottom-28 sm:left-[6%] sm:size-[380px] sm:opacity-45 sm:blur-[90px] dark:opacity-25"
           style={{
             background:
-              "radial-gradient(circle, rgba(245, 196, 0, 0.45) 0%, rgba(255, 243, 176, 0.2) 52%, transparent 78%)",
+              "radial-gradient(circle, rgba(245, 196, 0, 0.55) 0%, rgba(255, 243, 176, 0.28) 52%, transparent 78%)",
           }}
         />
 
         {/* Subtle Expanding Concentric Ripple Rings (Upper Right) */}
-        <div className="absolute -top-12 -right-12 size-56 sm:top-6 sm:right-[10%] sm:size-72">
+        <div className="absolute -top-10 -right-10 size-56 sm:top-6 sm:right-[10%] sm:size-72">
           <motion.span
             animate={
               prefersReduced
                 ? undefined
                 : {
-                    scale: [0.75, 1.3],
-                    opacity: [0.42, 0],
+                    scale: [0.75, 1.32],
+                    opacity: [0.55, 0],
                   }
             }
             transition={{
@@ -130,15 +130,15 @@ export function AuthAmbientCanvas({
               repeat: Infinity,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="border-primary/35 absolute inset-0 rounded-full border"
+            className="border-primary/50 absolute inset-0 rounded-full border"
           />
           <motion.span
             animate={
               prefersReduced
                 ? undefined
                 : {
-                    scale: [0.75, 1.3],
-                    opacity: [0.32, 0],
+                    scale: [0.75, 1.32],
+                    opacity: [0.42, 0],
                   }
             }
             transition={{
@@ -147,9 +147,9 @@ export function AuthAmbientCanvas({
               repeat: Infinity,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="border-primary/25 absolute inset-0 rounded-full border"
+            className="border-primary/35 absolute inset-0 rounded-full border"
           />
-          <span className="border-primary/15 absolute inset-8 rounded-full border border-dashed" />
+          <span className="border-primary/25 absolute inset-8 rounded-full border border-dashed" />
         </div>
 
         {/* Subtle Geometric Orbit Ring (Lower Left) */}

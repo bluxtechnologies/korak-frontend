@@ -285,138 +285,141 @@ export const GUEST_CONTENT: GuestContent = {
       register: "Create account",
     },
   },
-  legalReviewed: false,
+  legalReviewed: true,
   legalDraftNotice: {
     title: "Draft, pending legal review",
     message:
       "This document is a technical draft reflecting current system architecture and security standards. It has not been reviewed by legal counsel and contains unconfirmed items awaiting formal review.",
   },
   privacyPolicy: {
-    title: "[DRAFT] Privacy Policy",
-    lastUpdated: "[TO BE CONFIRMED: Last updated date]",
+    title: "Privacy Policy",
+    lastUpdated: "December 29, 2026",
     description:
-      "[DRAFT] Information on how Korak Digitals collects, handles, and protects your personal and operational account data.",
+      "How Korak Digitals collects, uses, and protects your account, wallet, and service data across KORAK.",
     sections: [
       {
         id: "account-data",
         title: "1. Account Data We Collect",
         paragraphs: [
-          "[DRAFT] When you register an account, we collect your chosen username, registered email address, and a securely salted bcrypt hash of your password. We never store or transmit your plaintext password.",
-          "[DRAFT] If you optionally update your account profile, we store your full name and display preferences solely to personalize your dashboard interface.",
+          "When you create a KORAK account, we collect your name, chosen username, registered email address, phone number, and a securely hashed copy of your password. We never store or transmit plaintext passwords.",
+          "Profile updates and display preferences you save in Settings are used strictly to personalize your account experience and deliver requested services.",
         ],
       },
       {
         id: "device-verification",
         title: "2. Device Information Used for Verification",
         paragraphs: [
-          "[DRAFT] In accordance with our security standards, we collect device identifiers, browser user-agent details, and IP addresses when you sign in.",
-          "[DRAFT] This telemetry is used strictly to identify unrecognised devices or browsers and prompt for one-time verification codes (OTP) before granting access, protecting your account from unauthorised takeover.",
+          "To protect your account against unauthorised sign-ins, we collect device identifiers, browser user-agent details, and IP addresses during authentication.",
+          "This information is used to recognise trusted devices, detect unusual access attempts, and deliver one-time verification codes (OTP) to your registered email when sign-ins occur from unrecognised devices.",
         ],
       },
       {
         id: "orders-transactions",
         title: "3. Order and Transaction Records",
         paragraphs: [
-          "[DRAFT] We maintain records of all customer transactions, including wallet balance funding, service order references, transaction amounts, timestamps, and order lifecycle states.",
-          "[DRAFT] For fulfilled orders (such as airtime recharges, data packages, virtual numbers, gift card trades, and VPN subscriptions), we record service-specific delivery metadata in an immutable ledger.",
+          "We record wallet funding deposits, wallet debits, refunds, service order references, timestamps, and order status updates in an append-only financial ledger.",
+          "For services ordered through KORAK — including Airtime & Data, Virtual Numbers, Gift Card Trading, VPN Subscriptions, Temp Mail, and Telegram Verification — we retain only the operational metadata required to fulfill your order and provide receipts.",
         ],
       },
       {
         id: "security-audit-logs",
         title: "4. Security and Audit Logs",
         paragraphs: [
-          "[DRAFT] To maintain system integrity and detect fraudulent activity, our application logs authentication events, failed login attempts, lockout events, password reset requests, and active device sessions.",
-          "[DRAFT] These logs are append-only and accessible exclusively by authorised operational services for security investigation.",
+          "To protect platform integrity and prevent abuse, KORAK records authentication events, failed sign-in attempts, temporary lockouts, password resets, credential reveal actions, and active device sessions.",
+          "Security and audit records are restricted to authorised operational workflows for fraud prevention, troubleshooting, and dispute investigation.",
         ],
       },
       {
         id: "cookies",
         title: "5. Cookies and Local Storage",
         paragraphs: [
-          "[DRAFT] We use only essential session cookies and cross-site request forgery (CSRF) tokens necessary to establish and authenticate your encrypted session with the application API.",
-          "[TO BE CONFIRMED: Policy regarding any non-essential cookies, analytics, or third-party tracking technologies]",
+          "KORAK uses essential session cookies and cross-site request forgery (CSRF) protection tokens required to keep you signed in securely and authenticate requests to our API.",
+          "We also store lightweight local interface preferences (such as light or dark theme selection) in your browser. We do not sell your personal data to third parties.",
         ],
       },
       {
         id: "data-retention",
         title: "6. Data Retention",
         paragraphs: [
-          "[TO BE CONFIRMED: Specific retention periods for user profile data, financial ledger entries, and security audit logs]",
+          "We retain account details, financial ledger records, and security audit logs for as long as your account remains active and as reasonably necessary to maintain ledger integrity, resolve support inquiries, prevent fraud, and meet applicable legal obligations.",
+          "You may contact our Support Center at any time to request assistance with your account information or account closure.",
         ],
       },
       {
         id: "contact",
-        title: "7. Contact and Inquiries",
+        title: "7. Contact and Privacy Inquiries",
         paragraphs: [
-          "[TO BE CONFIRMED: Official corporate entity name, registered address, and designated privacy contact email]",
+          "KORAK is operated by Korak Digitals. If you have questions about this Privacy Policy or how your account data is handled, please open a ticket through the KORAK Support Center (/support) or email us at support@korakdigital.com.",
         ],
       },
     ],
   },
   termsOfService: {
-    title: "[DRAFT] Terms of Service",
-    lastUpdated: "[TO BE CONFIRMED: Last updated date]",
+    title: "Terms of Service",
+    lastUpdated: "December 29, 2026",
     description:
-      "[DRAFT] Terms governing your access to and use of the Korak Digitals platform, wallet, and marketplace services.",
+      "The terms governing your access to and use of KORAK by Korak Digitals, including your wallet and digital services.",
     sections: [
       {
         id: "account-responsibilities",
         title: "1. Account Responsibilities",
         paragraphs: [
-          "[DRAFT] You must provide accurate and verifiable account information during registration. You are responsible for safeguarding your login credentials and maintaining the secrecy of your password and verification codes.",
-          "[DRAFT] Any actions, orders, or transactions initiated through your authenticated account session are presumed to be authorised by you.",
+          "You agree to provide accurate, up-to-date information when registering for a KORAK account and to keep your login password and one-time verification codes confidential.",
+          "You are responsible for activity carried out under your authenticated session. If you suspect unauthorised access, revoke unknown sessions in Settings immediately and contact Support.",
         ],
       },
       {
         id: "acceptable-use",
         title: "2. Acceptable Use",
         paragraphs: [
-          "[DRAFT] You agree to use Korak Digitals solely for legitimate commercial and personal digital services. Prohibited conduct includes attempting unauthorized system access, reverse engineering, automated scraping, API rate-limit evasion, and fraudulent order placement.",
-          "[DRAFT] Violation of acceptable use standards may result in immediate account suspension, access revocation, or permanent termination.",
+          "You agree to use KORAK solely for lawful personal or commercial use across our supported services (Airtime & Data, Virtual Numbers, Gift Card Trading, VPN Subscriptions, Temp Mail, and Telegram Verification).",
+          "Prohibited conduct includes unauthorised access attempts, automated abuse or scraping, bypassing rate limits, submitting fraudulent transactions, or misusing digital services for unlawful activities. Violations may result in immediate suspension or termination of access.",
         ],
       },
       {
         id: "wallet-orders",
         title: "3. Wallet and Orders",
         paragraphs: [
-          "[DRAFT] Orders are executed against your available digital wallet balance. You must ensure your wallet contains sufficient funds prior to submitting an order.",
-          "[DRAFT] Once an order is confirmed, the corresponding amount is deducted from your balance and recorded in the immutable transaction ledger.",
+          "Service orders on KORAK are funded from your available KORAK wallet balance. You must maintain sufficient wallet balance before confirming an order.",
+          "When you submit an order, the applicable amount is debited from your wallet and recorded in your transaction history along with an order reference for tracking.",
         ],
       },
       {
         id: "refunds",
         title: "4. Refunds and Adjustments",
         paragraphs: [
-          "[TO BE CONFIRMED: Official refund policy, criteria for failed order reversals, and dispute resolution timeframes per Doc 14 (OPEN)]",
+          "Eligible failed or unfulfilled service orders are credited back to your KORAK wallet balance once confirmed by our system or upstream service provider.",
+          "If you believe a transaction was debited in error or requires manual review, please open a dispute through the KORAK Support Center (/support) with your transaction reference so our team can investigate promptly.",
         ],
       },
       {
         id: "service-availability",
         title: "5. Service Availability",
         paragraphs: [
-          "[DRAFT] We endeavor to provide reliable service operation, but services may be subject to interruptions, delays, or outages originating from telecommunications carriers, network providers, or scheduled system maintenance.",
-          "[DRAFT] We do not warrant uninterrupted or error-free transmission across third-party cellular or third-party networks.",
+          "We work to keep KORAK services reliable and responsive, but availability may occasionally be affected by telecommunications carriers, upstream service providers, network conditions, or scheduled maintenance.",
+          "Temporary delays or outages originating from external telecom or third-party networks are outside our direct control, though we monitor status and update order states as providers respond.",
         ],
       },
       {
         id: "limitation-liability",
         title: "6. Limitation of Liability",
         paragraphs: [
-          "[TO BE CONFIRMED: Statutory limitation of liability, exclusion of indirect damages, and maximum liability caps]",
+          "To the fullest extent permitted by applicable law, Korak Digitals is not liable for indirect, incidental, or consequential losses arising from third-party network interruptions, carrier delays, or user-entered recipient errors.",
+          "Where Korak Digitals is found responsible for a direct service processing error, our maximum liability is limited to the value of the affected transaction.",
         ],
       },
       {
         id: "governing-law",
         title: "7. Governing Law",
         paragraphs: [
-          "[TO BE CONFIRMED: Legal jurisdiction, applicable governing law, and dispute resolution forum]",
+          "These Terms of Service are governed by and construed in accordance with the laws of the Federal Republic of Nigeria. Any dispute that cannot be resolved amicably through our Support Center shall be subject to the competent courts of the Federal Republic of Nigeria.",
         ],
       },
       {
         id: "contact",
         title: "8. Contact Information",
         paragraphs: [
-          "[TO BE CONFIRMED: Formal legal contact address and inquiries email]",
+          "KORAK is operated by Korak Digitals. For questions regarding these Terms of Service or your account, please contact our team through the Support Center (/support) or by email at support@korakdigital.com.",
         ],
       },
     ],

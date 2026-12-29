@@ -97,11 +97,17 @@ describe("guest-content dictionary", () => {
   /* -------------------------------------------------------------
    * F7A.3 Legal Content & Review Guardrails
    * ------------------------------------------------------------- */
-  it("keeps legalReviewed flag set to false by default", () => {
-    expect(GUEST_CONTENT.legalReviewed).toBe(false);
+  it("marks legalReviewed true with zero [DRAFT] or [TO BE CONFIRMED] placeholders", () => {
+    expect(GUEST_CONTENT.legalReviewed).toBe(true);
+    const legalText = JSON.stringify({
+      privacy: GUEST_CONTENT.privacyPolicy,
+      terms: GUEST_CONTENT.termsOfService,
+    });
+    expect(legalText).not.toContain("[DRAFT]");
+    expect(legalText).not.toContain("[TO BE CONFIRMED");
   });
 
-  it("fails if legalReviewed is true while any '[TO BE CONFIRMED' text remains", () => {
+  it("enforces safety invariant: legalReviewed cannot be true if '[TO BE CONFIRMED' text remains", () => {
     function validateLegalContent(content: GuestContent) {
       const legalText = JSON.stringify({
         privacy: content.privacyPolicy,
@@ -116,20 +122,24 @@ describe("guest-content dictionary", () => {
       return true;
     }
 
-    // Must pass in current state (legalReviewed: false)
+    // Must pass in current state (legalReviewed: true with clean copy)
     expect(validateLegalContent(GUEST_CONTENT)).toBe(true);
 
-    // Must fail if legalReviewed is set to true with unconfirmed placeholders
+    // Must fail if legalReviewed is true with unconfirmed placeholders injected
     const mockReviewedWithTbc: GuestContent = {
       ...GUEST_CONTENT,
       legalReviewed: true,
+      privacyPolicy: {
+        ...GUEST_CONTENT.privacyPolicy,
+        lastUpdated: "[TO BE CONFIRMED: Date]",
+      },
     };
     expect(() => validateLegalContent(mockReviewedWithTbc)).toThrow(
       /Safety Invariant Violation/
     );
   });
 
-  it("does not claim compliance with any named legal regulations in legal drafts", () => {
+  it("does not claim compliance with any named legal regulations in legal documents", () => {
     const legalText = JSON.stringify({
       privacy: GUEST_CONTENT.privacyPolicy,
       terms: GUEST_CONTENT.termsOfService,
@@ -141,7 +151,7 @@ describe("guest-content dictionary", () => {
     expect(legalText).not.toContain("hipaa");
   });
 
-  it("covers all required Privacy Policy sections with unconfirmed items marked TBC", () => {
+  it("covers all required Privacy Policy sections cleanly", () => {
     const sectionIds = GUEST_CONTENT.privacyPolicy.sections.map((s) => s.id);
     expect(sectionIds).toContain("account-data");
     expect(sectionIds).toContain("device-verification");
@@ -152,10 +162,11 @@ describe("guest-content dictionary", () => {
     expect(sectionIds).toContain("contact");
 
     const privacyJson = JSON.stringify(GUEST_CONTENT.privacyPolicy);
-    expect(privacyJson).toContain("[TO BE CONFIRMED");
+    expect(privacyJson).toContain("support@korakdigital.com");
+    expect(privacyJson).not.toContain("[TO BE CONFIRMED");
   });
 
-  it("covers all required Terms of Service sections with unconfirmed items marked TBC", () => {
+  it("covers all required Terms of Service sections cleanly", () => {
     const sectionIds = GUEST_CONTENT.termsOfService.sections.map((s) => s.id);
     expect(sectionIds).toContain("account-responsibilities");
     expect(sectionIds).toContain("acceptable-use");
@@ -167,6 +178,8 @@ describe("guest-content dictionary", () => {
     expect(sectionIds).toContain("contact");
 
     const termsJson = JSON.stringify(GUEST_CONTENT.termsOfService);
-    expect(termsJson).toContain("[TO BE CONFIRMED");
+    expect(termsJson).toContain("Federal Republic of Nigeria");
+    expect(termsJson).toContain("support@korakdigital.com");
+    expect(termsJson).not.toContain("[TO BE CONFIRMED");
   });
 });
