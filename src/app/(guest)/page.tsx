@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { HeroSection } from "@/components/guest/HeroSection";
 import { HowItWorksSection } from "@/components/guest/HowItWorksSection";
 import { SecurityTrustSection } from "@/components/guest/SecurityTrustSection";
-import { ClosingCtaSection } from "@/components/guest/ClosingCtaSection";
 import { ServicesBentoSection } from "@/components/landing/ServicesBentoSection";
 import { ContactSection } from "@/components/landing/ContactSection";
 
@@ -36,7 +35,6 @@ export default function GuestHomePage() {
       <HowItWorksSection />
       <SecurityTrustSection />
       <ContactSection />
-      <ClosingCtaSection />
     </>
   );
 }

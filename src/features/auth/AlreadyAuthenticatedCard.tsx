@@ -3,7 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Loader2, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { PulseRippleBadge } from "@/components/landing/MotionEffects";
 import { Button } from "@/components/ui/button";
 import { showToast } from "@/components/ui/sonner";
 import { NAV_ICON_STROKE_WIDTH, ROUTES } from "@/config/navigation";
@@ -39,6 +41,7 @@ export function AlreadyAuthenticatedCard({
   user,
   onSignedOut,
 }: AlreadyAuthenticatedCardProps) {
+  const prefersReduced = useReducedMotion();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = React.useState(false);
 
@@ -76,18 +79,42 @@ export function AlreadyAuthenticatedCard({
       aria-label="Already authenticated notification"
       data-testid="already-authenticated-card"
     >
-      {/* Icon badge */}
-      <div className="bg-primary/10 text-primary border-primary/20 mx-auto flex size-12 items-center justify-center rounded-[10px] border">
-        <ShieldCheck
-          className="size-6"
-          strokeWidth={NAV_ICON_STROKE_WIDTH}
+      <div className="flex justify-center">
+        <PulseRippleBadge>Active Session</PulseRippleBadge>
+      </div>
+
+      {/* Focal Medallion with Subtle Golden Ripple */}
+      <div className="relative mx-auto flex size-20 items-center justify-center">
+        <div
           aria-hidden="true"
+          className="bg-primary/20 pointer-events-none absolute inset-1 rounded-full blur-lg"
         />
+        <motion.span
+          aria-hidden="true"
+          animate={
+            prefersReduced
+              ? undefined
+              : { scale: [0.85, 1.35], opacity: [0.4, 0] }
+          }
+          transition={{
+            duration: 3.4,
+            repeat: Infinity,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className="border-primary/40 pointer-events-none absolute inset-1.5 rounded-full border"
+        />
+        <div className="bg-charcoal text-primary ring-primary/20 relative z-10 flex size-14 items-center justify-center rounded-2xl border border-white/10 shadow-[0_8px_24px_rgba(245,196,0,0.18)] ring-4">
+          <ShieldCheck
+            className="size-6"
+            strokeWidth={NAV_ICON_STROKE_WIDTH}
+            aria-hidden="true"
+          />
+        </div>
       </div>
 
       {/* Heading */}
       <div className="space-y-1.5">
-        <h1 className="text-foreground text-2xl font-bold tracking-tight">
+        <h1 className="text-foreground text-2xl font-extrabold tracking-tight sm:text-[28px]">
           You are already authenticated
         </h1>
         <p className="text-muted-foreground text-sm leading-relaxed text-pretty">

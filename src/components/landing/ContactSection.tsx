@@ -18,7 +18,7 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="border-border bg-muted/35 scroll-mt-20 border-b py-16 sm:py-20 lg:py-24"
+      className="bg-muted/35 scroll-mt-20 py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-7 lg:px-10">
         <ScrollReveal>

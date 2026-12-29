@@ -25,6 +25,7 @@ describe("GuestHomePage (Phase 01)", () => {
     expect(screen.queryByText(/active customers/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/uptime/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/orders completed/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/get started with korak/i)).not.toBeInTheDocument();
   });
 
   it("maintains a strictly valid heading order without skipping levels", () => {
