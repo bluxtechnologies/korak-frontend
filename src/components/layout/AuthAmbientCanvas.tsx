@@ -49,25 +49,11 @@ export function AuthAmbientCanvas({
         className="via-primary/70 pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px] bg-gradient-to-r from-transparent to-transparent"
       />
 
-      {/* Ambient Homepage-Matched Pattern, Glows & Concentric Ripple Graphics */}
+      {/* Ambient KORAK Glows & Concentric Ripple Graphics */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       >
-        {/* Architectural grid pattern — crisp on mobile (32px) and desktop */}
-        <div
-          className="text-foreground absolute inset-0 opacity-[0.075] sm:opacity-[0.055] dark:opacity-[0.09]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-            maskImage:
-              "radial-gradient(ellipse 95% 90% at 50% 40%, #000 45%, transparent 100%)",
-            WebkitMaskImage:
-              "radial-gradient(ellipse 95% 90% at 50% 40%, #000 45%, transparent 100%)",
-          }}
-        />
-
         {/* Primary Golden Glow Orb — clearly visible warm KORAK glow on mobile and desktop */}
         <motion.div
           animate={
