@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ROUTES } from "@/config/navigation";
-import { PulseRippleBadge } from "@/components/landing/MotionEffects";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { AuthGuestGuard } from "@/features/auth/AuthGuestGuard";
 
@@ -16,16 +15,13 @@ export default function LoginPage() {
   return (
     <AuthGuestGuard>
       {/* Page heading */}
-      <div className="mb-6 space-y-2.5 text-left">
-        <PulseRippleBadge>KORAK Account</PulseRippleBadge>
-        <div className="space-y-1">
-          <h1 className="text-foreground text-2xl font-extrabold tracking-tight text-balance sm:text-[28px]">
-            Welcome back
-          </h1>
-          <p className="text-muted-foreground text-sm text-pretty">
-            Sign in to manage your digital services, wallet balance, and active orders.
-          </p>
-        </div>
+      <div className="mb-6 space-y-1.5 text-left">
+        <h1 className="text-foreground text-2xl font-extrabold tracking-tight text-balance sm:text-[28px]">
+          Welcome back
+        </h1>
+        <p className="text-muted-foreground text-sm text-pretty">
+          Sign in to manage your digital services, wallet balance, and active orders.
+        </p>
       </div>
 
       <Suspense fallback={<div className="h-48 animate-pulse rounded-md bg-muted/30" />}>

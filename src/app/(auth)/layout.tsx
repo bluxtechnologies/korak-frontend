@@ -55,11 +55,6 @@ export default function AuthLayout({
         <main className="relative z-10 mx-auto my-auto w-full px-1 py-6 sm:px-0 sm:py-6">
           <AuthPageTransition>{children}</AuthPageTransition>
         </main>
-
-        {/* Compact Mobile Footer */}
-        <footer className="text-muted-foreground relative z-10 pt-2 text-center text-[11px] sm:hidden">
-          KORAK by Korak Digitals · Make every move easier.
-        </footer>
       </div>
     </AuthAmbientCanvas>
   );
